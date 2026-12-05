@@ -57,6 +57,28 @@
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 14px !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
         .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
+
+        .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .income-amt { color: #059669; }
+        html[data-theme="midnight"] .income-amt { color: #34d399; }
+        .over-amt { color: #dc2626; }
+        html[data-theme="midnight"] .over-amt { color: #f87171; }
+        .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border-color); background: rgba(127,127,127,0.06); }
+        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; }
+        .seg button.active { background: var(--accent-color); color: #fff; }
+        .seg.seg-full { width: 100%; }
+        .seg.seg-full button { flex: 1; }
+        .bar-track { height: 8px; border-radius: 999px; background: var(--border-color); overflow: hidden; }
+        .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; }
+        .bar-fill.over { background: #ef4444; }
+        .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 14px; font-weight: 800; font-size: 18px; padding: 11px 0; touch-action: manipulation; }
+        .kp-btn:active { transform: scale(0.97); }
+        .sheet { max-height: 86vh; overflow-y: auto; }
+        .pre-lines { white-space: pre-line; line-height: 1.65; }
+        .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
@@ -75,23 +97,23 @@
         <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
             <h3 class="font-bold text-lg text-center cute-title-font theme-text-main">选择主题风格</h3>
             <div class="space-y-2">
-                <div onclick="setTheme('warm-white', '柔白')" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
+                <div onclick="setTheme('warm-white', '柔白', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
                     <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span><span>柔白</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);">✓</span>
                 </div>
-                <div onclick="setTheme('sakura', '樱粉')" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
+                <div onclick="setTheme('sakura', '樱粉', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
                     <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-pink-300 inline-block"></span><span>樱粉</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
-                <div onclick="setTheme('midnight', '暗夜')" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
+                <div onclick="setTheme('midnight', '暗夜', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
                     <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-gray-900 inline-block"></span><span>暗夜</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
-                <div onclick="setTheme('forest', '森绿')" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
+                <div onclick="setTheme('forest', '森绿', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
                     <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-emerald-600 inline-block"></span><span>森绿</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
-                <div onclick="setTheme('imperial', '国潮')" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
+                <div onclick="setTheme('imperial', '国潮', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
                     <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-red-600 inline-block"></span><span>国潮</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
@@ -104,51 +126,105 @@
         
         <!-- Tab 1: 日常记账 -->
         <div id="tab-daily" class="h-full overflow-y-auto p-4 space-y-4 pb-24 max-w-lg mx-auto">
-            
-            <!-- 1. 分类选择 (调整至最上方) -->
+
+            <div class="theme-card-bg p-4 rounded-3xl shadow-sm border space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                    <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font">本月概览</div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" class="mini-btn" onclick="exportAppData()">导出</button>
+                        <button type="button" class="mini-btn" onclick="triggerImport()">导入</button>
+                        <input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppData(event)">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <div class="text-[10px] theme-text-sub">支出</div>
+                        <div id="sum-expense" class="text-[15px] font-black sum-num" style="color: var(--accent-color);">￥0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] theme-text-sub">收入</div>
+                        <div id="sum-income" class="text-[15px] font-black sum-num income-amt">￥0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] theme-text-sub">结余</div>
+                        <div id="sum-balance" class="text-[15px] font-black sum-num">￥0.00</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold theme-text-sub shrink-0">支出预算</span>
+                    <input id="month-budget-input" type="text" inputmode="decimal" autocomplete="off" placeholder="可选" onfocus="markBudgetEdit()" onchange="commitMonthBudget()" onblur="commitMonthBudget()" class="w-24 text-sm font-bold focus:outline-none bg-transparent theme-text-main border-b" style="border-color: var(--border-color);">
+                    <span id="budget-status" class="text-[11px] theme-text-sub truncate">不填则不限额</span>
+                </div>
+                <div id="budget-bar-wrap" class="bar-track hidden" style="display:none;"><div id="budget-bar-fill" class="bar-fill"></div></div>
+                <div id="cat-bars" class="space-y-1"></div>
+            </div>
+
             <div class="theme-card-bg p-5 rounded-3xl shadow-sm border space-y-3">
-                <label class="block text-xs font-bold theme-text-sub uppercase tracking-wider cute-title-font">🎈 分类选择 🎈</label>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <button onclick="toggleMainCategory('餐饮')" id="cat-btn-餐饮" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🍔 餐饮</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button onclick="toggleMainCategory('交通')" id="cat-btn-交通" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🚗 交通</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button onclick="toggleMainCategory('购物')" id="cat-btn-购物" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🛍️ 购物</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button onclick="toggleMainCategory('门票')" id="cat-btn-门票" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🎫 门票</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button onclick="toggleMainCategory('住宿')" id="cat-btn-住宿" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🏨 住宿</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button onclick="toggleMainCategory('other')" id="cat-btn-other" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>📦 其他</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                <div class="flex justify-between items-center gap-2" style="flex-wrap: wrap;">
+                    <label class="text-xs font-bold theme-text-sub uppercase tracking-wider cute-title-font">🎈 分类选择 🎈</label>
+                    <div class="seg" id="type-seg">
+                        <button type="button" id="type-btn-expense" onclick="setRecordType('expense')">支出</button>
+                        <button type="button" id="type-btn-income" onclick="setRecordType('income')">收入</button>
+                    </div>
+                </div>
+                <div id="expense-cat-grid" class="grid grid-cols-3 gap-2.5">
+                    <button type="button" onclick="toggleMainCategory('餐饮')" id="cat-btn-餐饮" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🍔 餐饮</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                    <button type="button" onclick="toggleMainCategory('交通')" id="cat-btn-交通" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🚗 交通</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                    <button type="button" onclick="toggleMainCategory('购物')" id="cat-btn-购物" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🛍️ 购物</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                    <button type="button" onclick="toggleMainCategory('门票')" id="cat-btn-门票" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🎫 门票</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                    <button type="button" onclick="toggleMainCategory('住宿')" id="cat-btn-住宿" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🏨 住宿</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                    <button type="button" onclick="toggleMainCategory('other')" id="cat-btn-other" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>📦 其他</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                </div>
+                <div id="income-cat-grid" class="hidden grid grid-cols-2 gap-2" style="display:none;">
+                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('💰 工资')">💰 工资</button>
+                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('💵 零花')">💵 零花</button>
+                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('↩️ 退款')">↩️ 退款</button>
+                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('📦 其他')">📦 其他</button>
                 </div>
 
                 <div id="sub-category-box" class="hidden p-3 rounded-2xl border theme-card-bg space-y-1.5 transition-all duration-300" style="background-color: rgba(0,0,0,0.015);">
                     <div class="text-[10px] font-bold theme-text-sub flex justify-between items-center px-1">
                         <span id="sub-cat-title">点击选择细分项目：</span>
-                        <button onclick="closeSubCatBox()" class="text-xs text-gray-400 font-bold">✕ 收起</button>
+                        <button type="button" onclick="closeSubCatBox()" class="text-xs text-gray-400 font-bold">✕ 收起</button>
                     </div>
                     <div id="sub-category-items" class="flex flex-wrap gap-2 pt-1"></div>
                 </div>
             </div>
 
-            <!-- 2. 消费金额 (调整至分类下方) -->
             <div class="theme-card-bg p-5 rounded-3xl shadow-sm border">
-                <label class="block text-xs font-bold theme-text-sub uppercase tracking-wider mb-1 cute-title-font">✨ 消费金额 ✨</label>
+                <label id="amount-label" class="block text-xs font-bold theme-text-sub uppercase tracking-wider mb-1 cute-title-font">✨ 支出金额 ✨</label>
                 <div class="flex items-center space-x-2 border-b pb-2">
                     <span class="text-3xl font-bold theme-text-sub">￥</span>
-                    <input type="number" id="daily-amount" placeholder="0.00" class="w-full text-3xl font-extrabold focus:outline-none bg-transparent" style="color: var(--accent-color);">
+                    <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="daily-amount" placeholder="0.00" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full text-3xl font-extrabold focus:outline-none bg-transparent" style="color: var(--accent-color);">
+                </div>
+                <div class="kp-grid pt-3" onmousedown="event.preventDefault()">
+                    <button type="button" class="kp-btn" onclick="keypadPress('1')">1</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('2')">2</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('3')">3</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('4')">4</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('5')">5</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('6')">6</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('7')">7</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('8')">8</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('9')">9</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('.')">.</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('0')">0</button>
+                    <button type="button" class="kp-btn" onclick="keypadPress('del')">⌫</button>
                 </div>
             </div>
 
-            <!-- 3. 备注说明 -->
             <div class="theme-card-bg p-5 rounded-3xl shadow-sm border">
                 <label class="block text-xs font-bold theme-text-sub uppercase tracking-wider mb-2 cute-title-font">📝 备注说明 📝</label>
-                <input type="text" id="daily-note" placeholder="写点好玩的备注..." class="w-full focus:outline-none text-sm p-3 rounded-2xl border theme-card-bg theme-text-main">
+                <input type="text" id="daily-note" placeholder="写点好玩的备注..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full focus:outline-none text-sm p-3 rounded-2xl border theme-card-bg theme-text-main">
             </div>
 
-            <button onclick="saveDaily()" class="w-full text-white font-bold py-4 rounded-2xl shadow-lg active:scale-98 transition cute-title-font text-base tracking-wide" style="background-color: var(--accent-color);">
+            <button type="button" onclick="saveDaily()" class="w-full text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition cute-title-font text-base tracking-wide" style="background-color: var(--accent-color);">
                 ✨ 保存记账 ✨
             </button>
 
-            <!-- 4. 消费日历账单 -->
             <div class="theme-card-bg p-5 rounded-3xl shadow-sm border space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-sm theme-text-main cute-title-font">📅 消费日历账单</h3>
+                <div class="flex justify-between items-center gap-2">
+                    <h3 class="font-bold text-sm theme-text-main cute-title-font">📅 消费日历账单 <span id="month-count" class="text-[10px] theme-text-sub font-normal"></span></h3>
                     <div class="flex space-x-2">
                         <select id="filter-year" onchange="changeFilterYearMonth()" class="border rounded-xl px-2.5 py-1 text-xs font-semibold theme-text-sub theme-card-bg focus:outline-none"></select>
                         <select id="filter-month" onchange="changeFilterYearMonth()" class="border rounded-xl px-2.5 py-1 text-xs font-semibold theme-text-sub theme-card-bg focus:outline-none">
@@ -159,10 +235,8 @@
                         </select>
                     </div>
                 </div>
-                <div class="p-3.5 rounded-2xl flex justify-between items-center border" style="background-color: rgba(0,0,0,0.02);">
-                    <span class="text-xs theme-text-sub font-medium">本月总消费</span>
-                    <span id="monthly-total-amount" class="text-lg font-black" style="color: var(--accent-color);">￥0.00</span>
-                </div>
+                <input id="ledger-search" type="search" placeholder="搜索备注或分类" oninput="renderCalendarLedger()" class="w-full focus:outline-none text-sm px-3 py-2 rounded-2xl border theme-card-bg theme-text-main">
+                <div id="search-hint" class="text-[11px] theme-text-sub"></div>
                 <div id="calendar-ledger-tree" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
             </div>
         </div>
@@ -210,6 +284,10 @@
                     </div>
                 </div>
 
+                <div id="trip-budget-card" class="hidden rounded-2xl p-2.5 shadow-lg border pointer-events-auto text-xs" style="display:none; background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4); color:#1e293b;">
+                    <div id="trip-budget-body"></div>
+                </div>
+
                 <!-- 苹果毛玻璃透光打卡点列表 -->
                 <div id="trip-nodes-container" class="hidden rounded-2xl p-1 shadow-lg border max-h-36 overflow-y-auto space-y-0.5 pointer-events-auto w-64 self-start" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
                     <div id="trip-nodes-list" class="divide-y divide-gray-200/50 text-xs"></div>
@@ -252,7 +330,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold theme-text-sub mb-1">消费金额 (元)</label>
-                    <input type="number" id="modal-input-cost" class="w-full border rounded-2xl p-3 text-sm focus:outline-none font-bold text-red-500 theme-card-bg" placeholder="0.00">
+                    <input type="text" inputmode="decimal" id="modal-input-cost" class="w-full border rounded-2xl p-3 text-sm focus:outline-none font-bold text-red-500 theme-card-bg" placeholder="0.00">
                 </div>
                 <div>
                     <label class="block text-xs font-bold theme-text-sub mb-1">备注说明</label>
@@ -261,7 +339,7 @@
             </div>
             <div class="flex space-x-2 pt-2">
                 <button onclick="closeModal()" class="flex-1 bg-gray-200 border border-gray-300 text-gray-700 font-bold py-3 rounded-2xl text-sm transition active:scale-95">取消</button>
-                <button id="modal-btn-confirm" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition active:scale-95" style="background-color: var(--accent-color);">确定保存</button>
+                <button type="button" id="modal-btn-confirm" onclick="confirmPointModal()" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition active:scale-95" style="background-color: var(--accent-color);">确定保存</button>
             </div>
         </div>
     </div>
@@ -286,35 +364,162 @@
                 <div>📞 联系电话：<span id="poi-detail-tel" class="theme-text-main font-medium">--</span></div>
             </div>
             <div class="pt-2">
-                <button id="poi-btn-add" class="w-full text-white font-bold py-3 rounded-2xl text-sm shadow-md" style="background-color: var(--accent-color);">
+                <button type="button" id="poi-btn-add" class="w-full text-white font-bold py-3 rounded-2xl text-sm shadow-md" style="background-color: var(--accent-color);">
                     加为行程打卡点
                 </button>
             </div>
         </div>
     </div>
 
+    <div id="edit-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:70;">
+        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-base theme-text-main cute-title-font">编辑这笔账</h3>
+                <button type="button" onclick="closeEditModal()" class="theme-text-sub text-lg font-bold px-2">×</button>
+            </div>
+            <div class="seg seg-full">
+                <button type="button" id="edit-type-expense" onclick="setEditType('expense')">支出</button>
+                <button type="button" id="edit-type-income" onclick="setEditType('income')">收入</button>
+            </div>
+            <div id="edit-cat-area" class="space-y-2"></div>
+            <div>
+                <label class="block text-xs font-bold theme-text-sub mb-1">金额</label>
+                <input id="edit-amount" type="text" inputmode="decimal" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditRecord();}" class="w-full border rounded-2xl p-3 text-sm font-bold theme-card-bg theme-text-main focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <div class="flex-1">
+                    <label class="block text-xs font-bold theme-text-sub mb-1">日期</label>
+                    <input id="edit-date" type="date" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-xs font-bold theme-text-sub mb-1">时间</label>
+                    <input id="edit-time" type="time" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold theme-text-sub mb-1">备注</label>
+                <input id="edit-note" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditRecord();}" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none" placeholder="写点备注...">
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeEditModal()" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 rounded-2xl text-sm">取消</button>
+                <button type="button" onclick="saveEditRecord()" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm" style="background-color: var(--accent-color);">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="trip-setup-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:70;">
+        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 id="trip-setup-title" class="font-bold text-base theme-text-main cute-title-font">开始旅行</h3>
+                <button type="button" onclick="cancelTripSetup()" class="theme-text-sub text-lg font-bold px-2">×</button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold theme-text-sub mb-1">行程名称</label>
+                <input id="trip-setup-name" type="text" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-bold theme-text-sub mb-1">总预算（元，可留空）</label>
+                <input id="trip-setup-budget" type="text" inputmode="decimal" placeholder="例如 3000" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <div class="flex-1">
+                    <label class="block text-xs font-bold theme-text-sub mb-1">开始日期</label>
+                    <input id="trip-setup-start" type="date" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-xs font-bold theme-text-sub mb-1">计划结束</label>
+                    <input id="trip-setup-end" type="date" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold theme-text-sub mb-1">或计划天数</label>
+                <input id="trip-setup-days" type="text" inputmode="numeric" placeholder="例如 7" class="w-full border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none">
+            </div>
+            <p class="text-[11px] theme-text-sub">结束日期和天数填一个即可，用来估算每天还能花多少。都填时以结束日期为准。</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="cancelTripSetup()" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 rounded-2xl text-sm">取消</button>
+                <button type="button" onclick="confirmTripSetup()" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm" style="background-color: var(--accent-color);">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="choice-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:80;">
+        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
+            <h3 id="choice-title" class="font-bold text-base theme-text-main cute-title-font text-center">请确认</h3>
+            <p id="choice-message" class="text-sm theme-text-main pre-lines"></p>
+            <div class="flex gap-2">
+                <button type="button" id="choice-cancel" onclick="resolveChoice(false)" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 rounded-2xl text-sm">取消</button>
+                <button type="button" id="choice-ok" onclick="resolveChoice(true)" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm" style="background-color: var(--accent-color);">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="summary-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:75;">
+        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
+            <h3 id="summary-title" class="font-bold text-base theme-text-main cute-title-font text-center">行程小结</h3>
+            <p id="summary-body" class="text-sm theme-text-main pre-lines"></p>
+            <button type="button" onclick="hideModal('summary-modal')" class="w-full text-white font-bold py-3 rounded-2xl text-sm" style="background-color: var(--accent-color);">知道了</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
     <script>
         function openThemeModal() { document.getElementById('themeModal').classList.add('active'); }
         function closeThemeModal() { document.getElementById('themeModal').classList.remove('active'); }
-        function setTheme(themeName, titleText) {
+        function setTheme(themeName, titleText, ev) {
             document.documentElement.setAttribute('data-theme', themeName);
             document.getElementById('currentThemeTitle').innerText = titleText;
-            localStorage.setItem('app_theme', themeName);
-            localStorage.setItem('app_theme_title', titleText);
-            
+            persist('app_theme', themeName);
+            persist('app_theme_title', titleText);
+
             document.querySelectorAll('.theme-option').forEach(el => {
                 el.querySelector('.check-icon').innerText = '';
             });
-            event.currentTarget.querySelector('.check-icon').innerText = '✓';
+            const src = ev && ev.currentTarget;
+            if (src) {
+                const mark = src.querySelector('.check-icon');
+                if (mark) mark.innerText = '✓';
+            }
+            applyAmountColor();
             closeThemeModal();
         }
 
-        const savedTheme = localStorage.getItem('app_theme');
-        const savedTitle = localStorage.getItem('app_theme_title');
+        let savedTheme = null;
+        let savedTitle = null;
+        try {
+            savedTheme = localStorage.getItem('app_theme');
+            savedTitle = localStorage.getItem('app_theme_title');
+        } catch (e) {}
         if (savedTheme) {
             document.documentElement.setAttribute('data-theme', savedTheme);
             document.getElementById('currentThemeTitle').innerText = savedTitle || '柔白';
+            document.querySelectorAll('.theme-option').forEach(el => {
+                const mark = el.querySelector('.check-icon');
+                const handler = el.getAttribute('onclick') || '';
+                if (mark) mark.textContent = handler.indexOf("setTheme('" + savedTheme + "'") !== -1 ? '✓' : '';
+            });
         }
+
+        /*
+         * 日期：
+         * 新记录写入 localDate（设备本地日历日）。月合计和按日分组只用它。
+         * 旧记录不改写 localStorage 里的 date。
+         * 展示时优先 localDate，其次记账当时的 displayDate（用户实际看到的那一天），
+         * 都没有才把 UTC 时刻换算成 Asia/Shanghai。
+         * 当地 08:00 之后的旧账，本地日和 UTC 日相同，不会被挪动。
+         */
+        const THEMES = {
+            'warm-white': '柔白',
+            'sakura': '樱粉',
+            'midnight': '暗夜',
+            'forest': '森绿',
+            'imperial': '国潮'
+        };
+        const BACKUP_KEYS = ['daily_records', 'active_trip', 'archived_trips', 'app_theme', 'app_theme_title', 'calendar_expanded_days', 'last_ledger_year', 'last_ledger_month', 'monthly_budgets', 'map_last_center', 'map_last_zoom'];
+        const incomeCategories = ['💰 工资', '💵 零花', '↩️ 退款', '📦 其他'];
+        const BAR_COLORS = ['#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#64748b'];
+        const MAIN_EMOJI = { '餐饮': '🍔', '交通': '🚗', '购物': '🛍️', '门票': '🎫', '住宿': '🏨', '其他': '📦', '收入': '💰' };
 
         const subCategoriesMap = {
             '餐饮': ['🥐 早餐', '🍱 午餐', '🍲 晚餐', '🍢 夜宵', '🍿 零食', '☕ 咖啡/奶茶'],
@@ -325,24 +530,30 @@
             'other': ['🧼 日常用品', '💊 医药健康', '💸 临时服务', '📦 琐碎杂项']
         };
 
+        let storageWarning = false;
+        let recordType = 'expense';
+        let lastExpenseMain = '餐饮';
         let currentMainCat = '餐饮';
-        let currentSubCat = '🍱 午餐';
-        let currentCategory = '🍔 餐饮 - 🍱 午餐';
-
-        let dailyRecords = JSON.parse(localStorage.getItem('daily_records')) || [];
-        let archivedTrips = JSON.parse(localStorage.getItem('archived_trips')) || [];
-        let expandedDays = JSON.parse(localStorage.getItem('calendar_expanded_days')) || {};
-
-        let activeTrip = JSON.parse(localStorage.getItem('active_trip')) || {
-            isTravelling: false,
-            tripName: "示例行程",
-            startTime: null,
-            points: []
-        };
+        let currentSubCat = '';
+        let currentCategory = '';
+        const userChosenSub = {};
+        let editingRecordId = null;
+        let editType = 'expense';
+        let editMain = '餐饮';
+        let editSub = '';
+        let editExpenseMain = '餐饮';
+        let editExpenseSub = '';
+        let budgetEditYm = null;
+        let budgetCommitLock = false;
+        let ledgerRenderFailed = false;
+        let choiceResolver = null;
+        let tripSetupContext = null;
+        let tripDetailsOpen = false;
+        let routeToken = 0;
+        let toastTimer = null;
 
         let map = null;
         let mapMarkers = [];
-        let searchPoiMarkers = [];
         let drivingRouteLines = [];
         let activeInfoWindow = null;
         let myLocationMarker = null;
@@ -357,92 +568,968 @@
         let selectedPoiData = null;
         let lastHotspotTime = 0;
 
+        function storageGet(key) {
+            try { return localStorage.getItem(key); }
+            catch (e) { storageWarning = true; return null; }
+        }
+        function persist(key, value) {
+            try {
+                localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                return true;
+            } catch (e) {
+                toast('这次没能写进本地存储，建议先导出备份');
+                return false;
+            }
+        }
+        function quarantine(key, raw) {
+            try {
+                const slot = key + '__bad';
+                if (localStorage.getItem(slot) == null) localStorage.setItem(slot, raw);
+                if (localStorage.getItem(slot) != null) localStorage.removeItem(key);
+            } catch (e) {}
+        }
+        function loadJSONKey(key, fallback, check) {
+            const raw = storageGet(key);
+            if (raw == null || raw === '') return fallback;
+            let value;
+            try { value = JSON.parse(raw); }
+            catch (e) {
+                storageWarning = true;
+                quarantine(key, raw);
+                return fallback;
+            }
+            if (!check(value)) {
+                storageWarning = true;
+                quarantine(key, raw);
+                return fallback;
+            }
+            return value;
+        }
+        function blankTrip() {
+            return {
+                isTravelling: false,
+                tripName: '新行程',
+                startTime: null,
+                startDate: null,
+                endTime: null,
+                endDate: null,
+                budget: null,
+                plannedEndDate: null,
+                plannedDays: null,
+                points: []
+            };
+        }
+        function sanitizeBudgets(obj) {
+            const out = {};
+            if (!obj) return out;
+            Object.keys(obj).forEach(k => {
+                if (!/^\d{4}-\d{2}$/.test(k)) return;
+                const n = Number(obj[k]);
+                if (isFinite(n) && n >= 0) out[k] = Math.round(n * 100) / 100;
+            });
+            return out;
+        }
+
+        let dailyRecords = loadJSONKey('daily_records', [], Array.isArray).filter(r => r && typeof r === 'object');
+        let archivedTrips = loadJSONKey('archived_trips', [], Array.isArray).filter(t => t && typeof t === 'object').map(t => {
+            if (!Array.isArray(t.points)) t.points = [];
+            return t;
+        });
+        let expandedDays = loadJSONKey('calendar_expanded_days', {}, v => v && typeof v === 'object' && !Array.isArray(v));
+        let monthlyBudgets = sanitizeBudgets(loadJSONKey('monthly_budgets', {}, v => v && typeof v === 'object' && !Array.isArray(v)));
+        let activeTrip = loadJSONKey('active_trip', null, v => v && typeof v === 'object' && !Array.isArray(v));
+        if (!activeTrip) activeTrip = blankTrip();
+        else if (!Array.isArray(activeTrip.points)) activeTrip.points = [];
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function todayStr() { return localDateString(new Date()); }
+        function localDateString(d) {
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        }
+        function localTimeString(d) {
+            return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+        }
+        function hmNow(d) {
+            d = d || new Date();
+            return pad(d.getHours()) + ':' + pad(d.getMinutes());
+        }
+        function shanghaiDateString(d) {
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Shanghai',
+                    year: 'numeric', month: '2-digit', day: '2-digit'
+                }).formatToParts(d);
+                const get = t => parts.find(p => p.type === t).value;
+                return get('year') + '-' + get('month') + '-' + get('day');
+            } catch (e) {
+                const shifted = new Date(d.getTime() + 8 * 3600000);
+                return shifted.getUTCFullYear() + '-' + pad(shifted.getUTCMonth() + 1) + '-' + pad(shifted.getUTCDate());
+            }
+        }
+        function normalizeYMD(y, m, d) {
+            y = Number(y); m = Number(m); d = Number(d);
+            if (!y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+            const dt = new Date(y, m - 1, d);
+            if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+            return y + '-' + pad(m) + '-' + pad(d);
+        }
+        function parseLooseDate(text) {
+            if (!text) return null;
+            const s = String(text).trim();
+            let m = s.match(/(\d{4})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})/);
+            if (m) return normalizeYMD(+m[1], +m[2], +m[3]);
+            m = s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+            if (m) {
+                let month = +m[1], day = +m[2], year = +m[3];
+                if (month > 12 && day <= 12) { const t = month; month = day; day = t; }
+                return normalizeYMD(year, month, day);
+            }
+            return null;
+        }
+        function parseLooseTime(text) {
+            if (!text) return null;
+            const s = String(text);
+            const m = s.match(/(\d{1,2})\s*[:：]\s*(\d{2})(?:\s*[:：]\s*(\d{2}))?/);
+            if (!m) return null;
+            let h = Number(m[1]);
+            const min = Number(m[2]);
+            const sec = m[3] ? Number(m[3]) : 0;
+            if (/下午|晚上|PM/i.test(s) && h < 12) h += 12;
+            if ((/上午|AM/i.test(s)) && h === 12) h = 0;
+            if (h > 23 || min > 59 || sec > 59) return null;
+            return pad(h) + ':' + pad(min) + ':' + pad(sec);
+        }
+        function ledgerLocalDate(record) {
+            if (!record || typeof record !== 'object') return '';
+            if (typeof record.localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(record.localDate)) return record.localDate;
+            const fromDisplay = parseLooseDate(record.displayDate);
+            if (fromDisplay) return fromDisplay;
+            if (record.date) {
+                const raw = String(record.date);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                const hasZone = /[zZ]$|[+\-]\d{2}:?\d{2}$/.test(raw);
+                if (/^\d{4}-\d{2}-\d{2}T/.test(raw) && !hasZone) return raw.slice(0, 10);
+                const d = new Date(raw);
+                if (!isNaN(d.getTime())) return shanghaiDateString(d);
+                if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+            }
+            return '';
+        }
+        function recordLocalTime(record) {
+            const t = parseLooseTime(record.localTime) || parseLooseTime(record.exactTime) || parseLooseTime(record.displayDate);
+            return t ? t.slice(0, 5) : '12:00';
+        }
+        function parseYMD(s) {
+            const parts = String(s).split('-').map(Number);
+            return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        }
+        function diffDays(a, b) {
+            return Math.round((parseYMD(b) - parseYMD(a)) / 86400000);
+        }
+        function addDays(s, n) {
+            const d = parseYMD(s);
+            d.setDate(d.getDate() + n);
+            return localDateString(d);
+        }
+        function weekdayLabel(ymd) {
+            const d = parseYMD(ymd);
+            return '周' + '日一二三四五六'[d.getDay()];
+        }
+        function num(v) {
+            if (typeof v === 'number') return isFinite(v) ? v : 0;
+            if (v == null) return 0;
+            const n = parseFloat(String(v).replace(/,/g, '').replace(/[￥¥\s]/g, ''));
+            return isFinite(n) ? n : 0;
+        }
+        function money(v) { return num(v).toFixed(2); }
+        function yuan(v) { return '￥' + money(v); }
+        function isIncome(r) { return !!(r && (r.type === 'income' || r.type === '收入')); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+        function qid(id) { return encodeURIComponent(String(id)); }
+        function categoryMain(cat) {
+            const s = String(cat || '其他');
+            const i = s.indexOf(' - ');
+            return i === -1 ? s : s.slice(0, i);
+        }
+        function categoryString(type, main, sub) {
+            if (type === 'income') return '收入 - ' + sub;
+            const display = main === 'other' ? '其他' : main;
+            return sub ? (display + ' - ' + sub) : display;
+        }
+        function mainLabel(name) {
+            const emo = MAIN_EMOJI[name];
+            if (emo && String(name).indexOf(emo) === -1) return emo + ' ' + name;
+            return name;
+        }
+        function suggestMealSub(date) {
+            const h = (date || new Date()).getHours();
+            if (h >= 5 && h < 10) return '🥐 早餐';
+            if (h >= 10 && h < 15) return '🍱 午餐';
+            if (h >= 15 && h < 21) return '🍲 晚餐';
+            return '🍢 夜宵';
+        }
+        function readCost(raw) {
+            if (raw == null || String(raw).trim() === '') return 0;
+            const n = parseFloat(String(raw).replace(/,/g, ''));
+            return isFinite(n) ? n : 0;
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+        function showModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.style.display = 'flex';
+        }
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.style.display = 'none';
+        }
+        function askChoice(opts) {
+            return new Promise(resolve => {
+                if (choiceResolver) choiceResolver(false);
+                document.getElementById('choice-title').textContent = opts.title || '请确认';
+                document.getElementById('choice-message').textContent = opts.message || '';
+                document.getElementById('choice-ok').textContent = opts.okText || '确定';
+                document.getElementById('choice-cancel').textContent = opts.cancelText || '取消';
+                choiceResolver = resolve;
+                showModal('choice-modal');
+            });
+        }
+        function resolveChoice(val) {
+            hideModal('choice-modal');
+            const r = choiceResolver;
+            choiceResolver = null;
+            if (r) r(!!val);
+        }
+
+        function applyAmountColor() {
+            const el = document.getElementById('daily-amount');
+            if (!el) return;
+            if (recordType === 'income') {
+                el.style.color = document.documentElement.getAttribute('data-theme') === 'midnight' ? '#34d399' : '#059669';
+            } else {
+                el.style.color = 'var(--accent-color)';
+            }
+        }
+        function setShown(id, shown, displayValue) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (shown) {
+                el.classList.remove('hidden');
+                el.style.display = displayValue || '';
+            } else {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+        }
+
         function initDateSelectors() {
             const yearSelect = document.getElementById('filter-year');
             const monthSelect = document.getElementById('filter-month');
             const now = new Date();
             const currentYear = now.getFullYear();
-            
             let yearsHTML = '';
-            for (let y = 2020; y <= currentYear + 10; y++) {
-                yearsHTML += `<option value="${y}">${y}年</option>`;
-            }
+            for (let y = 2015; y <= currentYear + 10; y++) yearsHTML += '<option value="' + y + '">' + y + '年</option>';
             yearSelect.innerHTML = yearsHTML;
-
-            const savedYear = localStorage.getItem('last_ledger_year') || currentYear;
-            const savedMonth = localStorage.getItem('last_ledger_month') || String(now.getMonth() + 1).padStart(2, '0');
-
-            yearSelect.value = savedYear;
-            monthSelect.value = savedMonth;
+            const savedYear = storageGet('last_ledger_year') || String(currentYear);
+            const savedMonth = storageGet('last_ledger_month') || pad(now.getMonth() + 1);
+            ensureYearOption(savedYear);
+            if ([...yearSelect.options].some(o => o.value === String(savedYear))) yearSelect.value = String(savedYear);
+            else yearSelect.value = String(currentYear);
+            if ([...monthSelect.options].some(o => o.value === String(savedMonth))) monthSelect.value = String(savedMonth);
         }
-
+        function ensureYearOption(year) {
+            const sel = document.getElementById('filter-year');
+            const val = String(year);
+            if ([...sel.options].some(o => o.value === val)) return;
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val + '年';
+            sel.appendChild(opt);
+        }
+        function currentYearMonth() {
+            return {
+                year: document.getElementById('filter-year').value,
+                month: document.getElementById('filter-month').value
+            };
+        }
         function changeFilterYearMonth() {
-            const year = document.getElementById('filter-year').value;
-            const month = document.getElementById('filter-month').value;
-            localStorage.setItem('last_ledger_year', year);
-            localStorage.setItem('last_ledger_month', month);
+            const ym = currentYearMonth();
+            persist('last_ledger_year', ym.year);
+            persist('last_ledger_month', ym.month);
             renderCalendarLedger();
+        }
+        function markBudgetEdit() {
+            const ym = currentYearMonth();
+            budgetEditYm = ym.year && ym.month ? (ym.year + '-' + ym.month) : null;
+        }
+        function syncBudgetInput(ym) {
+            const input = document.getElementById('month-budget-input');
+            if (!input || document.activeElement === input) return;
+            const v = monthlyBudgets[ym];
+            input.value = (v === 0 || v) ? String(v) : '';
+        }
+        function commitMonthBudget() {
+            if (budgetCommitLock) return;
+            budgetCommitLock = true;
+            setTimeout(() => { budgetCommitLock = false; }, 0);
+            const ymNow = currentYearMonth();
+            const ym = budgetEditYm || (ymNow.year && ymNow.month ? ymNow.year + '-' + ymNow.month : '');
+            if (!ym) return;
+            const input = document.getElementById('month-budget-input');
+            const raw = input.value.trim();
+            if (!raw) {
+                delete monthlyBudgets[ym];
+            } else {
+                const n = Number(raw.replace(/,/g, ''));
+                if (!isFinite(n) || n < 0) {
+                    toast('预算要填不小于 0 的数字');
+                    syncBudgetInput(ym);
+                    return;
+                }
+                monthlyBudgets[ym] = Math.round(n * 100) / 100;
+                input.value = String(monthlyBudgets[ym]);
+            }
+            persist('monthly_budgets', monthlyBudgets);
+            setTimeout(renderCalendarLedger, 0);
         }
 
         function toggleMainCategory(mainCat) {
             currentMainCat = mainCat;
-            
+            if (mainCat !== '收入') lastExpenseMain = mainCat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.style.borderColor = "";
-                btn.style.color = "";
-                btn.style.backgroundColor = "";
+                btn.style.borderColor = '';
+                btn.style.color = '';
+                btn.style.backgroundColor = '';
             });
-
-            const btnId = mainCat === 'other' ? 'cat-btn-other' : `cat-btn-${mainCat}`;
+            const btnId = mainCat === 'other' ? 'cat-btn-other' : ('cat-btn-' + mainCat);
             const activeBtn = document.getElementById(btnId);
             if (activeBtn) {
-                activeBtn.style.borderColor = "var(--accent-color)";
-                activeBtn.style.color = "var(--accent-color)";
-                activeBtn.style.backgroundColor = "rgba(37, 99, 235, 0.1)";
+                activeBtn.style.borderColor = 'var(--accent-color)';
+                activeBtn.style.color = 'var(--accent-color)';
+                activeBtn.style.backgroundColor = 'rgba(37, 99, 235, 0.1)';
             }
-
-            const box = document.getElementById('sub-category-box');
             const titleEl = document.getElementById('sub-cat-title');
             const itemsEl = document.getElementById('sub-category-items');
-
             const displayName = mainCat === 'other' ? '其他' : mainCat;
-            titleEl.innerText = `点击选择【${displayName}】的细分类型：`;
+            titleEl.textContent = '点击选择【' + displayName + '】的细分类型：';
             const subItems = subCategoriesMap[mainCat] || [];
-
-            if (!subItems.includes(currentSubCat)) {
-                currentSubCat = subItems[0] || '';
-            }
-            currentCategory = `${displayName} - ${currentSubCat}`;
-
+            if (userChosenSub[mainCat] && subItems.includes(userChosenSub[mainCat])) currentSubCat = userChosenSub[mainCat];
+            else if (mainCat === '餐饮') currentSubCat = suggestMealSub();
+            else currentSubCat = subItems[0] || '';
+            currentCategory = categoryString('expense', mainCat, currentSubCat);
             itemsEl.innerHTML = subItems.map(item => {
-                const isSelected = (item === currentSubCat);
-                return `
-                    <button onclick="selectSubCategory('${mainCat}', '${item}')" 
-                            class="sub-item-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 theme-card-bg theme-text-main ${isSelected ? 'active' : ''}">
-                        ${item}
-                    </button>
-                `;
+                const on = item === currentSubCat;
+                return '<button type="button" onclick="selectSubCategory(\'' + mainCat + '\', \'' + item + '\')" class="sub-item-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + item + '</button>';
             }).join('');
-
-            box.classList.remove('hidden');
+            setShown('sub-category-box', true, 'block');
         }
-
         function selectSubCategory(mainCat, subItem) {
+            userChosenSub[mainCat] = subItem;
+            currentMainCat = mainCat;
             currentSubCat = subItem;
-            const displayName = mainCat === 'other' ? '其他' : mainCat;
-            currentCategory = `${displayName} - ${subItem}`;
-
-            document.querySelectorAll('.sub-item-btn').forEach(btn => {
-                if (btn.innerText.trim() === subItem.trim()) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
+            currentCategory = categoryString('expense', mainCat, subItem);
+            document.querySelectorAll('#sub-category-items .sub-item-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.trim() === String(subItem).trim());
             });
         }
-
+        function selectIncomeCategory(sub) {
+            userChosenSub['收入'] = sub;
+            currentMainCat = '收入';
+            currentSubCat = sub;
+            currentCategory = categoryString('income', '收入', sub);
+            document.querySelectorAll('#income-cat-grid .income-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.trim() === sub);
+            });
+        }
         function closeSubCatBox() {
-            document.getElementById('sub-category-box').classList.add('hidden');
+            setShown('sub-category-box', false);
+        }
+        function setRecordType(type) {
+            const next = type === 'income' ? 'income' : 'expense';
+            if (next === 'income' && currentMainCat !== '收入') lastExpenseMain = currentMainCat || '餐饮';
+            recordType = next;
+            document.getElementById('type-btn-expense').classList.toggle('active', recordType === 'expense');
+            document.getElementById('type-btn-income').classList.toggle('active', recordType === 'income');
+            const amountLabel = document.getElementById('amount-label');
+            if (amountLabel) amountLabel.textContent = recordType === 'income' ? '✨ 收入金额 ✨' : '✨ 支出金额 ✨';
+            applyAmountColor();
+            if (recordType === 'income') {
+                setShown('expense-cat-grid', false);
+                setShown('sub-category-box', false);
+                setShown('income-cat-grid', true, 'grid');
+                const chosen = userChosenSub['收入'];
+                selectIncomeCategory(incomeCategories.includes(chosen) ? chosen : incomeCategories[0]);
+            } else {
+                setShown('income-cat-grid', false);
+                setShown('expense-cat-grid', true, 'grid');
+                toggleMainCategory(lastExpenseMain || '餐饮');
+            }
+        }
+        function keypadPress(key) {
+            const input = document.getElementById('daily-amount');
+            let v = String(input.value || '').replace(/[^\d.]/g, '');
+            if (key === 'del') { input.value = v.slice(0, -1); return; }
+            if (key === '.') {
+                if (v.includes('.')) return;
+                input.value = (v === '' ? '0' : v) + '.';
+                return;
+            }
+            if (v === '0') v = '';
+            const next = v + key;
+            const parts = next.split('.');
+            if (parts[0].length > 7) return;
+            if (parts[1] && parts[1].length > 2) return;
+            input.value = next;
+        }
+        function tripPointType() {
+            if (recordType === 'income') {
+                const main = lastExpenseMain && lastExpenseMain !== '收入' ? lastExpenseMain : '餐饮';
+                const sub = (userChosenSub[main] && (subCategoriesMap[main] || []).includes(userChosenSub[main]))
+                    ? userChosenSub[main]
+                    : (main === '餐饮' ? suggestMealSub() : ((subCategoriesMap[main] || [])[0] || ''));
+                return categoryString('expense', main, sub);
+            }
+            return currentCategory || categoryString('expense', '餐饮', suggestMealSub());
+        }
+
+        function saveDaily() {
+            const raw = document.getElementById('daily-amount').value;
+            const amountNum = num(raw);
+            if (!String(raw).trim() || !(amountNum > 0)) { toast('请输入大于 0 的金额'); return; }
+            const note = document.getElementById('daily-note').value.trim();
+            const now = new Date();
+            const localDate = localDateString(now);
+            const exactTime = localTimeString(now);
+            const year = now.getFullYear();
+            const month = pad(now.getMonth() + 1);
+            ensureYearOption(year);
+            document.getElementById('filter-year').value = String(year);
+            document.getElementById('filter-month').value = month;
+            persist('last_ledger_year', String(year));
+            persist('last_ledger_month', month);
+            expandedDays[localDate] = true;
+            persist('calendar_expanded_days', expandedDays);
+            dailyRecords.unshift({
+                id: Date.now(),
+                type: recordType,
+                date: now.toISOString(),
+                localDate: localDate,
+                localTime: exactTime,
+                displayDate: localDate.replace(/-/g, '/') + ' ' + exactTime,
+                exactTime: exactTime,
+                category: currentCategory,
+                mainCat: currentMainCat,
+                subCat: currentSubCat,
+                amount: amountNum.toFixed(2),
+                note: note || '无备注'
+            });
+            const ok = persist('daily_records', dailyRecords);
+            document.getElementById('daily-amount').value = '';
+            document.getElementById('daily-note').value = '';
+            renderCalendarLedger();
+            if (ok) toast('已记下 ' + yuan(amountNum));
+        }
+        function deleteDailyRecord(id) {
+            if (!confirm('确定要删除这条日常记账记录吗？')) return;
+            const before = dailyRecords.length;
+            dailyRecords = dailyRecords.filter(r => String(r.id) !== String(id));
+            if (dailyRecords.length === before) return;
+            persist('daily_records', dailyRecords);
+            renderCalendarLedger();
+            toast('已删除');
+        }
+        function toggleDayExpand(dayStr) {
+            expandedDays[dayStr] = !expandedDays[dayStr];
+            persist('calendar_expanded_days', expandedDays);
+            renderCalendarLedger();
+        }
+
+        function splitCategory(record) {
+            const type = isIncome(record) ? 'income' : 'expense';
+            if (type === 'income') {
+                let sub = record.subCat || '';
+                if (!sub && record.category) {
+                    const cat = String(record.category);
+                    sub = cat.indexOf(' - ') !== -1 ? cat.split(' - ').slice(1).join(' - ') : cat.replace(/^收入\s*/, '');
+                }
+                if (!sub) sub = incomeCategories[0];
+                return { type: 'income', main: '收入', sub: sub };
+            }
+            if (record.mainCat && (subCategoriesMap[record.mainCat] || record.mainCat === 'other')) {
+                return { type: 'expense', main: record.mainCat, sub: record.subCat || '' };
+            }
+            const cat = String(record.category || '');
+            const parts = cat.split(' - ');
+            let main = (parts[0] || '其他').trim();
+            const sub = parts.slice(1).join(' - ').trim();
+            if (main === '其他') main = 'other';
+            if (!subCategoriesMap[main]) {
+                const found = Object.keys(subCategoriesMap).find(k => main.indexOf(k === 'other' ? '其他' : k) !== -1);
+                main = found || 'other';
+            }
+            return { type: 'expense', main: main, sub: sub };
+        }
+        function syncEditSeg() {
+            document.getElementById('edit-type-expense').classList.toggle('active', editType === 'expense');
+            document.getElementById('edit-type-income').classList.toggle('active', editType === 'income');
+        }
+        function renderEditCats() {
+            const area = document.getElementById('edit-cat-area');
+            if (editType === 'income') {
+                const subs = incomeCategories.slice();
+                if (editSub && subs.indexOf(editSub) === -1) subs.unshift(editSub);
+                area.innerHTML = '<div class="grid grid-cols-2 gap-2">' + subs.map(sub => {
+                    const on = sub === editSub;
+                    return '<button type="button" onclick="pickEditIncome(\'' + sub + '\')" class="sub-item-btn px-2 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + sub + '</button>';
+                }).join('') + '</div>';
+                return;
+            }
+            const mains = [['餐饮', '🍔 餐饮'], ['交通', '🚗 交通'], ['购物', '🛍️ 购物'], ['门票', '🎫 门票'], ['住宿', '🏨 住宿'], ['other', '📦 其他']];
+            const mainHtml = mains.map(([key, label]) => {
+                const on = key === editMain;
+                return '<button type="button" onclick="pickEditMain(\'' + key + '\')" class="sub-item-btn px-2 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + label + '</button>';
+            }).join('');
+            const subs = (subCategoriesMap[editMain] || []).slice();
+            if (editSub && subs.indexOf(editSub) === -1) subs.unshift(editSub);
+            if (!editSub && subs.length) editSub = subs[0];
+            const subHtml = subs.map(sub => {
+                const on = sub === editSub;
+                return '<button type="button" onclick="pickEditSub(\'' + sub + '\')" class="sub-item-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + sub + '</button>';
+            }).join('');
+            area.innerHTML = '<div class="grid grid-cols-3 gap-2">' + mainHtml + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">' + subHtml + '</div>';
+        }
+        function openEditRecord(id) {
+            const record = dailyRecords.find(r => String(r.id) === String(id));
+            if (!record) { toast('找不到这条记录'); return; }
+            editingRecordId = record.id;
+            const parsed = splitCategory(record);
+            editType = parsed.type;
+            editMain = parsed.main;
+            editSub = parsed.sub;
+            if (parsed.type === 'expense') {
+                editExpenseMain = parsed.main;
+                editExpenseSub = parsed.sub;
+            }
+            document.getElementById('edit-amount').value = num(record.amount) ? num(record.amount).toFixed(2) : '';
+            document.getElementById('edit-note').value = (!record.note || record.note === '无备注') ? '' : record.note;
+            document.getElementById('edit-date').value = ledgerLocalDate(record) || todayStr();
+            document.getElementById('edit-time').value = recordLocalTime(record);
+            syncEditSeg();
+            renderEditCats();
+            showModal('edit-modal');
+        }
+        function closeEditModal() {
+            hideModal('edit-modal');
+            editingRecordId = null;
+        }
+        function setEditType(type) {
+            const next = type === 'income' ? 'income' : 'expense';
+            if (next === editType) { syncEditSeg(); renderEditCats(); return; }
+            if (next === 'income') {
+                editExpenseMain = editMain;
+                editExpenseSub = editSub;
+                editMain = '收入';
+                editSub = '💰 工资';
+            } else {
+                editMain = (editExpenseMain && editExpenseMain !== '收入') ? editExpenseMain : '餐饮';
+                editSub = editExpenseSub || '';
+            }
+            editType = next;
+            syncEditSeg();
+            renderEditCats();
+        }
+        function pickEditMain(main) {
+            editType = 'expense';
+            editMain = main;
+            editExpenseMain = main;
+            const subs = subCategoriesMap[main] || [];
+            if (subs.indexOf(editSub) === -1) editSub = subs[0] || '';
+            editExpenseSub = editSub;
+            syncEditSeg();
+            renderEditCats();
+        }
+        function pickEditSub(sub) {
+            editType = 'expense';
+            editSub = sub;
+            editExpenseSub = sub;
+            syncEditSeg();
+            renderEditCats();
+        }
+        function pickEditIncome(sub) {
+            editType = 'income';
+            editMain = '收入';
+            editSub = sub;
+            syncEditSeg();
+            renderEditCats();
+        }
+        function saveEditRecord() {
+            const record = dailyRecords.find(r => String(r.id) === String(editingRecordId));
+            if (!record) { toast('找不到这条记录'); closeEditModal(); return; }
+            const amountNum = num(document.getElementById('edit-amount').value);
+            if (!(amountNum > 0)) { toast('请输入大于 0 的金额'); return; }
+            const date = document.getElementById('edit-date').value;
+            const time = document.getElementById('edit-time').value;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('请选择日期'); return; }
+            if (!/^\d{2}:\d{2}$/.test(time)) { toast('请选择时间'); return; }
+            const ymd = date.split('-').map(Number);
+            const hm = time.split(':').map(Number);
+            const dt = new Date(ymd[0], ymd[1] - 1, ymd[2], hm[0], hm[1], 0);
+            if (isNaN(dt.getTime())) { toast('日期或时间无效'); return; }
+            record.type = editType;
+            record.mainCat = editMain;
+            record.subCat = editSub;
+            record.category = categoryString(editType, editMain, editSub);
+            record.amount = amountNum.toFixed(2);
+            const note = document.getElementById('edit-note').value.trim();
+            record.note = note || '无备注';
+            record.localDate = date;
+            record.localTime = time + ':00';
+            record.exactTime = record.localTime;
+            record.displayDate = date.replace(/-/g, '/') + ' ' + record.exactTime;
+            record.date = dt.toISOString();
+            persist('daily_records', dailyRecords);
+            ensureYearOption(ymd[0]);
+            document.getElementById('filter-year').value = String(ymd[0]);
+            document.getElementById('filter-month').value = pad(ymd[1]);
+            persist('last_ledger_year', String(ymd[0]));
+            persist('last_ledger_month', pad(ymd[1]));
+            expandedDays[date] = true;
+            persist('calendar_expanded_days', expandedDays);
+            closeEditModal();
+            renderCalendarLedger();
+            toast('已更新');
+        }
+
+        function recordMatches(r, q) {
+            if (!q) return true;
+            const hay = [r.category, r.note, r.subCat, r.mainCat, isIncome(r) ? '收入' : '支出'].join(' ').toLowerCase();
+            return hay.indexOf(q.toLowerCase()) !== -1;
+        }
+        function recordSortKey(r) {
+            const d = ledgerLocalDate(r) || '';
+            const t = parseLooseTime(r.localTime) || parseLooseTime(r.exactTime) || parseLooseTime(r.displayDate) || '00:00:00';
+            return d + ' ' + t + ' ' + String(r.id || '');
+        }
+        function renderOverview(records, ym) {
+            const year = ym.slice(0, 4);
+            const month = ym.slice(5);
+            const label = document.getElementById('overview-label');
+            if (label) label.textContent = '📅 ' + year + '年' + Number(month) + '月';
+            let expenseSum = 0;
+            let incomeSum = 0;
+            records.forEach(r => {
+                if (isIncome(r)) incomeSum += num(r.amount);
+                else expenseSum += num(r.amount);
+            });
+            document.getElementById('sum-expense').textContent = yuan(expenseSum);
+            document.getElementById('sum-income').textContent = yuan(incomeSum);
+            const balance = incomeSum - expenseSum;
+            const balEl = document.getElementById('sum-balance');
+            balEl.textContent = (balance < 0 ? '-' : '') + yuan(Math.abs(balance));
+            balEl.className = 'text-[15px] font-black sum-num' + (balance < 0 ? ' over-amt' : balance > 0 ? ' income-amt' : '');
+            balEl.style.color = balance === 0 ? 'var(--text-primary)' : '';
+            syncBudgetInput(ym);
+            const budget = monthlyBudgets[ym];
+            const hasBudget = budget === 0 || !!budget;
+            const status = document.getElementById('budget-status');
+            const barWrap = document.getElementById('budget-bar-wrap');
+            const fill = document.getElementById('budget-bar-fill');
+            if (!hasBudget) {
+                status.textContent = '不填则不限额';
+                status.className = 'text-[11px] theme-text-sub truncate';
+                barWrap.classList.add('hidden');
+                barWrap.style.display = 'none';
+            } else {
+                const over = expenseSum > Number(budget) + 0.001;
+                const left = Number(budget) - expenseSum;
+                const ratio = Number(budget) > 0 ? Math.min(1, expenseSum / Number(budget)) : (expenseSum > 0 ? 1 : 0);
+                status.textContent = over ? ('已超支 ' + yuan(expenseSum - Number(budget))) : ('剩余 ' + yuan(left) + ' · ' + Math.round(ratio * 100) + '%');
+                status.className = 'text-[11px] truncate ' + (over ? 'over-amt' : 'theme-text-sub');
+                barWrap.classList.remove('hidden');
+                barWrap.style.display = 'block';
+                fill.style.width = Math.round(ratio * 100) + '%';
+                fill.classList.toggle('over', over);
+            }
+            const box = document.getElementById('cat-bars');
+            const totals = [];
+            const mapTotals = {};
+            records.forEach(r => {
+                if (isIncome(r)) return;
+                const key = categoryMain(r.category);
+                mapTotals[key] = (mapTotals[key] || 0) + num(r.amount);
+            });
+            Object.keys(mapTotals).forEach(k => totals.push([k, mapTotals[k]]));
+            totals.sort((a, b) => b[1] - a[1]);
+            if (!totals.length) {
+                box.innerHTML = '<div class="text-[11px] theme-text-sub">这个月还没有支出</div>';
+                return;
+            }
+            let rows = totals.slice(0, 5);
+            const rest = totals.slice(5);
+            if (rest.length) rows.push(['其余', rest.reduce((s, x) => s + x[1], 0)]);
+            const max = rows[0][1] || 1;
+            const totalExp = expenseSum || 1;
+            box.innerHTML = rows.map((row, i) => {
+                const w = Math.max(8, Math.round(row[1] / max * 100));
+                const pct = Math.round(row[1] / totalExp * 100);
+                const color = i === 0 ? 'var(--accent-color)' : BAR_COLORS[(i - 1) % BAR_COLORS.length];
+                return '<div class="flex items-center gap-1.5 text-[11px]">' +
+                    '<span class="truncate theme-text-main" style="width:72px;">' + esc(mainLabel(row[0])) + '</span>' +
+                    '<span class="bar-track" style="flex:1;"><span class="bar-fill" style="width:' + w + '%;background:' + color + ';"></span></span>' +
+                    '<span class="theme-text-sub" style="width:28px;text-align:right;">' + pct + '%</span>' +
+                    '<span class="font-semibold theme-text-main" style="width:68px;text-align:right;">' + yuan(row[1]) + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+        function renderCalendarLedger() {
+            try {
+                renderCalendarLedgerInner();
+                ledgerRenderFailed = false;
+            } catch (e) {
+                console.error(e);
+                if (!ledgerRenderFailed) {
+                    ledgerRenderFailed = true;
+                    toast('账单暂时没法显示');
+                }
+            }
+        }
+        function renderCalendarLedgerInner() {
+            const ymSel = currentYearMonth();
+            const year = ymSel.year;
+            const month = ymSel.month;
+            if (!year || !month) return;
+            const prefix = year + '-' + month;
+            const matched = dailyRecords.filter(r => {
+                const d = ledgerLocalDate(r);
+                return d && d.indexOf(prefix) === 0;
+            });
+            renderOverview(matched, prefix);
+            const q = (document.getElementById('ledger-search').value || '').trim();
+            const visible = matched.filter(r => recordMatches(r, q));
+            const hint = document.getElementById('search-hint');
+            hint.textContent = q ? '下面是筛选结果，月合计仍按整月计算' : '';
+            const countEl = document.getElementById('month-count');
+            countEl.textContent = q ? ('显示 ' + visible.length + ' / ' + matched.length + ' 笔') : (matched.length ? ('共 ' + matched.length + ' 笔') : '');
+            const daysMap = {};
+            visible.forEach(r => {
+                const dayStr = ledgerLocalDate(r);
+                if (!dayStr) return;
+                if (!daysMap[dayStr]) daysMap[dayStr] = { expense: 0, income: 0, items: [] };
+                if (isIncome(r)) daysMap[dayStr].income += num(r.amount);
+                else daysMap[dayStr].expense += num(r.amount);
+                daysMap[dayStr].items.push(r);
+            });
+            const treeEl = document.getElementById('calendar-ledger-tree');
+            const sortedDays = Object.keys(daysMap).sort().reverse();
+            if (!sortedDays.length) {
+                treeEl.innerHTML = '<div class="theme-text-sub text-center py-4 text-xs">' + (q ? '没有匹配的记录' : '本月还没有记录，先记一笔吧') + '</div>';
+                return;
+            }
+            treeEl.innerHTML = sortedDays.map(day => {
+                const dayData = daysMap[day];
+                dayData.items.sort((a, b) => recordSortKey(b).localeCompare(recordSortKey(a)));
+                const isExpanded = !!expandedDays[day];
+                let totalHtml;
+                if (dayData.income > 0 && dayData.expense > 0) {
+                    totalHtml = '<div class="text-xs font-black" style="color:var(--accent-color)">支 ' + yuan(dayData.expense) + '</div><div class="income-amt text-xs">收 ' + yuan(dayData.income) + '</div>';
+                } else if (dayData.income > 0) {
+                    totalHtml = '<div class="income-amt text-sm">' + yuan(dayData.income) + '</div>';
+                } else {
+                    totalHtml = '<div class="text-sm" style="color:var(--accent-color)">' + yuan(dayData.expense) + '</div>';
+                }
+                const dayNum = Number(day.slice(8, 10));
+                const monthNum = Number(day.slice(5, 7));
+                const dayTitle = monthNum + '月' + dayNum + '日 ' + weekdayLabel(day);
+                const itemsHtml = dayData.items.map(item => {
+                    const income = isIncome(item);
+                    const idAttr = qid(item.id);
+                    const amountHtml = income
+                        ? '<span class="income-amt">+' + yuan(item.amount) + '</span>'
+                        : '<span class="font-extrabold" style="color:var(--accent-color)">' + yuan(item.amount) + '</span>';
+                    const when = item.exactTime || item.localTime || '';
+                    return '<div onclick="openEditRecord(decodeURIComponent(\'' + idAttr + '\'))" class="flex justify-between items-center text-xs theme-text-main theme-card-bg p-2.5 rounded-xl border shadow-3xs cursor-pointer">' +
+                        '<div class="pr-2" style="min-width:0;flex:1;">' +
+                            '<div class="font-bold truncate">' + esc(item.category || '') + '</div>' +
+                            '<div class="text-[10px] theme-text-sub mt-0.5 truncate">' +
+                                '<span>' + (income ? '收入' : '支出') + '</span>' +
+                                '<span> · </span>' +
+                                '<span>⏰ ' + esc(when) + '</span>' +
+                                '<span> · </span>' +
+                                '<span>' + esc(item.note || '') + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center space-x-2 whitespace-nowrap">' +
+                            amountHtml +
+                            '<button type="button" onclick="event.stopPropagation(); openEditRecord(decodeURIComponent(\'' + idAttr + '\'))" class="font-bold px-1 text-[10px]" style="color:var(--accent-color)">编辑</button>' +
+                            '<button type="button" onclick="event.stopPropagation(); deleteDailyRecord(decodeURIComponent(\'' + idAttr + '\'))" class="text-gray-300 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+                return '<div class="theme-card-bg rounded-2xl border overflow-hidden transition-all duration-200 shadow-2xs">' +
+                    '<div onclick="toggleDayExpand(\'' + day + '\')" class="p-3 flex justify-between items-center gap-2 cursor-pointer hover:bg-black/5 transition">' +
+                        '<div class="flex items-center gap-2" style="min-width:0;">' +
+                            '<span class="text-xs">' + (isExpanded ? '▼' : '▶') + '</span>' +
+                            '<div style="min-width:0;">' +
+                                '<div class="font-bold text-xs theme-text-main">📅 ' + dayTitle + '</div>' +
+                                '<div class="text-[10px] theme-text-sub">' + dayData.items.length + ' 笔</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="text-right font-black shrink-0 leading-tight">' + totalHtml + '</div>' +
+                    '</div>' +
+                    (isExpanded ? '<div class="p-2.5 space-y-1.5 border-t theme-card-bg" style="background-color: rgba(0,0,0,0.015);">' + itemsHtml + '</div>' : '') +
+                '</div>';
+            }).join('');
+        }
+
+        function collectBackup() {
+            let center = null;
+            try {
+                const raw = storageGet('map_last_center');
+                if (raw) center = JSON.parse(raw);
+            } catch (e) { center = null; }
+            return {
+                app: '小步 · 记账与足迹',
+                version: 2,
+                datePolicy: '新账使用设备本地日历日（localDate）。旧账不改写 date：优先用当时的 displayDate，否则按 Asia/Shanghai 解释 UTC 时间。',
+                exportedAt: new Date().toISOString(),
+                data: {
+                    daily_records: dailyRecords,
+                    active_trip: activeTrip,
+                    archived_trips: archivedTrips,
+                    app_theme: storageGet('app_theme'),
+                    app_theme_title: storageGet('app_theme_title'),
+                    calendar_expanded_days: expandedDays,
+                    last_ledger_year: storageGet('last_ledger_year'),
+                    last_ledger_month: storageGet('last_ledger_month'),
+                    monthly_budgets: monthlyBudgets,
+                    map_last_center: center,
+                    map_last_zoom: storageGet('map_last_zoom')
+                }
+            };
+        }
+        function exportAppData() {
+            const blob = new Blob([JSON.stringify(collectBackup(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = 'xiaobu-backup-' + todayStr() + '.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            toast('已导出备份文件');
+        }
+        function triggerImport() {
+            const el = document.getElementById('import-file');
+            el.value = '';
+            el.click();
+        }
+        function unwrapBackup(obj) {
+            if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+            if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && BACKUP_KEYS.some(k => k in obj.data)) return obj.data;
+            if (BACKUP_KEYS.some(k => k in obj)) return obj;
+            return null;
+        }
+        function validateBackup(data) {
+            const out = {};
+            if ('daily_records' in data) {
+                if (!Array.isArray(data.daily_records)) { toast('账单应该是列表，已取消导入'); return null; }
+                out.daily_records = data.daily_records.filter(r => r && typeof r === 'object').map((r, i) => {
+                    if (r.id == null) r.id = 'imp-' + Date.now() + '-' + i;
+                    return r;
+                });
+            }
+            if ('archived_trips' in data) {
+                if (!Array.isArray(data.archived_trips)) { toast('归档行程格式不对，已取消导入'); return null; }
+                out.archived_trips = data.archived_trips.filter(t => t && typeof t === 'object').map(t => {
+                    if (!Array.isArray(t.points)) t.points = [];
+                    return t;
+                });
+            }
+            if ('active_trip' in data && data.active_trip != null) {
+                if (typeof data.active_trip !== 'object' || Array.isArray(data.active_trip)) { toast('当前行程格式不对，已取消导入'); return null; }
+                if (!Array.isArray(data.active_trip.points)) data.active_trip.points = [];
+                out.active_trip = data.active_trip;
+            }
+            if ('calendar_expanded_days' in data && data.calendar_expanded_days != null) {
+                if (typeof data.calendar_expanded_days !== 'object' || Array.isArray(data.calendar_expanded_days)) { toast('日历展开状态格式不对，已取消导入'); return null; }
+                out.calendar_expanded_days = data.calendar_expanded_days;
+            }
+            if ('monthly_budgets' in data && data.monthly_budgets != null) {
+                if (typeof data.monthly_budgets !== 'object' || Array.isArray(data.monthly_budgets)) { toast('预算格式不对，已取消导入'); return null; }
+                out.monthly_budgets = sanitizeBudgets(data.monthly_budgets);
+            }
+            if ('app_theme' in data && THEMES[data.app_theme]) out.app_theme = data.app_theme;
+            if ('app_theme_title' in data && typeof data.app_theme_title === 'string') out.app_theme_title = data.app_theme_title;
+            if ('last_ledger_year' in data && /^\d{4}$/.test(String(data.last_ledger_year))) out.last_ledger_year = String(data.last_ledger_year);
+            if ('last_ledger_month' in data && /^(0[1-9]|1[0-2])$/.test(String(data.last_ledger_month))) out.last_ledger_month = String(data.last_ledger_month);
+            if ('map_last_zoom' in data && data.map_last_zoom != null && isFinite(Number(data.map_last_zoom))) out.map_last_zoom = String(Math.round(Number(data.map_last_zoom)));
+            if ('map_last_center' in data && Array.isArray(data.map_last_center) && data.map_last_center.length === 2 && data.map_last_center.every(n => isFinite(Number(n)))) {
+                out.map_last_center = [Number(data.map_last_center[0]), Number(data.map_last_center[1])];
+            }
+            if (!Object.keys(out).length) return null;
+            return out;
+        }
+        function applyBackup(cleaned) {
+            const writeJson = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+            const writeStr = (key, value) => localStorage.setItem(key, String(value));
+            if ('daily_records' in cleaned) writeJson('daily_records', cleaned.daily_records);
+            if ('active_trip' in cleaned) writeJson('active_trip', cleaned.active_trip);
+            if ('archived_trips' in cleaned) writeJson('archived_trips', cleaned.archived_trips);
+            if ('calendar_expanded_days' in cleaned) writeJson('calendar_expanded_days', cleaned.calendar_expanded_days);
+            if ('monthly_budgets' in cleaned) writeJson('monthly_budgets', cleaned.monthly_budgets);
+            if ('map_last_center' in cleaned) writeJson('map_last_center', cleaned.map_last_center);
+            if ('app_theme' in cleaned) {
+                writeStr('app_theme', cleaned.app_theme);
+                if (!('app_theme_title' in cleaned)) writeStr('app_theme_title', THEMES[cleaned.app_theme]);
+            }
+            if ('app_theme_title' in cleaned) writeStr('app_theme_title', cleaned.app_theme_title);
+            if ('last_ledger_year' in cleaned) writeStr('last_ledger_year', cleaned.last_ledger_year);
+            if ('last_ledger_month' in cleaned) writeStr('last_ledger_month', cleaned.last_ledger_month);
+            if ('map_last_zoom' in cleaned) writeStr('map_last_zoom', cleaned.map_last_zoom);
+        }
+        function importAppData(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onerror = () => toast('没有读到这个文件');
+            reader.onload = () => {
+                try {
+                    const text = String(reader.result || '').replace(/^\uFEFF/, '');
+                    const parsed = JSON.parse(text);
+                    const data = unwrapBackup(parsed);
+                    if (!data) { toast('这不是小步的备份文件'); return; }
+                    const cleaned = validateBackup(data);
+                    if (!cleaned) { toast('备份里没有可用的数据'); return; }
+                    const bits = [];
+                    if (cleaned.daily_records) bits.push('账单 ' + cleaned.daily_records.length + ' 条');
+                    if (cleaned.archived_trips) bits.push('归档行程 ' + cleaned.archived_trips.length + ' 条');
+                    const msg = '导入会覆盖这台设备上对应的内容' + (bits.length ? '（' + bits.join('，') + '）' : '') + '。确定导入吗？';
+                    if (!confirm(msg)) return;
+                    applyBackup(cleaned);
+                    toast('已导入，正在刷新');
+                    setTimeout(() => location.reload(), 400);
+                } catch (e) {
+                    toast('文件内容不是有效的 JSON，没有改动现有数据');
+                }
+            };
+            reader.readAsText(file);
         }
 
         function switchTab(tab) {
@@ -451,15 +1538,15 @@
                 headerEl.style.display = 'flex';
                 document.getElementById('tab-daily').classList.remove('hidden');
                 document.getElementById('tab-travel').classList.add('hidden');
-                document.getElementById('nav-daily').style.color = "var(--accent-color)";
-                document.getElementById('nav-travel').style.color = "";
+                document.getElementById('nav-daily').style.color = 'var(--accent-color)';
+                document.getElementById('nav-travel').style.color = '';
                 renderCalendarLedger();
             } else {
                 headerEl.style.display = 'none';
                 document.getElementById('tab-daily').classList.add('hidden');
                 document.getElementById('tab-travel').classList.remove('hidden');
-                document.getElementById('nav-travel').style.color = "var(--accent-color)";
-                document.getElementById('nav-daily').style.color = "";
+                document.getElementById('nav-travel').style.color = 'var(--accent-color)';
+                document.getElementById('nav-daily').style.color = '';
                 setTimeout(() => {
                     if (!map) initMap();
                     else map.resize();
@@ -467,309 +1554,293 @@
             }
         }
 
-        function saveDaily() {
-            const amount = document.getElementById('daily-amount').value;
-            const note = document.getElementById('daily-note').value;
-            if (!amount) return alert('请输入金额！');
-
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const dayStr = now.toISOString().split('T')[0];
-            const exactTimeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-            document.getElementById('filter-year').value = year;
-            document.getElementById('filter-month').value = month;
-            localStorage.setItem('last_ledger_year', year);
-            localStorage.setItem('last_ledger_month', month);
-
-            expandedDays[dayStr] = true;
-            localStorage.setItem('calendar_expanded_days', JSON.stringify(expandedDays));
-
-            dailyRecords.unshift({
-                id: Date.now(),
-                date: now.toISOString(),
-                displayDate: now.toLocaleString(),
-                exactTime: exactTimeString,
-                category: currentCategory,
-                amount: parseFloat(amount).toFixed(2),
-                note: note || '无备注'
-            });
-
-            localStorage.setItem('daily_records', JSON.stringify(dailyRecords));
-            document.getElementById('daily-amount').value = '';
-            document.getElementById('daily-note').value = '';
-            renderCalendarLedger();
-            alert('🎉 记账成功！');
-        }
-
-        function deleteDailyRecord(id) {
-            if (confirm('确定要删除这条日常记账记录吗？')) {
-                dailyRecords = dailyRecords.filter(r => r.id !== id);
-                localStorage.setItem('daily_records', JSON.stringify(dailyRecords));
-                renderCalendarLedger();
-            }
-        }
-
-        function toggleDayExpand(dayStr) {
-            expandedDays[dayStr] = !expandedDays[dayStr];
-            localStorage.setItem('calendar_expanded_days', JSON.stringify(expandedDays));
-            renderCalendarLedger();
-        }
-
-        function renderCalendarLedger() {
-            const year = document.getElementById('filter-year').value;
-            const month = document.getElementById('filter-month').value;
-            const prefix = `${year}-${month}`;
-
-            const matched = dailyRecords.filter(r => r.date && r.date.startsWith(prefix));
-            const total = matched.reduce((sum, r) => sum + parseFloat(r.amount), 0);
-            document.getElementById('monthly-total-amount').innerText = `￥${total.toFixed(2)}`;
-
-            let daysMap = {};
-            matched.forEach(r => {
-                const dayStr = r.date.split('T')[0];
-                if (!daysMap[dayStr]) daysMap[dayStr] = { total: 0, items: [] };
-                daysMap[dayStr].total += parseFloat(r.amount);
-                daysMap[dayStr].items.push(r);
-            });
-
-            const treeEl = document.getElementById('calendar-ledger-tree');
-            const sortedDays = Object.keys(daysMap).sort().reverse();
-
-            if (sortedDays.length === 0) {
-                treeEl.innerHTML = `<div class="theme-text-sub text-center py-4 text-xs">本月暂无消费记录，快去上方记一笔吧~</div>`;
-                return;
-            }
-
-            treeEl.innerHTML = sortedDays.map(day => {
-                const dayData = daysMap[day];
-                const isExpanded = !!expandedDays[day];
-
-                return `
-                    <div class="theme-card-bg rounded-2xl border overflow-hidden transition-all duration-200 shadow-2xs">
-                        <div onclick="toggleDayExpand('${day}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-black/5 transition">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs">${isExpanded ? '▼' : '▶'}</span>
-                                <span class="font-bold text-xs theme-text-main">📅 ${day}</span>
-                                <span class="text-[10px] theme-text-sub">(${dayData.items.length}笔)</span>
-                            </div>
-                            <span class="font-black text-sm" style="color: var(--accent-color);">￥${dayData.total.toFixed(2)}</span>
-                        </div>
-
-                        ${isExpanded ? `
-                            <div class="p-2.5 space-y-1.5 border-t theme-card-bg" style="background-color: rgba(0,0,0,0.015);">
-                                ${dayData.items.map(item => `
-                                    <div class="flex justify-between items-center text-xs theme-text-main theme-card-bg p-2.5 rounded-xl border shadow-3xs">
-                                        <div class="pr-2 truncate">
-                                            <div class="font-bold">${item.category}</div>
-                                            <div class="text-[10px] theme-text-sub mt-0.5 flex items-center gap-1.5">
-                                                <span>⏰ ${item.exactTime || item.displayDate.split(' ')[1] || '刚刚'}</span>
-                                                <span>·</span>
-                                                <span>备注: ${item.note}</span>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center space-x-2 whitespace-nowrap">
-                                            <span class="font-extrabold text-sm" style="color: var(--accent-color);">￥${item.amount}</span>
-                                            <button onclick="deleteDailyRecord(${item.id}); event.stopPropagation();" class="text-gray-300 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
         function toggleSearchBox() {
             const box = document.getElementById('expand-search-box');
             box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                document.getElementById('map-search-input').focus();
-            }
+            if (!box.classList.contains('hidden')) document.getElementById('map-search-input').focus();
         }
-
         function handleMapSearchKey(e) {
-            if (e.key === 'Enter') {
-                const keyword = document.getElementById('map-search-input').value.trim();
-                if (!keyword || !map || !placeSearch) return;
-
-                placeSearch.search(keyword, (status, result) => {
-                    if (status === 'complete' && result.poiList && result.poiList.pois && result.poiList.pois.length > 0) {
-                        const poi = result.poiList.pois[0];
-                        map.setCenter([poi.location.lng, poi.location.lat]);
-                        map.setZoom(16);
-
-                        openPoiModal({
-                            name: poi.name,
-                            type: poi.type || keyword,
-                            address: poi.address || '暂无详细地址',
-                            tel: poi.tel || '暂无电话',
-                            lat: poi.location.lat,
-                            lng: poi.location.lng,
-                            photos: poi.photos || []
-                        });
-                    } else {
-                        alert('未找到该目的地，请从联想下拉列表中选择确认！');
-                    }
-                });
-                toggleSearchBox();
-            }
+            if (e.key !== 'Enter') return;
+            const keyword = document.getElementById('map-search-input').value.trim();
+            if (!keyword || !map || !placeSearch) return;
+            placeSearch.search(keyword, (status, result) => {
+                if (status === 'complete' && result.poiList && result.poiList.pois && result.poiList.pois.length > 0) {
+                    const poi = result.poiList.pois[0];
+                    map.setCenter([poi.location.lng, poi.location.lat]);
+                    map.setZoom(16);
+                    openPoiModal({
+                        name: poi.name,
+                        type: poi.type || keyword,
+                        address: poi.address || '暂无详细地址',
+                        tel: poi.tel || '暂无电话',
+                        lat: poi.location.lat,
+                        lng: poi.location.lng,
+                        photos: poi.photos || []
+                    });
+                } else {
+                    toast('没找到这个地点，请从联想列表里选');
+                }
+            });
+            toggleSearchBox();
         }
 
         function initMap() {
-            const savedCenter = JSON.parse(localStorage.getItem('map_last_center')) || [104.0668, 30.5728];
-            const savedZoom = parseInt(localStorage.getItem('map_last_zoom')) || 14;
-
-            map = new AMap.Map('map', {
-                zoom: savedZoom,
-                center: savedCenter,
-                viewMode: '2D',
-                isHotspot: true
-            });
-
-            map.on('moveend', () => {
-                const center = map.getCenter();
-                localStorage.setItem('map_last_center', JSON.stringify([center.getLng(), center.getLat()]));
-            });
-
-            map.on('zoomend', () => {
-                localStorage.setItem('map_last_zoom', map.getZoom());
-            });
-
-            placeSearch = new AMap.PlaceSearch({ map: map });
-            drivingService = new AMap.Driving({
-                policy: 0,
-                extensions: 'all'
-            });
-            geocoder = new AMap.Geocoder({ radius: 200, extensions: 'all' });
-
-            const auto = new AMap.AutoComplete({ input: "map-search-input" });
-            auto.on("select", (e) => {
-                if (e.poi && e.poi.location) {
-                    map.setCenter([e.poi.location.lng, e.poi.location.lat]);
-                    map.setZoom(16);
-
-                    openPoiModal({
-                        name: e.poi.name,
-                        type: e.poi.type || '目标地点',
-                        address: e.poi.address || '暂无详细地址',
-                        tel: e.poi.tel || '暂无电话',
-                        lat: e.poi.location.lat,
-                        lng: e.poi.location.lng,
-                        photos: e.poi.photos || []
-                    });
-                    toggleSearchBox();
+            if (map) { map.resize(); return; }
+            if (typeof AMap === 'undefined') {
+                toast('地图没有加载出来，行程记录仍可查看');
+                updateTripUI();
+                renderArchivedTrips();
+                return;
+            }
+            try {
+                let savedCenter = [104.0668, 30.5728];
+                try {
+                    const raw = storageGet('map_last_center');
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    if (Array.isArray(parsed) && parsed.length === 2 && parsed.every(n => typeof n === 'number' && isFinite(n))) savedCenter = parsed;
+                } catch (e) {
+                    toast('上次的地图位置读不出来，已用默认城市');
                 }
-            });
-
-            map.on('hotspotclick', function(e) {
-                lastHotspotTime = Date.now();
-                if (activeTrip.isTravelling && previewTripIndex === null) {
+                const savedZoom = parseInt(storageGet('map_last_zoom'), 10);
+                const zoom = isFinite(savedZoom) ? savedZoom : 14;
+                map = new AMap.Map('map', { zoom: zoom, center: savedCenter, viewMode: '2D', isHotspot: true });
+                map.on('moveend', () => {
+                    const center = map.getCenter();
+                    try { localStorage.setItem('map_last_center', JSON.stringify([center.getLng(), center.getLat()])); } catch (e) {}
+                });
+                map.on('zoomend', () => {
+                    try { localStorage.setItem('map_last_zoom', String(map.getZoom())); } catch (e) {}
+                });
+                placeSearch = new AMap.PlaceSearch({ map: map });
+                drivingService = new AMap.Driving({ policy: 0, extensions: 'all' });
+                geocoder = new AMap.Geocoder({ radius: 200, extensions: 'all' });
+                const auto = new AMap.AutoComplete({ input: 'map-search-input' });
+                auto.on('select', (e) => {
+                    if (e.poi && e.poi.location) {
+                        map.setCenter([e.poi.location.lng, e.poi.location.lat]);
+                        map.setZoom(16);
+                        openPoiModal({
+                            name: e.poi.name,
+                            type: e.poi.type || '目标地点',
+                            address: e.poi.address || '暂无详细地址',
+                            tel: e.poi.tel || '暂无电话',
+                            lat: e.poi.location.lat,
+                            lng: e.poi.location.lng,
+                            photos: e.poi.photos || []
+                        });
+                        toggleSearchBox();
+                    }
+                });
+                map.on('hotspotclick', function(e) {
+                    lastHotspotTime = Date.now();
+                    if (activeTrip.isTravelling && previewTripIndex === null) {
+                        openModal(e.lnglat.getLat(), e.lnglat.getLng(), null, e.name);
+                    }
+                });
+                map.on('click', function(e) {
+                    if (!(activeTrip.isTravelling && previewTripIndex === null)) return;
                     const lat = e.lnglat.getLat();
                     const lng = e.lnglat.getLng();
-                    openModal(lat, lng, null, e.name);
-                }
-            });
-
-            map.on('click', function(e) {
-                if (!(activeTrip.isTravelling && previewTripIndex === null)) return;
-
-                const lat = e.lnglat.getLat();
-                const lng = e.lnglat.getLng();
-
-                setTimeout(() => {
-                    if (Date.now() - lastHotspotTime < 400) return;
-
-                    geocoder.getAddress([lng, lat], function(status, result) {
-                        let detectedName = null;
-                        if (status === 'complete' && result.regeocode) {
-                            const pois = result.regeocode.pois;
-                            if (pois && pois.length > 0) {
-                                detectedName = pois[0].name;
-                            } else if (result.regeocode.formattedAddress) {
-                                detectedName = result.regeocode.formattedAddress;
+                    setTimeout(() => {
+                        if (Date.now() - lastHotspotTime < 400) return;
+                        geocoder.getAddress([lng, lat], function(status, result) {
+                            let detectedName = null;
+                            if (status === 'complete' && result.regeocode) {
+                                const pois = result.regeocode.pois;
+                                if (pois && pois.length > 0) detectedName = pois[0].name;
+                                else if (result.regeocode.formattedAddress) detectedName = result.regeocode.formattedAddress;
                             }
-                        }
-                        openModal(lat, lng, null, detectedName);
-                    });
-                }, 120);
-            });
-
-            map.on('dblclick', function(e) {
-                if (!activeTrip.isTravelling && previewTripIndex === null) {
-                    const defaultName = prompt("🚀 请为您的这次旅行取一个名字：", "旅行打卡");
-                    if (defaultName !== null) {
-                        startTripFromCoords(e.lnglat.getLat(), e.lnglat.getLng(), "地图起点", defaultName);
+                            openModal(lat, lng, null, detectedName);
+                        });
+                    }, 120);
+                });
+                map.on('dblclick', function(e) {
+                    if (!activeTrip.isTravelling && previewTripIndex === null) {
+                        openTripSetup({
+                            mode: 'start-point',
+                            lat: e.lnglat.getLat(),
+                            lng: e.lnglat.getLng(),
+                            pointName: '地图起点',
+                            suggestName: '旅行打卡'
+                        });
                     }
-                }
-            });
-
-            updateTripUI();
-            renderArchivedTrips();
+                });
+                updateTripUI();
+                renderArchivedTrips();
+            } catch (e) {
+                console.error(e);
+                map = null;
+                toast('地图没有加载出来，行程记录仍可查看');
+                updateTripUI();
+                renderArchivedTrips();
+            }
         }
 
         function locateMe() {
             locateClickCount++;
             if (locateTimer) clearTimeout(locateTimer);
-
             locateTimer = setTimeout(() => {
-                if (locateClickCount >= 2) {
-                    if (!activeTrip.isTravelling && previewTripIndex === null) {
-                        const tripName = prompt("🚀 请为您的这次旅行取一个名字：", "定位之旅");
-                        if (tripName !== null) {
-                            performLocate(true, tripName);
-                        } else {
-                            performLocate(false);
-                        }
-                    } else {
-                        performLocate(false);
-                    }
-                } else {
-                    performLocate(false);
-                }
+                const double = locateClickCount >= 2;
                 locateClickCount = 0;
+                if (double && !activeTrip.isTravelling && previewTripIndex === null) openTripSetup({ mode: 'start-locate' });
+                else performLocate(false);
             }, 300);
         }
-
-        function performLocate(startTripImmediately, tripName) {
-            if (!navigator.geolocation) return alert('浏览器不支持定位');
+        function performLocate(startTripImmediately, form) {
+            if (!navigator.geolocation) { toast('浏览器不支持定位'); return; }
             navigator.geolocation.getCurrentPosition(pos => {
                 const lng = pos.coords.longitude;
                 const lat = pos.coords.latitude;
-                map.setCenter([lng, lat]);
-                map.setZoom(16);
-
-                if (myLocationMarker) map.remove(myLocationMarker);
-                myLocationMarker = new AMap.Marker({
-                    position: [lng, lat],
-                    content: '<div class="pulse-marker"></div>',
-                    offset: new AMap.Pixel(-9, -9)
-                });
-                myLocationMarker.setMap(map);
-
-                if (startTripImmediately) {
-                    startTripFromCoords(lat, lng, "真实定位起点", tripName || "定位之旅");
+                if (map) {
+                    map.setCenter([lng, lat]);
+                    map.setZoom(16);
+                    if (myLocationMarker) map.remove(myLocationMarker);
+                    myLocationMarker = new AMap.Marker({
+                        position: [lng, lat],
+                        content: '<div class="pulse-marker"></div>',
+                        offset: new AMap.Pixel(-9, -9)
+                    });
+                    myLocationMarker.setMap(map);
                 }
-            }, () => alert('定位失败，请允许浏览器定位权限。'));
+                if (startTripImmediately && form) beginTrip(form, { lat: lat, lng: lng, name: '真实定位起点' });
+            }, () => toast('定位失败，请允许浏览器定位权限'));
         }
 
-        function startTripFromCoords(lat, lng, name, tripName) {
+        function beginTrip(form, firstPoint) {
             previewTripIndex = null;
+            const now = new Date();
             activeTrip = {
                 isTravelling: true,
-                tripName: tripName || "自定义行程",
-                startTime: new Date().toLocaleString(),
-                points: [{
-                    lat: lat, lng: lng, name: name, cost: 0,
-                    type: "📍 起点", time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), note: "出发地点"
-                }]
+                tripName: form.name,
+                startTime: form.startDate + ' ' + (form.startDate === todayStr() ? localTimeString(now) : '00:00:00'),
+                startDate: form.startDate,
+                endTime: null,
+                endDate: null,
+                budget: form.budget,
+                plannedEndDate: form.plannedEndDate,
+                plannedDays: form.plannedDays,
+                points: []
             };
+            if (firstPoint) {
+                activeTrip.points.push({
+                    lat: firstPoint.lat,
+                    lng: firstPoint.lng,
+                    name: firstPoint.name || '起点',
+                    cost: 0,
+                    type: '📍 起点',
+                    time: hmNow(now),
+                    localDate: todayStr(),
+                    note: '出发地点'
+                });
+            }
             saveActiveTrip();
             updateTripUI();
             renderArchivedTrips();
-            alert(`🚀 旅行【${activeTrip.tripName}】已开始！后续添加的打卡点将自动连线。`);
+            toast('旅行「' + activeTrip.tripName + '」已开始');
+        }
+        function openTripSetup(ctx) {
+            tripSetupContext = ctx || { mode: 'start-empty' };
+            const mode = tripSetupContext.mode;
+            document.getElementById('trip-setup-title').textContent = mode.indexOf('edit') === 0 ? '编辑行程' : '开始旅行';
+            let name = '';
+            let budget = '';
+            let start = todayStr();
+            let end = '';
+            let days = '';
+            if (mode === 'start-empty') name = '快乐小旅';
+            if (mode === 'start-locate') name = '定位之旅';
+            if (mode === 'start-point') name = ctx.suggestName || '旅行打卡';
+            if (mode === 'edit-active' || mode === 'edit-archived') {
+                const trip = mode === 'edit-active' ? activeTrip : archivedTrips[ctx.index];
+                if (!trip) { toast('找不到这段行程'); return; }
+                name = trip.tripName || '';
+                if (trip.budget === 0 || trip.budget) budget = String(trip.budget);
+                start = tripStartDate(trip) || todayStr();
+                end = trip.plannedEndDate || '';
+                if (!end && trip.plannedDays) days = String(trip.plannedDays);
+            }
+            document.getElementById('trip-setup-name').value = name;
+            document.getElementById('trip-setup-budget').value = budget;
+            document.getElementById('trip-setup-start').value = start;
+            document.getElementById('trip-setup-end').value = end;
+            document.getElementById('trip-setup-days').value = days;
+            showModal('trip-setup-modal');
+        }
+        function readTripSetupForm() {
+            const name = document.getElementById('trip-setup-name').value.trim();
+            if (!name) { toast('请填写行程名称'); return null; }
+            const budgetRaw = document.getElementById('trip-setup-budget').value.trim();
+            let budget = null;
+            if (budgetRaw) {
+                const n = Number(budgetRaw.replace(/,/g, ''));
+                if (!isFinite(n) || n < 0) { toast('预算要填不小于 0 的数字'); return null; }
+                budget = Math.round(n * 100) / 100;
+            }
+            const startDate = document.getElementById('trip-setup-start').value;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) { toast('请选择开始日期'); return null; }
+            let endDate = document.getElementById('trip-setup-end').value;
+            const daysRaw = document.getElementById('trip-setup-days').value.trim();
+            let plannedDays = null;
+            if (endDate) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) { toast('结束日期无效'); return null; }
+                if (endDate < startDate) { toast('结束日期不能早于开始日期'); return null; }
+                plannedDays = diffDays(startDate, endDate) + 1;
+            } else if (daysRaw) {
+                plannedDays = parseInt(daysRaw, 10);
+                if (!plannedDays || plannedDays < 1 || plannedDays > 3660) { toast('计划天数请填 1 到 3660'); return null; }
+                endDate = addDays(startDate, plannedDays - 1);
+            } else endDate = '';
+            return { name: name, budget: budget, startDate: startDate, plannedEndDate: endDate || null, plannedDays: plannedDays };
+        }
+        function applyTripForm(trip, form) {
+            trip.tripName = form.name;
+            trip.budget = form.budget;
+            trip.startDate = form.startDate;
+            trip.plannedEndDate = form.plannedEndDate;
+            trip.plannedDays = form.plannedDays;
+        }
+        function closeTripSetup() {
+            hideModal('trip-setup-modal');
+            tripSetupContext = null;
+        }
+        function cancelTripSetup() {
+            const ctx = tripSetupContext;
+            closeTripSetup();
+            if (ctx && ctx.mode === 'start-locate') performLocate(false);
+        }
+        function confirmTripSetup() {
+            const form = readTripSetupForm();
+            if (!form) return;
+            const ctx = tripSetupContext || { mode: 'start-empty' };
+            closeTripSetup();
+            if (ctx.mode === 'start-empty') beginTrip(form, null);
+            else if (ctx.mode === 'start-point') beginTrip(form, { lat: ctx.lat, lng: ctx.lng, name: ctx.pointName || '地图起点' });
+            else if (ctx.mode === 'start-locate') performLocate(true, form);
+            else if (ctx.mode === 'edit-active') {
+                applyTripForm(activeTrip, form);
+                saveActiveTrip();
+                updateTripUI();
+                toast('行程已更新');
+            } else if (ctx.mode === 'edit-archived') {
+                const trip = archivedTrips[ctx.index];
+                if (!trip) { toast('找不到这段行程'); return; }
+                applyTripForm(trip, form);
+                saveArchivedTrips();
+                updateTripUI();
+                renderArchivedTrips();
+                toast('行程已更新');
+            }
+        }
+        function openBudgetEditor() {
+            if (previewTripIndex !== null) {
+                openTripSetup({ mode: 'edit-archived', index: previewTripIndex });
+                return;
+            }
+            if (activeTrip && (activeTrip.isTravelling || (activeTrip.points && activeTrip.points.length))) {
+                openTripSetup({ mode: 'edit-active' });
+                return;
+            }
+            toast('先开始一段旅行，再设置预算');
         }
 
         function openPoiModal(data) {
@@ -778,108 +1849,92 @@
             document.getElementById('poi-detail-type').innerText = (data.type || '').split(';')[0];
             document.getElementById('poi-detail-address').innerText = data.address;
             document.getElementById('poi-detail-tel').innerText = data.tel;
-
             const imgEl = document.getElementById('poi-detail-img');
             if (data.photos && data.photos.length > 0 && data.photos[0].url) {
                 imgEl.src = data.photos[0].url;
                 imgEl.style.display = 'block';
-            } else {
-                imgEl.style.display = 'none';
-            }
-
+            } else imgEl.style.display = 'none';
             document.getElementById('poi-detail-modal').classList.remove('hidden');
         }
-
         function closePoiModal() {
             document.getElementById('poi-detail-modal').classList.add('hidden');
             selectedPoiData = null;
         }
 
-        document.getElementById('poi-btn-add').onclick = function() {
-            if (!selectedPoiData) return;
-            if (previewTripIndex !== null) {
-                archivedTrips[previewTripIndex].points.push({
-                    lat: selectedPoiData.lat, lng: selectedPoiData.lng,
-                    name: selectedPoiData.name, cost: 0, type: currentCategory,
-                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), note: '搜索添加'
-                });
-                saveArchivedTrips();
-                updateTripUI();
-                renderArchivedTrips();
-                closePoiModal();
-            } else if (!activeTrip.isTravelling) {
-                const tripName = prompt("🚀 当前尚未开启旅行，请输入本次旅行名称并开始：", selectedPoiData.name + "之旅");
-                if (tripName !== null) {
-                    startTripFromCoords(selectedPoiData.lat, selectedPoiData.lng, selectedPoiData.name, tripName);
-                    closePoiModal();
-                }
-            } else {
-                closePoiModal();
-                openModal(selectedPoiData.lat, selectedPoiData.lng, null, selectedPoiData.name);
-            }
-        };
-
         function toggleTripState() {
             if (previewTripIndex !== null) {
                 previewTripIndex = null;
-            }
-
-            if (!activeTrip.isTravelling) {
-                const tripName = prompt("🚀 请为本次旅行取一个名字：", "快乐小旅");
-                if (tripName === null) return;
-
-                activeTrip = {
-                    isTravelling: true,
-                    tripName: tripName || "未命名行程",
-                    startTime: new Date().toLocaleString(),
-                    points: []
-                };
-                alert(`🚀 旅行【${activeTrip.tripName}】已开始！点击地图可记账打卡。`);
-                saveActiveTrip();
                 updateTripUI();
-            } else {
-                if (confirm(`🏁 确认结束【${activeTrip.tripName || '本次旅行'}】并归档？`)) {
-                    finishTripAndArchive();
-                }
+                renderArchivedTrips();
+                return;
+            }
+            if (!activeTrip.isTravelling) {
+                openTripSetup({ mode: 'start-empty' });
+                return;
+            }
+            const name = activeTrip.tripName || '本次旅行';
+            if (confirm('确认结束「' + name + '」并归档？')) {
+                const snap = archiveCurrentTrip();
+                showTripSummary(snap);
             }
         }
-
-        function finishTripAndArchive() {
+        function archiveCurrentTrip() {
+            const now = new Date();
             activeTrip.isTravelling = false;
-            activeTrip.endTime = new Date().toLocaleString();
-            archivedTrips.unshift({...activeTrip});
+            activeTrip.endTime = todayStr() + ' ' + localTimeString(now);
+            activeTrip.endDate = todayStr();
+            const snapshot = JSON.parse(JSON.stringify(activeTrip));
+            archivedTrips.unshift(snapshot);
             saveArchivedTrips();
-            
-            activeTrip.points = [];
-            activeTrip.tripName = "新行程";
+            if (previewTripIndex !== null) previewTripIndex += 1;
+            activeTrip = blankTrip();
             saveActiveTrip();
-            
             clearMapOverlay();
             updateTripUI();
             renderArchivedTrips();
-            alert('🎉 本次旅行已成功归档！');
+            return snapshot;
         }
-
+        function showTripSummary(trip, extra) {
+            if (!trip) return;
+            const p = tripPacing(trip);
+            document.getElementById('summary-title').textContent = '行程小结';
+            const lines = [];
+            lines.push(trip.tripName || '未命名行程');
+            lines.push('开始 ' + (p.start || trip.startTime || '--'));
+            lines.push('结束 ' + (trip.endDate || trip.endTime || '--'));
+            lines.push('花费 ' + yuan(p.spent) + ' · 打卡 ' + ((trip.points || []).length) + ' 处');
+            if (p.budget != null) {
+                lines.push(p.over
+                    ? ('预算 ' + yuan(p.budget) + '，超支 ' + yuan(p.spent - p.budget))
+                    : ('预算 ' + yuan(p.budget) + '，剩余 ' + yuan(Math.max(0, p.remaining))));
+            } else lines.push('未设预算');
+            const cats = tripCategoryTotals(trip).slice(0, 3);
+            if (cats.length) lines.push('主要是 ' + cats.map(c => c[0] + ' ' + yuan(c[1])).join('，'));
+            else lines.push('没有产生花费');
+            if (extra) lines.push(extra);
+            document.getElementById('summary-body').textContent = lines.join('\n');
+            showModal('summary-modal');
+        }
         function clearMapOverlay() {
             if (activeInfoWindow) {
-                activeInfoWindow.close();
+                try { activeInfoWindow.close(); } catch (e) {}
                 activeInfoWindow = null;
             }
-            mapMarkers.forEach(m => map.remove(m));
+            if (map) {
+                mapMarkers.forEach(m => { try { map.remove(m); } catch (e) {} });
+                drivingRouteLines.forEach(l => { try { map.remove(l); } catch (e) {} });
+            }
             mapMarkers = [];
-            drivingRouteLines.forEach(l => map.remove(l));
             drivingRouteLines = [];
         }
-
-        function openModal(lat, lng, pointIndex = null, defaultName = null) {
+        function openModal(lat, lng, pointIndex, defaultName) {
+            if (pointIndex === undefined) pointIndex = null;
             editingPointIndex = pointIndex;
-            pendingPointData = { lat, lng };
-
-            let currentPoints = (previewTripIndex !== null) ? archivedTrips[previewTripIndex].points : activeTrip.points;
-
-            if (pointIndex !== null) {
+            pendingPointData = { lat: lat, lng: lng };
+            const currentPoints = (previewTripIndex !== null) ? archivedTrips[previewTripIndex].points : activeTrip.points;
+            if (pointIndex !== null && currentPoints[pointIndex]) {
                 const pt = currentPoints[pointIndex];
-                document.getElementById('modal-title-text').innerText = `✏️ 编辑打卡点 #${pointIndex + 1}`;
+                document.getElementById('modal-title-text').innerText = '✏️ 编辑打卡点 #' + (pointIndex + 1);
                 document.getElementById('modal-input-name').value = pt.name;
                 document.getElementById('modal-input-cost').value = pt.cost;
                 document.getElementById('modal-input-note').value = pt.note;
@@ -891,331 +1946,456 @@
             }
             document.getElementById('custom-modal').classList.remove('hidden');
         }
-
         function closeModal() {
             document.getElementById('custom-modal').classList.add('hidden');
             pendingPointData = null;
             editingPointIndex = null;
         }
-
-        document.getElementById('modal-btn-confirm').onclick = function() {
+        function pointInfoHtml(p, index) {
+            const when = (p.localDate ? esc(p.localDate) + ' ' : '') + esc(p.time || '');
+            const lat = Number(p.lat);
+            const lng = Number(p.lng);
+            return '<div style="font-size:11px;padding:4px;line-height:1.45;">' +
+                '<b>📍 ' + (index + 1) + '. ' + esc(p.name || '') + '</b><br>' +
+                '⏰ ' + when + '<br>' +
+                '💰 消费：<b style="color:#ef4444;">￥' + money(p.cost) + '</b> (' + esc(p.type || '') + ')<br>' +
+                '📝 ' + esc(p.note || '') + '<br>' +
+                '<button type="button" onclick="openModal(' + lat + ', ' + lng + ', ' + index + ')" style="margin-top:5px;background:var(--accent-color);color:white;border:none;padding:3px 8px;border-radius:6px;font-weight:bold;cursor:pointer;">✏️ 点击修改</button>' +
+                '</div>';
+        }
+        function confirmPointModal() {
             const name = document.getElementById('modal-input-name').value || '打卡点';
-            const cost = parseFloat(document.getElementById('modal-input-cost').value || 0);
+            const cost = readCost(document.getElementById('modal-input-cost').value);
             const note = document.getElementById('modal-input-note').value || '无';
-
-            let isArchivedMode = (previewTripIndex !== null);
-            let targetPoints = isArchivedMode ? archivedTrips[previewTripIndex].points : activeTrip.points;
-
+            const isArchivedMode = previewTripIndex !== null;
+            const targetPoints = isArchivedMode ? archivedTrips[previewTripIndex].points : activeTrip.points;
             let updatedIndex = editingPointIndex;
-
-            if (editingPointIndex !== null) {
+            if (editingPointIndex !== null && targetPoints[editingPointIndex]) {
                 targetPoints[editingPointIndex].name = name;
                 targetPoints[editingPointIndex].cost = cost;
                 targetPoints[editingPointIndex].note = note;
             } else if (pendingPointData) {
+                const now = new Date();
                 targetPoints.push({
                     lat: pendingPointData.lat,
                     lng: pendingPointData.lng,
-                    name, cost,
-                    type: currentCategory,
-                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
-                    note
+                    name: name,
+                    cost: cost,
+                    type: tripPointType(),
+                    time: hmNow(now),
+                    localDate: todayStr(),
+                    note: note
                 });
                 updatedIndex = targetPoints.length - 1;
             }
-
             if (isArchivedMode) saveArchivedTrips();
             else saveActiveTrip();
-
             updateTripUI();
             renderArchivedTrips();
             closeModal();
-
             if (updatedIndex !== null && mapMarkers[updatedIndex] && activeInfoWindow) {
-                const p = targetPoints[updatedIndex];
-                const newContent = `
-                    <div style="font-size:11px; padding:4px;">
-                        <b>📍 ${updatedIndex + 1}. ${p.name}</b><br>
-                        ⏰ 时间：${p.time}<br>
-                        💰 消费：<b style="color:red;">￥${p.cost.toFixed(2)}</b> (${p.type})<br>
-                        📝 备注：${p.note}<br>
-                        <button onclick="openModal(${p.lat}, ${p.lng}, ${updatedIndex})" style="margin-top:5px; background:var(--accent-color); color:white; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer;">✏️ 点击修改</button>
-                    </div>
-                `;
-                activeInfoWindow.setContent(newContent);
+                activeInfoWindow.setContent(pointInfoHtml(targetPoints[updatedIndex], updatedIndex));
                 activeInfoWindow.open(map, mapMarkers[updatedIndex].getPosition());
             }
-
-            alert('✏️ 修改保存成功！');
-        };
-
-        function saveActiveTrip() {
-            localStorage.setItem('active_trip', JSON.stringify(activeTrip));
+            toast('已保存打卡点');
         }
 
-        function saveArchivedTrips() {
-            localStorage.setItem('archived_trips', JSON.stringify(archivedTrips));
-        }
+        function saveActiveTrip() { persist('active_trip', activeTrip); }
+        function saveArchivedTrips() { persist('archived_trips', archivedTrips); }
 
         function updateTripUI() {
             const statusEl = document.getElementById('trip-status-indicator');
             const toggleBtn = document.getElementById('btn-toggle-trip');
             const btnText = document.getElementById('trip-btn-text');
-
             if (activeTrip.isTravelling && previewTripIndex === null) {
                 statusEl.innerHTML = '<span class="text-red-500 font-bold animate-pulse">🔴 进行中</span>';
                 statusEl.className = 'text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-red-50 text-red-600';
                 btnText.innerText = '结束行程';
-                toggleBtn.className = 'px-3 py-1.5 bg-red-600 active:bg-red-700 text-white rounded-xl text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-1';
+                toggleBtn.style.backgroundColor = '#dc2626';
             } else if (previewTripIndex !== null) {
                 statusEl.innerHTML = '<span class="text-blue-500 font-bold">👀 查看中</span>';
                 statusEl.className = 'text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-blue-50 text-blue-600';
-                btnText.innerText = '开始旅行';
-                toggleBtn.className = 'px-3 py-1.5 text-white rounded-xl text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-1';
+                btnText.innerText = '退出查看';
                 toggleBtn.style.backgroundColor = 'var(--accent-color)';
             } else {
                 statusEl.innerHTML = '⚪ 浏览';
                 statusEl.className = 'text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-gray-100 theme-text-sub';
                 btnText.innerText = '开始旅行';
-                toggleBtn.className = 'px-3 py-1.5 text-white rounded-xl text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-1';
                 toggleBtn.style.backgroundColor = 'var(--accent-color)';
             }
-
             const targetTrip = (previewTripIndex !== null) ? archivedTrips[previewTripIndex] : activeTrip;
             drawTripMap(targetTrip, activeTrip.isTravelling && previewTripIndex === null, previewTripIndex !== null);
             renderStatsPanel(targetTrip);
         }
-
         function drawTripMap(trip, isTravellingActive, isPreviewMode) {
             if (!map) return;
             clearMapOverlay();
-
             if (!trip || !trip.points || trip.points.length === 0) return;
-
+            const token = ++routeToken;
             if (trip.points.length > 1 && drivingService) {
                 const startPoint = trip.points[0];
                 const endPoint = trip.points[trip.points.length - 1];
                 const waypoints = trip.points.slice(1, trip.points.length - 1).map(p => new AMap.LngLat(p.lng, p.lat));
-
                 drivingService.search(
                     new AMap.LngLat(startPoint.lng, startPoint.lat),
                     new AMap.LngLat(endPoint.lng, endPoint.lat),
                     { waypoints: waypoints },
                     (status, result) => {
+                        if (token !== routeToken || !map) return;
                         if (status === 'complete' && result.routes && result.routes.length > 0) {
                             const route = result.routes[0];
-                            let fullPath = [];
-                            route.steps.forEach(step => {
-                                step.path.forEach(pt => fullPath.push([pt.lng, pt.lat]));
-                            });
-
+                            const fullPath = [];
+                            route.steps.forEach(step => { step.path.forEach(pt => fullPath.push([pt.lng, pt.lat])); });
                             const polyline = new AMap.Polyline({
-                                path: fullPath,
-                                strokeColor: '#ef4444',
-                                strokeWeight: 5,
-                                strokeOpacity: 0.85,
-                                lineJoin: 'round',
-                                lineCap: 'round'
+                                path: fullPath, strokeColor: '#ef4444', strokeWeight: 5, strokeOpacity: 0.85, lineJoin: 'round', lineCap: 'round'
                             });
                             map.add(polyline);
                             drivingRouteLines.push(polyline);
                             map.setFitView([polyline]);
-                        } else {
-                            drawFallbackPolyline(trip);
-                        }
+                        } else drawFallbackPolyline(trip);
                     }
                 );
-            } else if (trip.points.length > 1) {
-                drawFallbackPolyline(trip);
-            } else if (trip.points.length === 1) {
+            } else if (trip.points.length > 1) drawFallbackPolyline(trip);
+            else if (trip.points.length === 1) {
                 map.setCenter([trip.points[0].lng, trip.points[0].lat]);
                 map.setZoom(16);
             }
-
             const lastIdx = trip.points.length - 1;
-
             trip.points.forEach((p, index) => {
                 let markerContent = '';
-                const isLastPoint = (index === lastIdx);
-
-                if (isTravellingActive && isLastPoint) {
-                    markerContent = `<div class="pulse-marker" title="当前最新位置"></div>`;
-                } else if (isPreviewMode && isLastPoint) {
-                    markerContent = `<div style="background:#ef4444; color:white; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border:2px solid white;" title="目的地终点">🚩</div>`;
-                } else {
-                    markerContent = `<div style="background:#ef4444; color:white; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; box-shadow:0 3px 8px rgba(0,0,0,0.3); border:2px solid white;">${index + 1}</div>`;
-                }
-
+                const isLastPoint = index === lastIdx;
+                if (isTravellingActive && isLastPoint) markerContent = '<div class="pulse-marker" title="当前最新位置"></div>';
+                else if (isPreviewMode && isLastPoint) markerContent = '<div style="background:#ef4444; color:white; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; box-shadow:0 4px 10px rgba(0,0,0,0.3); border:2px solid white;" title="目的地终点">🚩</div>';
+                else markerContent = '<div style="background:#ef4444; color:white; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; box-shadow:0 3px 8px rgba(0,0,0,0.3); border:2px solid white;">' + (index + 1) + '</div>';
                 const marker = new AMap.Marker({
                     position: [p.lng, p.lat],
                     content: markerContent,
                     offset: new AMap.Pixel(-11, -11)
                 });
-                
                 const infoWindow = new AMap.InfoWindow({
-                    content: `
-                        <div style="font-size:11px; padding:4px;">
-                            <b>📍 ${index + 1}. ${p.name}</b><br>
-                            ⏰ 时间：${p.time}<br>
-                            💰 消费：<b style="color:red;">￥${p.cost.toFixed(2)}</b> (${p.type})<br>
-                            📝 备注：${p.note}<br>
-                            <button onclick="openModal(${p.lat}, ${p.lng}, ${index})" style="margin-top:5px; background:var(--accent-color); color:white; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer;">✏️ 点击修改</button>
-                        </div>
-                    `,
+                    content: pointInfoHtml(p, index),
                     offset: new AMap.Pixel(0, -18)
                 });
-
                 marker.on('click', () => {
                     if (activeInfoWindow) activeInfoWindow.close();
                     activeInfoWindow = infoWindow;
                     infoWindow.open(map, marker.getPosition());
                 });
-
                 map.add(marker);
                 mapMarkers.push(marker);
             });
         }
-
         function drawFallbackPolyline(trip) {
+            if (!map) return;
             const path = trip.points.map(p => [p.lng, p.lat]);
             const polyline = new AMap.Polyline({
-                path: path,
-                strokeColor: '#ef4444',
-                strokeWeight: 5,
-                strokeOpacity: 0.85,
-                lineJoin: 'round',
-                lineCap: 'round'
+                path: path, strokeColor: '#ef4444', strokeWeight: 5, strokeOpacity: 0.85, lineJoin: 'round', lineCap: 'round'
             });
             map.add(polyline);
             drivingRouteLines.push(polyline);
             map.setFitView([polyline]);
         }
 
+        function tripStartDate(trip) {
+            if (!trip) return null;
+            if (trip.startDate && /^\d{4}-\d{2}-\d{2}$/.test(trip.startDate)) return trip.startDate;
+            return parseLooseDate(trip.startTime);
+        }
+        function tripEndDate(trip) {
+            if (!trip) return null;
+            if (trip.plannedEndDate && /^\d{4}-\d{2}-\d{2}$/.test(trip.plannedEndDate)) return trip.plannedEndDate;
+            const start = tripStartDate(trip);
+            if (start && trip.plannedDays) return addDays(start, Number(trip.plannedDays) - 1);
+            return null;
+        }
+        function tripPacing(trip) {
+            const points = (trip && trip.points) ? trip.points : [];
+            const spent = points.reduce((s, p) => s + num(p.cost), 0);
+            const hasBudget = trip && (trip.budget === 0 || (trip.budget != null && trip.budget !== '' && isFinite(Number(trip.budget))));
+            const budget = hasBudget ? Number(trip.budget) : null;
+            const start = tripStartDate(trip);
+            const end = tripEndDate(trip);
+            const today = todayStr();
+            let elapsed = null;
+            if (start) {
+                if (today < start) elapsed = 0;
+                else elapsed = diffDays(start, today) + 1;
+            }
+            let daysLeft = null;
+            let perDay = null;
+            if (budget != null && end) {
+                const cursor = (start && today < start) ? start : today;
+                daysLeft = diffDays(cursor, end) + 1;
+                if (today > end) daysLeft = 0;
+                if (daysLeft > 0) perDay = (budget - spent) / daysLeft;
+            }
+            const remaining = budget != null ? budget - spent : null;
+            const over = budget != null && spent > budget + 0.001;
+            return { spent: spent, budget: budget, remaining: remaining, over: over, elapsed: elapsed, daysLeft: daysLeft, perDay: perDay, start: start, end: end };
+        }
+        function tripCategoryTotals(trip) {
+            const totals = {};
+            ((trip && trip.points) || []).forEach(p => {
+                const cost = num(p.cost);
+                if (!cost) return;
+                const key = categoryMain(p.type || '其他');
+                totals[key] = (totals[key] || 0) + cost;
+            });
+            return Object.keys(totals).map(k => [k, totals[k]]).sort((a, b) => b[1] - a[1]);
+        }
+        function tripDayTotals(trip) {
+            const totals = {};
+            ((trip && trip.points) || []).forEach(p => {
+                const cost = num(p.cost);
+                if (!cost) return;
+                const day = (p.localDate && /^\d{4}-\d{2}-\d{2}$/.test(p.localDate)) ? p.localDate : '未记录日期';
+                totals[day] = (totals[day] || 0) + cost;
+            });
+            return Object.keys(totals).map(k => [k, totals[k]]).sort((a, b) => {
+                if (a[0] === '未记录日期') return 1;
+                if (b[0] === '未记录日期') return -1;
+                return a[0] < b[0] ? 1 : -1;
+            });
+        }
+        function toggleTripDetails(ev) {
+            if (ev) ev.stopPropagation();
+            tripDetailsOpen = !tripDetailsOpen;
+            const trip = previewTripIndex !== null ? archivedTrips[previewTripIndex] : activeTrip;
+            renderBudgetCard(trip);
+        }
+        function renderBudgetCard(trip) {
+            const card = document.getElementById('trip-budget-card');
+            if (!card) return;
+            const show = trip && (previewTripIndex !== null || trip.isTravelling || (trip.points && trip.points.length) || (trip.budget != null && trip.budget !== ''));
+            if (!show) {
+                card.classList.add('hidden');
+                card.style.display = 'none';
+                return;
+            }
+            card.classList.remove('hidden');
+            card.style.display = 'block';
+            const p = tripPacing(trip);
+            card.style.borderColor = p.over ? '#ef4444' : 'rgba(255,255,255,0.4)';
+            const lines = [];
+            if (p.budget == null) lines.push('已花 ' + yuan(p.spent) + ' · 未设预算');
+            else if (p.over) {
+                lines.push('已花 ' + yuan(p.spent) + ' · 预算 ' + yuan(p.budget));
+                lines.push('已超支 ' + yuan(p.spent - p.budget));
+            } else lines.push('已花 ' + yuan(p.spent) + ' · 剩余 ' + yuan(p.remaining));
+            const bits = [];
+            if (p.start && p.end) {
+                const totalDays = diffDays(p.start, p.end) + 1;
+                if (p.daysLeft === 0) bits.push('已过计划结束日');
+                else if (!p.elapsed) bits.push('未到开始日 · 共' + totalDays + '天');
+                else bits.push('第' + p.elapsed + '/' + totalDays + '天');
+            } else if (p.elapsed > 0) bits.push('已进行' + p.elapsed + '天');
+            if (p.perDay != null && p.perDay >= 0 && p.daysLeft > 0) bits.push('建议每日 ' + yuan(p.perDay));
+            if (p.budget != null && !p.end) bits.push('填结束日期可估算每日额度');
+            if (bits.length) lines.push(bits.join(' · '));
+            let bar = '';
+            if (p.budget != null) {
+                const ratio = p.budget > 0 ? Math.min(1, p.spent / p.budget) : (p.spent > 0 ? 1 : 0);
+                bar = '<div class="bar-track" style="margin-top:6px;background:rgba(15,23,42,0.08);"><div class="bar-fill' + (p.over ? ' over' : '') + '" style="width:' + Math.round(ratio * 100) + '%;"></div></div>';
+            }
+            let details = '';
+            if (tripDetailsOpen) {
+                const cats = tripCategoryTotals(trip);
+                const days = tripDayTotals(trip);
+                if (!cats.length && !days.length) details = '<div style="color:#64748b;margin-top:6px;">还没有花费</div>';
+                else {
+                    const maxC = cats.length ? cats[0][1] : 1;
+                    const catHtml = cats.slice(0, 6).map(row => {
+                        const w = Math.max(6, Math.round(row[1] / maxC * 100));
+                        return '<div class="flex items-center gap-1.5" style="margin-top:4px;">' +
+                            '<span class="truncate" style="width:72px;">' + esc(row[0]) + '</span>' +
+                            '<span class="bar-track" style="flex:1;background:rgba(15,23,42,0.08);"><span class="bar-fill" style="width:' + w + '%;"></span></span>' +
+                            '<span style="width:68px;text-align:right;">' + yuan(row[1]) + '</span></div>';
+                    }).join('');
+                    const dayHtml = days.map(row => '<div class="flex justify-between" style="margin-top:2px;"><span>' + esc(row[0]) + '</span><span>' + yuan(row[1]) + '</span></div>').join('');
+                    details = '<div style="margin-top:6px;">' + catHtml + '</div>' +
+                        (dayHtml ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);">' + dayHtml + '</div>' : '');
+                }
+            }
+            document.getElementById('trip-budget-body').innerHTML =
+                '<div class="flex justify-between items-start gap-2">' +
+                    '<div style="min-width:0;flex:1;' + (p.over ? 'color:#dc2626;font-weight:800;' : '') + '">' + lines.map(esc).join('<br>') + '</div>' +
+                    '<div class="flex gap-1 shrink-0">' +
+                        '<button type="button" class="mini-btn" onclick="toggleTripDetails(event)">' + (tripDetailsOpen ? '收起' : '明细') + '</button>' +
+                        '<button type="button" class="mini-btn" onclick="openBudgetEditor()">改预算</button>' +
+                    '</div>' +
+                '</div>' + bar + details;
+            card.style.maxHeight = tripDetailsOpen ? '240px' : '';
+            card.style.overflowY = tripDetailsOpen ? 'auto' : 'visible';
+        }
         function renderStatsPanel(trip) {
             const points = (trip && trip.points) ? trip.points : [];
-            const total = points.reduce((sum, p) => sum + p.cost, 0);
-            document.getElementById('trip-total-cost').innerText = `￥${total.toFixed(2)}`;
-            
+            const total = points.reduce((sum, p) => sum + num(p.cost), 0);
+            const costEl = document.getElementById('trip-total-cost');
+            costEl.innerText = yuan(total);
+            const pacing = tripPacing(trip);
+            costEl.style.color = pacing.over ? '#dc2626' : '';
             const isPreview = previewTripIndex !== null;
-            const tripTitle = (trip && trip.tripName) ? trip.tripName : "未命名行程";
-            
-            document.getElementById('panel-title-tag').innerText = isPreview ? `👀 ${tripTitle}` : `🚩 ${tripTitle}`;
-            document.getElementById('trip-meta').innerText = `| ${points.length} 站点`;
-
+            const tripTitle = (trip && trip.tripName) ? trip.tripName : '未命名行程';
+            document.getElementById('panel-title-tag').innerText = (isPreview ? '👀 ' : '🚩 ') + tripTitle;
+            document.getElementById('trip-meta').innerText = '| ' + points.length + ' 站点';
             const containerEl = document.getElementById('trip-nodes-container');
             const listEl = document.getElementById('trip-nodes-list');
-
-            if (points.length === 0) {
+            renderBudgetCard(trip);
+            if (!points.length) {
                 containerEl.classList.add('hidden');
                 listEl.innerHTML = '';
                 return;
             }
-
             containerEl.classList.remove('hidden');
-            listEl.innerHTML = points.map((p, i) => `
-                <div onclick="openModal(${p.lat}, ${p.lng}, ${i})" class="px-3 py-2 flex justify-between items-center cursor-pointer active:bg-black/5 transition">
-                    <div class="truncate pr-2">
-                        <div class="font-medium theme-text-main text-xs truncate flex items-center gap-1.5">
-                            <span class="w-4 h-4 rounded-full bg-blue-500/15 text-blue-600 font-bold text-[10px] flex items-center justify-center shrink-0">${i + 1}</span>
-                            <span class="truncate">${p.name}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-1.5 whitespace-nowrap">
-                        <span class="font-semibold text-red-500 text-xs">￥${p.cost.toFixed(2)}</span>
-                        <span class="text-gray-400 text-[10px]">›</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function editTripName(idx, event) {
-            event.stopPropagation();
-            const oldName = archivedTrips[idx].tripName || "示例行程";
-            const newName = prompt("✏️ 修改行程名称：", oldName);
-            if (newName && newName.trim() !== "") {
-                archivedTrips[idx].tripName = newName.trim();
-                saveArchivedTrips();
-                updateTripUI();
-                renderArchivedTrips();
-            }
-        }
-
-        function deleteArchivedTrip(idx) {
-            if (confirm('确定要永久删除该历史归档行程吗？')) {
-                if (previewTripIndex === idx) {
-                    previewTripIndex = null;
-                    clearMapOverlay();
-                }
-                archivedTrips.splice(idx, 1);
-                saveArchivedTrips();
-                updateTripUI();
-                renderArchivedTrips();
-            }
-        }
-
-        function renderArchivedTrips() {
-            const listEl = document.getElementById('archived-trips-list');
-            if (archivedTrips.length === 0) {
-                listEl.innerHTML = `<div class="theme-text-sub text-xs">暂无历史归档行程</div>`;
-                return;
-            }
-
-            listEl.innerHTML = archivedTrips.map((t, idx) => {
-                const cost = t.points.reduce((s, p) => s + p.cost, 0);
-                const isCurrentViewing = (previewTripIndex === idx);
-                const nameStr = t.tripName || "示例行程";
-                const dateStr = t.startTime ? t.startTime.split(' ')[0] : "--";
-
-                return `
-                    <div class="p-2.5 rounded-xl flex justify-between items-center border ${isCurrentViewing ? 'border-blue-500 bg-blue-50/80 shadow-xs' : ''}" style="background-color: rgba(255,255,255,0.4);">
-                        <div onclick="previewArchivedTrip(${idx})" class="cursor-pointer flex-1 truncate pr-2">
-                            <span class="font-bold text-blue-600 text-xs hover:underline" onclick="editTripName(${idx}, event)" title="点击修改行程名">🚩 ${nameStr}</span>
-                            <span class="theme-text-sub text-[10px] ml-1">(${dateStr} | ${t.points.length}点)</span>
-                        </div>
-                        <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap">
-                            <span class="text-red-500 font-extrabold text-xs">￥${cost.toFixed(2)}</span>
-                            <button onclick="previewArchivedTrip(${idx})" class="px-2.5 py-1 border rounded-lg text-[10px] font-semibold transition ${isCurrentViewing ? 'bg-blue-600 text-white border-blue-600' : 'theme-text-main theme-card-bg'}" style="background-color: ${isCurrentViewing ? '#2563eb' : 'rgba(255,255,255,0.7)'};">
-                                ${isCurrentViewing ? '取消查看' : '查看'}
-                            </button>
-                            <button onclick="restoreArchivedTrip(${idx})" class="px-2.5 py-1 text-white rounded-lg text-[10px] font-bold shadow-xs" style="background-color: var(--accent-color);">
-                                继续行程
-                            </button>
-                            <button onclick="deleteArchivedTrip(${idx})" class="text-gray-400 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>
-                        </div>
-                    </div>
-                `;
+            listEl.innerHTML = points.map((p, i) => {
+                const lat = Number(p.lat);
+                const lng = Number(p.lng);
+                return '<div onclick="openModal(' + lat + ', ' + lng + ', ' + i + ')" class="px-3 py-2 flex justify-between items-center cursor-pointer active:bg-black/5 transition">' +
+                    '<div class="truncate pr-2">' +
+                        '<div class="font-medium text-xs truncate flex items-center gap-1.5" style="color:#1e293b;">' +
+                            '<span class="w-4 h-4 rounded-full bg-blue-500/15 text-blue-600 font-bold text-[10px] flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
+                            '<span class="truncate">' + esc(p.name || '') + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center space-x-1.5 whitespace-nowrap">' +
+                        '<span class="font-semibold text-red-500 text-xs">' + yuan(p.cost) + '</span>' +
+                        '<span class="text-gray-400 text-[10px]">›</span>' +
+                    '</div>' +
+                '</div>';
             }).join('');
         }
 
+        function editTripName(idx, ev) {
+            if (ev) ev.stopPropagation();
+            openTripSetup({ mode: 'edit-archived', index: idx });
+        }
+        function deleteArchivedTrip(idx) {
+            if (!confirm('确定要永久删除该历史归档行程吗？')) return;
+            archivedTrips.splice(idx, 1);
+            if (previewTripIndex === idx) previewTripIndex = null;
+            else if (previewTripIndex !== null && previewTripIndex > idx) previewTripIndex -= 1;
+            saveArchivedTrips();
+            updateTripUI();
+            renderArchivedTrips();
+        }
+        function renderArchivedTrips() {
+            const listEl = document.getElementById('archived-trips-list');
+            if (!listEl) return;
+            if (!archivedTrips.length) {
+                listEl.innerHTML = '<div class="theme-text-sub text-xs">暂无历史归档行程</div>';
+                return;
+            }
+            listEl.innerHTML = archivedTrips.map((t, idx) => {
+                const points = t.points || [];
+                const cost = points.reduce((s, p) => s + num(p.cost), 0);
+                const over = t.budget != null && t.budget !== '' && cost > Number(t.budget) + 0.001;
+                const isCurrentViewing = previewTripIndex === idx;
+                const nameStr = t.tripName || '示例行程';
+                const dateStr = t.startDate || (t.startTime ? String(t.startTime).split(' ')[0] : '--');
+                return '<div class="p-2.5 rounded-xl flex justify-between items-center border ' + (isCurrentViewing ? 'border-blue-500 bg-blue-50/80 shadow-xs' : '') + '" style="background-color: rgba(255,255,255,0.4);">' +
+                    '<div onclick="previewArchivedTrip(' + idx + ')" class="cursor-pointer flex-1 truncate pr-2">' +
+                        '<span class="font-bold text-blue-600 text-xs hover:underline" onclick="editTripName(' + idx + ', event)" title="修改名称和预算">🚩 ' + esc(nameStr) + '</span>' +
+                        '<span class="theme-text-sub text-[10px] ml-1">(' + esc(dateStr) + ' | ' + points.length + '点)</span>' +
+                    '</div>' +
+                    '<div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap">' +
+                        '<span class="' + (over ? 'over-amt' : 'text-red-500') + ' font-extrabold text-xs">' + (over ? '超' : '') + yuan(cost) + '</span>' +
+                        '<button type="button" onclick="previewArchivedTrip(' + idx + ')" class="px-2.5 py-1 border rounded-lg text-[10px] font-semibold transition ' + (isCurrentViewing ? 'bg-blue-600 text-white border-blue-600' : 'theme-text-main theme-card-bg') + '" style="background-color: ' + (isCurrentViewing ? '#2563eb' : 'rgba(255,255,255,0.7)') + ';">' + (isCurrentViewing ? '取消查看' : '查看') + '</button>' +
+                        '<button type="button" onclick="restoreArchivedTrip(' + idx + ')" class="px-2.5 py-1 text-white rounded-lg text-[10px] font-bold shadow-xs" style="background-color: var(--accent-color);">继续行程</button>' +
+                        '<button type="button" onclick="deleteArchivedTrip(' + idx + ')" class="text-gray-400 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
         function previewArchivedTrip(idx) {
             if (previewTripIndex === idx) {
                 previewTripIndex = null;
                 clearMapOverlay();
-            } else {
-                previewTripIndex = idx;
-            }
+            } else previewTripIndex = idx;
             updateTripUI();
             renderArchivedTrips();
         }
-
-        function restoreArchivedTrip(idx) {
-            if (confirm('确定要恢复该历史行程并继续打卡记账吗？')) {
-                activeTrip = archivedTrips.splice(idx, 1)[0];
-                activeTrip.isTravelling = true;
+        async function restoreArchivedTrip(idx) {
+            const target = archivedTrips[idx];
+            if (!target) return;
+            if (activeTrip && activeTrip.isTravelling) {
+                const n = (activeTrip.points || []).length;
+                const ok = await askChoice({
+                    title: '当前行程还在进行',
+                    message: '「' + (activeTrip.tripName || '当前行程') + '」正在进行，已有 ' + n + ' 个打卡点。要恢复「' + (target.tripName || '历史行程') + '」，需要先结束并归档当前行程，否则会把现有打卡盖掉。',
+                    okText: '先归档当前再恢复',
+                    cancelText: '取消'
+                });
+                if (!ok) return;
                 previewTripIndex = null;
-                
-                saveArchivedTrips();
-                saveActiveTrip();
-                
-                updateTripUI();
-                renderArchivedTrips();
-                alert(`🚀 已恢复行程【${activeTrip.tripName || '旅行'}】，您可以继续打卡记账啦！`);
+                const archivedNow = archiveCurrentTrip();
+                const newIdx = archivedTrips.indexOf(target);
+                if (newIdx < 0) { toast('没有找到要恢复的行程'); return; }
+                const restoredName = target.tripName || '历史行程';
+                performRestore(newIdx, true);
+                showTripSummary(archivedNow, '已恢复「' + restoredName + '」，可以继续打卡。');
+                return;
             }
+            if (!confirm('确定要恢复该历史行程并继续打卡记账吗？')) return;
+            performRestore(idx, false);
+        }
+        function performRestore(idx, quiet) {
+            const restored = archivedTrips.splice(idx, 1)[0];
+            if (!restored) return;
+            restored.isTravelling = true;
+            if (!Array.isArray(restored.points)) restored.points = [];
+            activeTrip = restored;
+            previewTripIndex = null;
+            saveArchivedTrips();
+            saveActiveTrip();
+            updateTripUI();
+            renderArchivedTrips();
+            if (!quiet) toast('已恢复「' + (activeTrip.tripName || '旅行') + '」');
         }
 
+        document.getElementById('poi-btn-add').onclick = function() {
+            if (!selectedPoiData) return;
+            if (previewTripIndex !== null) {
+                const now = new Date();
+                archivedTrips[previewTripIndex].points.push({
+                    lat: selectedPoiData.lat,
+                    lng: selectedPoiData.lng,
+                    name: selectedPoiData.name,
+                    cost: 0,
+                    type: tripPointType(),
+                    time: hmNow(now),
+                    localDate: todayStr(),
+                    note: '搜索添加'
+                });
+                saveArchivedTrips();
+                updateTripUI();
+                renderArchivedTrips();
+                closePoiModal();
+                toast('已加到行程');
+                return;
+            }
+            if (!activeTrip.isTravelling) {
+                const data = selectedPoiData;
+                closePoiModal();
+                openTripSetup({
+                    mode: 'start-point',
+                    lat: data.lat,
+                    lng: data.lng,
+                    pointName: data.name,
+                    suggestName: (data.name || '旅行') + '之旅'
+                });
+                return;
+            }
+            const data = selectedPoiData;
+            closePoiModal();
+            openModal(data.lat, data.lng, null, data.name);
+        };
+
         initDateSelectors();
+        setRecordType('expense');
         renderCalendarLedger();
-        toggleMainCategory('餐饮');
+        if (storageWarning) {
+            setTimeout(() => toast('有一份本地数据读失败，已用空记录顶上，原文另外保留着'), 350);
+        }
     </script>
 </body>
 </html>
