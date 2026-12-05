@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="小步记账足迹">
     
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=ZCOOL+XiaoWei&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
     
     <script type="text/javascript">
@@ -28,21 +28,21 @@
     <script src="https://webapi.amap.com/maps?v=2.0&key=92836525ccf18e11a09d1fa9f324fe00&plugin=AMap.PlaceSearch,AMap.AutoComplete,AMap.Driving,AMap.Geocoder"></script>
 
     <style>
-        html[data-theme="warm-white"] { --app-bg: #F3F0E8; --card-bg: #FFFcf7; --text-primary: #3C463F; --text-secondary: #8B948C; --accent-color: #6E9788; --accent-soft: rgba(110, 151, 136, 0.16); --border-color: rgba(60, 70, 63, 0.08); --shadow: 0 12px 32px rgba(90, 104, 94, 0.07); }
-        html[data-theme="sakura"] { --app-bg: #FBF4F4; --card-bg: #FFFCFC; --text-primary: #5C454A; --text-secondary: #B2949A; --accent-color: #D9899A; --accent-soft: rgba(217, 137, 154, 0.18); --border-color: rgba(92, 69, 74, 0.08); --shadow: 0 12px 32px rgba(180, 120, 130, 0.08); }
-        html[data-theme="midnight"] { --app-bg: #141716; --card-bg: #1E2422; --text-primary: #E8E4DA; --text-secondary: #9AA39C; --accent-color: #8FB8A4; --accent-soft: rgba(143, 184, 164, 0.2); --border-color: rgba(232, 228, 218, 0.1); --shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
-        html[data-theme="forest"] { --app-bg: #EEF3EE; --card-bg: #F8FBF8; --text-primary: #2C3B32; --text-secondary: #7D8E82; --accent-color: #5E8A6A; --accent-soft: rgba(94, 138, 106, 0.16); --border-color: rgba(44, 59, 50, 0.08); --shadow: 0 12px 32px rgba(70, 100, 80, 0.08); }
-        html[data-theme="imperial"] { --app-bg: #F7F1E8; --card-bg: #FFFBF6; --text-primary: #4A342C; --text-secondary: #A08B80; --accent-color: #C46A55; --accent-soft: rgba(196, 106, 85, 0.16); --border-color: rgba(74, 52, 44, 0.08); --shadow: 0 12px 32px rgba(120, 80, 60, 0.08); }
+        /* 主题颜色配置（包含柔和舒适的【樱粉】） */
+        html[data-theme="warm-white"] { --app-bg: #f8fafc; --card-bg: #ffffff; --text-primary: #1e293b; --text-secondary: #64748b; --accent-color: #2563eb; --border-color: #f1f5f9; }
+        html[data-theme="sakura"] { --app-bg: #FFF8F9; --card-bg: #ffffff; --text-primary: #5A4048; --text-secondary: #B08D96; --accent-color: #F48FB1; --border-color: rgba(244, 143, 177, 0.15); }
+        html[data-theme="midnight"] { --app-bg: #0c0c0e; --card-bg: #1c1c1e; --text-primary: #f5f5f7; --text-secondary: #98989f; --accent-color: #0a84ff; --border-color: rgba(255, 255, 255, 0.08); }
+        html[data-theme="forest"] { --app-bg: #F2F6F3; --card-bg: #ffffff; --text-primary: #1F3324; --text-secondary: #738F7A; --accent-color: #2E7D32; --border-color: rgba(46, 125, 50, 0.08); }
+        html[data-theme="imperial"] { --app-bg: #F9F6F0; --card-bg: #ffffff; --text-primary: #3B2E2A; --text-secondary: #998A82; --accent-color: #C93B2B; --border-color: rgba(201, 59, 43, 0.1); }
 
         :root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
-        body { font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans", sans-serif; background-color: var(--app-bg); color: var(--text-primary); padding-bottom: var(--sab); transition: background-color 0.3s, color 0.3s; font-weight: 400; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--app-bg); color: var(--text-primary); padding-bottom: var(--sab); transition: background-color 0.3s, color 0.3s; }
         
         .safe-header { padding-top: max(8px, var(--sat)); }
         .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); }
         .safe-nav { padding-bottom: max(10px, var(--sab)); }
         
-        .cute-title-font { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-weight: 500; letter-spacing: 0.02em; }
-        .brand-title { font-family: "ZCOOL XiaoWei", "Songti SC", "Noto Serif SC", serif; font-weight: 400; letter-spacing: 0.04em; }
+        .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
 
         .theme-card-bg { background-color: var(--card-bg) !important; border-color: var(--border-color) !important; }
         .theme-text-main { color: var(--text-primary) !important; }
@@ -56,7 +56,7 @@
         .theme-modal.active { display: flex; }
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 14px !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
-        .sub-item-btn.active { background-color: var(--accent-soft) !important; color: var(--accent-color) !important; border-color: var(--accent-color) !important; box-shadow: none; font-weight: 600; }
+        .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
 
         .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -64,30 +64,28 @@
         html[data-theme="midnight"] .income-amt { color: #34d399; }
         .over-amt { color: #dc2626; }
         html[data-theme="midnight"] .over-amt { color: #f87171; }
-        .seg { display: flex; padding: 3px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--accent-soft); }
-        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 500; }
-        .seg button.active { background: var(--card-bg); color: var(--accent-color); box-shadow: var(--shadow); }
+        .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border-color); background: rgba(127,127,127,0.06); }
+        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; }
+        .seg button.active { background: var(--accent-color); color: #fff; }
         .seg.seg-full { width: 100%; }
         .seg.seg-full button { flex: 1; }
         .bar-track { height: 8px; border-radius: 999px; background: var(--border-color); overflow: hidden; }
         .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; }
         .bar-fill.over { background: #ef4444; }
-        .mini-btn { font-size: 11px; font-weight: 500; color: var(--text-secondary); border: 0; border-radius: 999px; padding: 4px 10px; background: var(--accent-soft); }
-        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .kp-btn { border: 0; background: var(--accent-soft); color: var(--text-primary); border-radius: 16px; font-weight: 500; font-size: 18px; padding: 11px 0; touch-action: manipulation; }
-        .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; border-radius: 18px; border: 0; background: var(--accent-soft); color: var(--text-primary); font-size: 11px; font-weight: 500; line-height: 1.15; }
-        .cat-chip .emo { font-size: 18px; line-height: 1; }
-        .cat-chip.active { color: var(--accent-color); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent-color); }
-        .btn-primary { background: var(--accent-color); color: #fff; border: 0; border-radius: 18px; font-weight: 500; letter-spacing: 0.08em; box-shadow: 0 8px 20px var(--accent-soft); }
-        #tab-travel .theme-text-main { color: #2C3330 !important; }
-        #tab-travel .theme-text-sub { color: #6D7872 !important; }
+        .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 12px; font-weight: 800; font-size: 17px; padding: 7px 0; touch-action: manipulation; }
+        .cat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 2px; }
+        .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-secondary); font-size: 10px; font-weight: 600; line-height: 1.1; }
+        .cat-chip .emo { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; background: transparent; }
+        .cat-chip.is-on, .cat-chip.active { color: var(--accent-color); background: transparent; box-shadow: none; }
+        .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
         .kp-btn:active { transform: scale(0.97); }
         .sheet { max-height: 86vh; overflow-y: auto; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
-        .theme-card-bg.rounded-3xl, #month-strip { box-shadow: var(--shadow); }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
@@ -97,7 +95,7 @@
         <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full theme-card-bg border text-xs font-semibold theme-text-main shadow-2xs active:scale-95 transition">
             <span>🎨</span> <span id="currentThemeTitle">柔白</span>
         </button>
-        <h1 class="text-base theme-text-main flex items-center gap-1"><span aria-hidden="true">🐾</span><span class="brand-title">小步 · 记账与足迹</span></h1>
+        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider">🐾 小步 · 记账与足迹 🐾</h1>
         <div class="w-14"></div>
     </header>
 
@@ -107,23 +105,23 @@
             <h3 class="font-bold text-lg text-center cute-title-font theme-text-main">选择主题风格</h3>
             <div class="space-y-2">
                 <div onclick="setTheme('warm-white', '柔白', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#6E9788"></span><span>柔白</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span><span>柔白</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);">✓</span>
                 </div>
                 <div onclick="setTheme('sakura', '樱粉', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#D9899A"></span><span>樱粉</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-pink-300 inline-block"></span><span>樱粉</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('midnight', '暗夜', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#8FB8A4"></span><span>暗夜</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-gray-900 inline-block"></span><span>暗夜</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('forest', '森绿', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#5E8A6A"></span><span>森绿</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-emerald-600 inline-block"></span><span>森绿</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('imperial', '国潮', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#C46A55"></span><span>国潮</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-red-600 inline-block"></span><span>国潮</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
             </div>
@@ -166,27 +164,25 @@
 
         <!-- 记账：单独一页，键盘固定在下面 -->
         <div id="tab-add" class="h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:none; flex-direction:column;">
-            <div id="entry-composer" class="theme-card-bg p-3 rounded-3xl shadow-sm border min-h-0" style="flex:1; display:flex; flex-direction:column;">
-                <div class="min-h-0 overflow-y-auto space-y-2" style="flex:1;">
-                <div class="flex justify-between items-center gap-2">
-                    <span id="amount-label" class="text-[11px] font-bold theme-text-sub">支出</span>
+            <div id="entry-composer" class="theme-card-bg p-3 rounded-3xl shadow-sm border min-h-0 space-y-2" style="flex:1; display:flex; flex-direction:column;">
+                <div class="flex justify-between items-center gap-2 shrink-0">
+                    <span id="amount-label" class="text-[11px] font-bold theme-text-sub cute-title-font">支出</span>
                     <div class="seg" id="type-seg">
                         <button type="button" id="type-btn-expense" onclick="setRecordType('expense')">支出</button>
                         <button type="button" id="type-btn-income" onclick="setRecordType('income')">收入</button>
                     </div>
                 </div>
-                <div id="expense-cat-grid" class="grid grid-cols-4 gap-1.5"></div>
-                <div id="income-cat-grid" class="hidden grid grid-cols-4 gap-1.5" style="display:none;">
+                <div id="expense-cat-grid" class="cat-grid shrink-0"></div>
+                <div id="income-cat-grid" class="cat-grid hidden shrink-0" style="display:none;">
                     <button type="button" class="cat-chip income-btn" data-sub="💰 工资" onclick="selectIncomeCategory('💰 工资')"><span class="emo">💰</span><span>工资</span></button>
                     <button type="button" class="cat-chip income-btn" data-sub="💵 零花" onclick="selectIncomeCategory('💵 零花')"><span class="emo">💵</span><span>零花</span></button>
                     <button type="button" class="cat-chip income-btn" data-sub="↩️ 退款" onclick="selectIncomeCategory('↩️ 退款')"><span class="emo">↩️</span><span>退款</span></button>
                     <button type="button" class="cat-chip income-btn" data-sub="📦 其他" onclick="selectIncomeCategory('📦 其他')"><span class="emo">📦</span><span>其他</span></button>
                 </div>
-                <div id="sub-category-box" class="hidden" style="display:none;">
+                <div id="sub-category-box" class="hidden shrink-0" style="display:none;">
                     <div id="sub-category-items" class="sub-scroll"></div>
                 </div>
-                </div>
-                <div class="shrink-0 pt-2 space-y-2">
+                <div class="shrink-0 space-y-2" style="margin-top:auto;">
                 <div class="flex items-center gap-2 border-b pb-1">
                     <span class="text-2xl font-bold theme-text-sub">￥</span>
                     <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="daily-amount" placeholder="0.00" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full text-2xl font-extrabold focus:outline-none bg-transparent" style="color: var(--accent-color);">
@@ -206,7 +202,7 @@
                     <button type="button" class="kp-btn" onclick="keypadPress('0')">0</button>
                     <button type="button" class="kp-btn" onclick="keypadPress('del')">⌫</button>
                 </div>
-                <button type="button" id="save-daily-btn" onclick="saveDaily()" class="btn-primary w-full py-3.5 text-sm active:scale-95 transition">
+                <button type="button" id="save-daily-btn" onclick="saveDaily()" class="w-full text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition cute-title-font text-sm" style="background-color: var(--accent-color);">
                     保存记账
                 </button>
                 </div>
@@ -287,7 +283,7 @@
         </div>
     </main>
 
-    <nav class="safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-1.5 z-50" style="background: color-mix(in srgb, var(--card-bg) 88%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--border-color);">
+    <nav class="safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50 shadow-2xl" style="background-color: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
         <button type="button" onclick="switchTab('bills')" id="nav-bills" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
             <span class="text-base mb-0.5">📒</span>账单
         </button>
@@ -1096,20 +1092,10 @@
         function toggleMainCategory(mainCat) {
             currentMainCat = mainCat;
             if (mainCat !== '收入') lastExpenseMain = mainCat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.style.borderColor = '';
-                btn.style.color = '';
-                btn.style.backgroundColor = '';
-                btn.style.boxShadow = '';
-            });
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('is-on'));
             const btnId = mainCat === 'other' ? 'cat-btn-other' : ('cat-btn-' + mainCat);
             const activeBtn = document.getElementById(btnId);
-            if (activeBtn) {
-                activeBtn.style.borderColor = 'var(--accent-color)';
-                activeBtn.style.color = 'var(--accent-color)';
-                activeBtn.style.backgroundColor = 'var(--accent-soft)';
-                activeBtn.style.boxShadow = 'inset 0 0 0 1.5px var(--accent-color)';
-            }
+            if (activeBtn) activeBtn.classList.add('is-on');
             const itemsEl = document.getElementById('sub-category-items');
             const subItems = subCategoriesMap[mainCat] || [];
             if (!subItems.length) {
