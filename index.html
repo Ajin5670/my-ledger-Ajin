@@ -17,7 +17,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="小步记账足迹">
     
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=ZCOOL+XiaoWei&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
     
     <script type="text/javascript">
@@ -28,21 +28,21 @@
     <script src="https://webapi.amap.com/maps?v=2.0&key=92836525ccf18e11a09d1fa9f324fe00&plugin=AMap.PlaceSearch,AMap.AutoComplete,AMap.Driving,AMap.Geocoder"></script>
 
     <style>
-        /* 主题颜色配置（包含柔和舒适的【樱粉】） */
-        html[data-theme="warm-white"] { --app-bg: #f8fafc; --card-bg: #ffffff; --text-primary: #1e293b; --text-secondary: #64748b; --accent-color: #2563eb; --border-color: #f1f5f9; }
-        html[data-theme="sakura"] { --app-bg: #FFF8F9; --card-bg: #ffffff; --text-primary: #5A4048; --text-secondary: #B08D96; --accent-color: #F48FB1; --border-color: rgba(244, 143, 177, 0.15); }
-        html[data-theme="midnight"] { --app-bg: #0c0c0e; --card-bg: #1c1c1e; --text-primary: #f5f5f7; --text-secondary: #98989f; --accent-color: #0a84ff; --border-color: rgba(255, 255, 255, 0.08); }
-        html[data-theme="forest"] { --app-bg: #F2F6F3; --card-bg: #ffffff; --text-primary: #1F3324; --text-secondary: #738F7A; --accent-color: #2E7D32; --border-color: rgba(46, 125, 50, 0.08); }
-        html[data-theme="imperial"] { --app-bg: #F9F6F0; --card-bg: #ffffff; --text-primary: #3B2E2A; --text-secondary: #998A82; --accent-color: #C93B2B; --border-color: rgba(201, 59, 43, 0.1); }
+        html[data-theme="warm-white"] { --app-bg: #F3F0E8; --card-bg: #FFFcf7; --text-primary: #3C463F; --text-secondary: #8B948C; --accent-color: #6E9788; --accent-soft: rgba(110, 151, 136, 0.16); --border-color: rgba(60, 70, 63, 0.08); --shadow: 0 12px 32px rgba(90, 104, 94, 0.07); }
+        html[data-theme="sakura"] { --app-bg: #FBF4F4; --card-bg: #FFFCFC; --text-primary: #5C454A; --text-secondary: #B2949A; --accent-color: #D9899A; --accent-soft: rgba(217, 137, 154, 0.18); --border-color: rgba(92, 69, 74, 0.08); --shadow: 0 12px 32px rgba(180, 120, 130, 0.08); }
+        html[data-theme="midnight"] { --app-bg: #141716; --card-bg: #1E2422; --text-primary: #E8E4DA; --text-secondary: #9AA39C; --accent-color: #8FB8A4; --accent-soft: rgba(143, 184, 164, 0.2); --border-color: rgba(232, 228, 218, 0.1); --shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+        html[data-theme="forest"] { --app-bg: #EEF3EE; --card-bg: #F8FBF8; --text-primary: #2C3B32; --text-secondary: #7D8E82; --accent-color: #5E8A6A; --accent-soft: rgba(94, 138, 106, 0.16); --border-color: rgba(44, 59, 50, 0.08); --shadow: 0 12px 32px rgba(70, 100, 80, 0.08); }
+        html[data-theme="imperial"] { --app-bg: #F7F1E8; --card-bg: #FFFBF6; --text-primary: #4A342C; --text-secondary: #A08B80; --accent-color: #C46A55; --accent-soft: rgba(196, 106, 85, 0.16); --border-color: rgba(74, 52, 44, 0.08); --shadow: 0 12px 32px rgba(120, 80, 60, 0.08); }
 
         :root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--app-bg); color: var(--text-primary); padding-bottom: var(--sab); transition: background-color 0.3s, color 0.3s; }
+        body { font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans", sans-serif; background-color: var(--app-bg); color: var(--text-primary); padding-bottom: var(--sab); transition: background-color 0.3s, color 0.3s; font-weight: 400; }
         
         .safe-header { padding-top: max(8px, var(--sat)); }
         .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); }
         .safe-nav { padding-bottom: max(10px, var(--sab)); }
         
-        .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
+        .cute-title-font { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-weight: 500; letter-spacing: 0.02em; }
+        .brand-title { font-family: "ZCOOL XiaoWei", "Songti SC", "Noto Serif SC", serif; font-weight: 400; letter-spacing: 0.04em; }
 
         .theme-card-bg { background-color: var(--card-bg) !important; border-color: var(--border-color) !important; }
         .theme-text-main { color: var(--text-primary) !important; }
@@ -56,7 +56,7 @@
         .theme-modal.active { display: flex; }
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 14px !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
-        .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
+        .sub-item-btn.active { background-color: var(--accent-soft) !important; color: var(--accent-color) !important; border-color: var(--accent-color) !important; box-shadow: none; font-weight: 600; }
 
         .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -64,26 +64,30 @@
         html[data-theme="midnight"] .income-amt { color: #34d399; }
         .over-amt { color: #dc2626; }
         html[data-theme="midnight"] .over-amt { color: #f87171; }
-        .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border-color); background: rgba(127,127,127,0.06); }
-        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; }
-        .seg button.active { background: var(--accent-color); color: #fff; }
+        .seg { display: flex; padding: 3px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--accent-soft); }
+        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 500; }
+        .seg button.active { background: var(--card-bg); color: var(--accent-color); box-shadow: var(--shadow); }
         .seg.seg-full { width: 100%; }
         .seg.seg-full button { flex: 1; }
         .bar-track { height: 8px; border-radius: 999px; background: var(--border-color); overflow: hidden; }
         .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; }
         .bar-fill.over { background: #ef4444; }
-        .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; }
-        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 12px; font-weight: 800; font-size: 17px; padding: 7px 0; touch-action: manipulation; }
-        .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 4px 2px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); font-size: 10px; font-weight: 700; line-height: 1.15; }
+        .mini-btn { font-size: 11px; font-weight: 500; color: var(--text-secondary); border: 0; border-radius: 999px; padding: 4px 10px; background: var(--accent-soft); }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .kp-btn { border: 0; background: var(--accent-soft); color: var(--text-primary); border-radius: 16px; font-weight: 500; font-size: 18px; padding: 11px 0; touch-action: manipulation; }
+        .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; border-radius: 18px; border: 0; background: var(--accent-soft); color: var(--text-primary); font-size: 11px; font-weight: 500; line-height: 1.15; }
         .cat-chip .emo { font-size: 18px; line-height: 1; }
-        .cat-chip.active { border-color: var(--accent-color); color: var(--accent-color); background: rgba(37, 99, 235, 0.1); }
+        .cat-chip.active { color: var(--accent-color); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent-color); }
+        .btn-primary { background: var(--accent-color); color: #fff; border: 0; border-radius: 18px; font-weight: 500; letter-spacing: 0.08em; box-shadow: 0 8px 20px var(--accent-soft); }
+        #tab-travel .theme-text-main { color: #2C3330 !important; }
+        #tab-travel .theme-text-sub { color: #6D7872 !important; }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
         .kp-btn:active { transform: scale(0.97); }
         .sheet { max-height: 86vh; overflow-y: auto; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+        .theme-card-bg.rounded-3xl, #month-strip { box-shadow: var(--shadow); }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
@@ -93,7 +97,7 @@
         <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full theme-card-bg border text-xs font-semibold theme-text-main shadow-2xs active:scale-95 transition">
             <span>🎨</span> <span id="currentThemeTitle">柔白</span>
         </button>
-        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider">🐾 小步 · 记账与足迹 🐾</h1>
+        <h1 class="text-base theme-text-main flex items-center gap-1"><span aria-hidden="true">🐾</span><span class="brand-title">小步 · 记账与足迹</span></h1>
         <div class="w-14"></div>
     </header>
 
@@ -103,23 +107,23 @@
             <h3 class="font-bold text-lg text-center cute-title-font theme-text-main">选择主题风格</h3>
             <div class="space-y-2">
                 <div onclick="setTheme('warm-white', '柔白', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span><span>柔白</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#6E9788"></span><span>柔白</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);">✓</span>
                 </div>
                 <div onclick="setTheme('sakura', '樱粉', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-pink-300 inline-block"></span><span>樱粉</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#D9899A"></span><span>樱粉</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('midnight', '暗夜', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-gray-900 inline-block"></span><span>暗夜</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#8FB8A4"></span><span>暗夜</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('forest', '森绿', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-emerald-600 inline-block"></span><span>森绿</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#5E8A6A"></span><span>森绿</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
                 <div onclick="setTheme('imperial', '国潮', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
-                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full bg-red-600 inline-block"></span><span>国潮</span></div>
+                    <div class="flex items-center space-x-2.5"><span class="w-4 h-4 rounded-full inline-block" style="background:#C46A55"></span><span>国潮</span></div>
                     <span class="check-icon font-bold" style="color: var(--accent-color);"></span>
                 </div>
             </div>
@@ -171,14 +175,7 @@
                         <button type="button" id="type-btn-income" onclick="setRecordType('income')">收入</button>
                     </div>
                 </div>
-                <div id="expense-cat-grid" class="grid grid-cols-4 gap-1.5">
-                    <button type="button" onclick="toggleMainCategory('餐饮')" id="cat-btn-餐饮" class="cat-btn cat-chip"><span class="emo">🍔</span><span>餐饮</span></button>
-                    <button type="button" onclick="toggleMainCategory('交通')" id="cat-btn-交通" class="cat-btn cat-chip"><span class="emo">🚗</span><span>交通</span></button>
-                    <button type="button" onclick="toggleMainCategory('购物')" id="cat-btn-购物" class="cat-btn cat-chip"><span class="emo">🛍️</span><span>购物</span></button>
-                    <button type="button" onclick="toggleMainCategory('门票')" id="cat-btn-门票" class="cat-btn cat-chip"><span class="emo">🎫</span><span>门票</span></button>
-                    <button type="button" onclick="toggleMainCategory('住宿')" id="cat-btn-住宿" class="cat-btn cat-chip"><span class="emo">🏨</span><span>住宿</span></button>
-                    <button type="button" onclick="toggleMainCategory('other')" id="cat-btn-other" class="cat-btn cat-chip"><span class="emo">📦</span><span>其他</span></button>
-                </div>
+                <div id="expense-cat-grid" class="grid grid-cols-4 gap-1.5"></div>
                 <div id="income-cat-grid" class="hidden grid grid-cols-4 gap-1.5" style="display:none;">
                     <button type="button" class="cat-chip income-btn" data-sub="💰 工资" onclick="selectIncomeCategory('💰 工资')"><span class="emo">💰</span><span>工资</span></button>
                     <button type="button" class="cat-chip income-btn" data-sub="💵 零花" onclick="selectIncomeCategory('💵 零花')"><span class="emo">💵</span><span>零花</span></button>
@@ -209,7 +206,7 @@
                     <button type="button" class="kp-btn" onclick="keypadPress('0')">0</button>
                     <button type="button" class="kp-btn" onclick="keypadPress('del')">⌫</button>
                 </div>
-                <button type="button" id="save-daily-btn" onclick="saveDaily()" class="w-full text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition cute-title-font text-sm tracking-wide" style="background-color: var(--accent-color);">
+                <button type="button" id="save-daily-btn" onclick="saveDaily()" class="btn-primary w-full py-3.5 text-sm active:scale-95 transition">
                     保存记账
                 </button>
                 </div>
@@ -290,7 +287,7 @@
         </div>
     </main>
 
-    <nav class="safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50 shadow-2xl" style="background-color: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
+    <nav class="safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-1.5 z-50" style="background: color-mix(in srgb, var(--card-bg) 88%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--border-color);">
         <button type="button" onclick="switchTab('bills')" id="nav-bills" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
             <span class="text-base mb-0.5">📒</span>账单
         </button>
@@ -448,6 +445,25 @@
         </div>
     </div>
 
+    <div id="cat-sheet" class="fixed inset-0 modal-overlay hidden" style="display:none; z-index:75; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='cat-sheet')closeCategorySheet()">
+        <div class="theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center">
+                <h3 id="cat-sheet-title" class="font-bold text-base theme-text-main cute-title-font">添加分类</h3>
+                <button type="button" class="mini-btn" onclick="closeCategorySheet()">关闭</button>
+            </div>
+            <div id="emoji-choices" class="grid grid-cols-8 gap-1"></div>
+            <div class="flex gap-2">
+                <input id="custom-emoji" maxlength="4" class="w-16 border rounded-2xl p-3 text-center text-lg theme-card-bg theme-text-main focus:outline-none" placeholder="⭐">
+                <input id="custom-name" maxlength="6" class="flex-1 border rounded-2xl p-3 text-sm theme-card-bg theme-text-main focus:outline-none" placeholder="分类名称，最多 6 个字">
+            </div>
+            <button type="button" onclick="saveCustomCategory()" class="w-full text-white font-bold py-3 rounded-2xl text-sm" style="background-color:var(--accent-color);">保存这个分类</button>
+            <div>
+                <div class="text-[11px] font-bold theme-text-sub mb-1">我加的分类</div>
+                <div id="custom-cat-list" class="space-y-1"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="month-sheet" class="fixed inset-0 modal-overlay hidden" style="display:none; z-index:70; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='month-sheet')closeMonthSheet()">
         <div class="theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center gap-2">
@@ -538,19 +554,32 @@
             'forest': '森绿',
             'imperial': '国潮'
         };
-        const BACKUP_KEYS = ['daily_records', 'active_trip', 'archived_trips', 'app_theme', 'app_theme_title', 'calendar_expanded_days', 'last_ledger_year', 'last_ledger_month', 'monthly_budgets', 'map_last_center', 'map_last_zoom'];
+        const BACKUP_KEYS = ['daily_records', 'active_trip', 'archived_trips', 'app_theme', 'app_theme_title', 'calendar_expanded_days', 'last_ledger_year', 'last_ledger_month', 'monthly_budgets', 'custom_categories', 'map_last_center', 'map_last_zoom'];
         const incomeCategories = ['💰 工资', '💵 零花', '↩️ 退款', '📦 其他'];
         const BAR_COLORS = ['#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#64748b'];
-        const MAIN_EMOJI = { '餐饮': '🍔', '交通': '🚗', '购物': '🛍️', '门票': '🎫', '住宿': '🏨', '其他': '📦', '收入': '💰' };
-
-        const subCategoriesMap = {
-            '餐饮': ['🥐 早餐', '🍱 午餐', '🍲 晚餐', '🍢 夜宵', '🍿 零食', '☕ 咖啡/奶茶'],
-            '交通': ['🚕 打车/网约车', '🚌 公交/地铁', '🚄 高铁/火车', '✈️ 机票', '⛽ 加油/停车'],
-            '购物': ['🛒 超市百货', '👗 服饰鞋包', '📱 电子数码', '💄 美妆护肤', '🎁 伴手礼品'],
-            '门票': ['🏛️ 景区门票', '🎢 游乐园票', '🎭 演出剧场', '🎨 展览场馆', '🎟️ 索道缆车'],
-            '住宿': ['🏨 快捷酒店', '🏡 特色民宿', '🏰 豪华酒店', '⛺ 露营青旅'],
-            'other': ['🧼 日常用品', '💊 医药健康', '💸 临时服务', '📦 琐碎杂项']
-        };
+        const MAIN_EMOJI = { '收入': '💰' };
+        const EMOJI_CHOICES = ['🧋','🍜','🍺','🎁','🎉','🎵','📷','🐶','🌸','⚽','🧘','👶','🧧','💡','🛠️','📚','💊','🏠','📱','💻','🎮','👗','🧴','✈️','🎫','🏨','⭐','❤️','🔥'];
+        const builtinExpense = [
+            { key: '餐饮', name: '餐饮', emoji: '🍔', subs: ['🥐 早餐', '🍱 午餐', '🍲 晚餐', '🍢 夜宵', '🍿 零食', '☕ 咖啡/奶茶'] },
+            { key: '交通', name: '交通', emoji: '🚗', subs: ['🚕 打车/网约车', '🚌 公交/地铁', '🚄 高铁/火车', '✈️ 机票', '⛽ 加油/停车'] },
+            { key: '购物', name: '购物', emoji: '🛍️', subs: ['🛒 超市', '🎁 礼物', '🧃 零食饮料'] },
+            { key: '日用', name: '日用', emoji: '🧴', subs: ['🧻 纸品清洁', '🏠 家居', '🔧 维修'] },
+            { key: '娱乐', name: '娱乐', emoji: '🎮', subs: ['🎬 电影', '🎮 游戏', '🍻 聚会'] },
+            { key: '服饰', name: '服饰', emoji: '👗', subs: ['👕 衣服', '👟 鞋包', '💍 配饰'] },
+            { key: '医疗', name: '医疗', emoji: '💊', subs: ['💊 药品', '🏥 门诊', '💪 保健'] },
+            { key: '住房', name: '住房', emoji: '🏠', subs: ['🔑 房租', '💡 水电', '🏢 物业'] },
+            { key: '通讯', name: '通讯', emoji: '📱', subs: ['📞 话费', '🌐 网费'] },
+            { key: '教育', name: '教育', emoji: '📚', subs: ['🎓 学费', '📖 书籍', '🧑‍🏫 课程'] },
+            { key: '人情', name: '人情', emoji: '🧧', subs: ['🧧 红包', '🎁 随礼', '🍽️ 请客'] },
+            { key: '旅行', name: '旅行', emoji: '🧳', subs: ['🎟️ 当地玩乐', '🎁 纪念品', '📄 签证保险'] },
+            { key: '数码', name: '数码', emoji: '💻', subs: ['🖱️ 配件', '💾 软件', '🔧 维修'] },
+            { key: '运动', name: '运动', emoji: '🏃', subs: ['🏋️ 健身', '🎽 装备'] },
+            { key: '宠物', name: '宠物', emoji: '🐱', subs: ['🥫 粮食', '💊 医疗', '🧸 用品'] },
+            { key: '门票', name: '门票', emoji: '🎫', subs: ['🏛️ 景区门票', '🎢 游乐园票', '🎭 演出剧场', '🎨 展览场馆', '🎟️ 索道缆车'] },
+            { key: '住宿', name: '住宿', emoji: '🏨', subs: ['🏨 快捷酒店', '🏡 特色民宿', '🏰 豪华酒店', '⛺ 露营青旅'] },
+            { key: 'other', name: '其他', emoji: '📦', subs: ['🧼 日常用品', '💊 医药健康', '💸 临时服务', '📦 琐碎杂项'] }
+        ];
+        const subCategoriesMap = {};
 
         let storageWarning = false;
         let recordType = 'expense';
@@ -661,6 +690,12 @@
         });
         let expandedDays = loadJSONKey('calendar_expanded_days', {}, v => v && typeof v === 'object' && !Array.isArray(v));
         let monthlyBudgets = sanitizeBudgets(loadJSONKey('monthly_budgets', {}, v => v && typeof v === 'object' && !Array.isArray(v)));
+        let customCategories = loadJSONKey('custom_categories', [], Array.isArray).filter(c => c && typeof c === 'object' && c.id && c.name).map(c => ({
+            id: String(c.id),
+            name: String(c.name).slice(0, 6),
+            emoji: String(c.emoji || '⭐').slice(0, 4)
+        }));
+        let editingCustomId = null;
         let activeTrip = loadJSONKey('active_trip', null, v => v && typeof v === 'object' && !Array.isArray(v));
         if (!activeTrip) activeTrip = blankTrip();
         else if (!Array.isArray(activeTrip.points)) activeTrip.points = [];
@@ -786,10 +821,111 @@
             const found = text.match(/[\u{1F300}-\u{1FAFF}]/u);
             return found ? found[0] : '📝';
         }
+        function rebuildCategoryMaps() {
+            Object.keys(subCategoriesMap).forEach(k => { delete subCategoriesMap[k]; });
+            builtinExpense.forEach(c => {
+                subCategoriesMap[c.key] = c.subs.slice();
+                MAIN_EMOJI[c.name] = c.emoji;
+            });
+            customCategories.forEach(c => {
+                subCategoriesMap[c.id] = [];
+                MAIN_EMOJI[c.name] = c.emoji;
+            });
+        }
+        function recordLabelForKey(key) {
+            const custom = customCategories.find(c => c.id === key);
+            if (custom) return custom.emoji + ' ' + custom.name;
+            return expenseDisplayName(key);
+        }
+        function expenseDisplayName(main) {
+            if (main === 'other') return '其他';
+            const built = builtinExpense.find(c => c.key === main);
+            if (built) return built.name;
+            const custom = customCategories.find(c => c.id === main);
+            if (custom) return custom.name;
+            return String(main || '其他');
+        }
         function categoryString(type, main, sub) {
             if (type === 'income') return '收入 - ' + sub;
-            const display = main === 'other' ? '其他' : main;
-            return sub ? (display + ' - ' + sub) : display;
+            const display = expenseDisplayName(main);
+            if (sub) return display + ' - ' + sub;
+            const custom = customCategories.find(c => c.id === main);
+            if (custom) return custom.emoji + ' ' + custom.name;
+            return display;
+        }
+        function renderExpenseGrid() {
+            const box = document.getElementById('expense-cat-grid');
+            if (!box) return;
+            const chips = builtinExpense.map(c => ({ key: c.key, name: c.name, emoji: c.emoji }))
+                .concat(customCategories.map(c => ({ key: c.id, name: c.name, emoji: c.emoji })));
+            box.innerHTML = chips.map(c =>
+                '<button type="button" id="cat-btn-' + c.key + '" onclick="toggleMainCategory(\'' + c.key + '\')" class="cat-btn cat-chip"><span class="emo">' + esc(c.emoji) + '</span><span>' + esc(c.name) + '</span></button>'
+            ).join('') + '<button type="button" class="cat-chip" onclick="openCategorySheet()"><span class="emo">＋</span><span>添加</span></button>';
+        }
+        function persistCustomCategories() {
+            persist('custom_categories', customCategories);
+            rebuildCategoryMaps();
+            renderExpenseGrid();
+            if (recordType === 'expense' && subCategoriesMap[currentMainCat]) toggleMainCategory(currentMainCat);
+        }
+        function openCategorySheet(id) {
+            editingCustomId = id || null;
+            const existing = customCategories.find(c => c.id === editingCustomId);
+            document.getElementById('custom-name').value = existing ? existing.name : '';
+            document.getElementById('custom-emoji').value = existing ? existing.emoji : '⭐';
+            document.getElementById('emoji-choices').innerHTML = EMOJI_CHOICES.map(emo =>
+                '<button type="button" class="cat-chip" style="min-height:40px;" onclick="pickEmoji(\'' + emo + '\')"><span class="emo">' + emo + '</span></button>'
+            ).join('');
+            const list = document.getElementById('custom-cat-list');
+            list.innerHTML = customCategories.length ? customCategories.map(c =>
+                '<div class="flex items-center justify-between gap-2 py-1">' +
+                    '<span class="text-sm theme-text-main">' + esc(c.emoji) + ' ' + esc(c.name) + '</span>' +
+                    '<span class="flex gap-1"><button type="button" class="mini-btn" onclick="openCategorySheet(\'' + c.id + '\')">改</button>' +
+                    '<button type="button" class="mini-btn" onclick="removeCustomCategory(\'' + c.id + '\')">删</button></span>' +
+                '</div>'
+            ).join('') : '<div class="text-[11px] theme-text-sub">还没有自己加的分类</div>';
+            document.getElementById('cat-sheet-title').textContent = existing ? '修改分类' : '添加分类';
+            showModal('cat-sheet');
+        }
+        function closeCategorySheet() {
+            hideModal('cat-sheet');
+            editingCustomId = null;
+        }
+        function pickEmoji(emo) {
+            document.getElementById('custom-emoji').value = emo;
+        }
+        function saveCustomCategory() {
+            const name = document.getElementById('custom-name').value.trim();
+            let emoji = document.getElementById('custom-emoji').value.trim() || '⭐';
+            if (!name || name.length > 6) { toast('分类名请填 1 到 6 个字'); return; }
+            if (/[<>"'\\]/.test(name)) { toast('分类名里不要用引号或括号'); return; }
+            if (builtinExpense.some(c => c.name === name) || customCategories.some(c => c.name === name && c.id !== editingCustomId)) {
+                toast('已经有这个分类了');
+                return;
+            }
+            emoji = Array.from(emoji).slice(0, 2).join('') || '⭐';
+            if (editingCustomId) {
+                const item = customCategories.find(c => c.id === editingCustomId);
+                if (!item) { toast('找不到这个分类'); return; }
+                item.name = name;
+                item.emoji = emoji;
+            } else {
+                customCategories.push({ id: 'c' + Date.now(), name: name, emoji: emoji });
+            }
+            const wasEdit = !!editingCustomId;
+            persistCustomCategories();
+            closeCategorySheet();
+            toast(wasEdit ? '分类已更新' : '已添加分类');
+        }
+        function removeCustomCategory(id) {
+            const item = customCategories.find(c => c.id === id);
+            if (!item) return;
+            if (!confirm('删除分类「' + item.name + '」？已经记过的账还会留着原来的名字。')) return;
+            customCategories = customCategories.filter(c => c.id !== id);
+            if (currentMainCat === id) currentMainCat = '餐饮';
+            persistCustomCategories();
+            openCategorySheet();
+            toast('已删除分类');
         }
         function mainLabel(name) {
             const emo = MAIN_EMOJI[name];
@@ -964,16 +1100,24 @@
                 btn.style.borderColor = '';
                 btn.style.color = '';
                 btn.style.backgroundColor = '';
+                btn.style.boxShadow = '';
             });
             const btnId = mainCat === 'other' ? 'cat-btn-other' : ('cat-btn-' + mainCat);
             const activeBtn = document.getElementById(btnId);
             if (activeBtn) {
                 activeBtn.style.borderColor = 'var(--accent-color)';
                 activeBtn.style.color = 'var(--accent-color)';
-                activeBtn.style.backgroundColor = 'rgba(37, 99, 235, 0.1)';
+                activeBtn.style.backgroundColor = 'var(--accent-soft)';
+                activeBtn.style.boxShadow = 'inset 0 0 0 1.5px var(--accent-color)';
             }
             const itemsEl = document.getElementById('sub-category-items');
             const subItems = subCategoriesMap[mainCat] || [];
+            if (!subItems.length) {
+                currentSubCat = '';
+                currentCategory = categoryString('expense', mainCat, '');
+                setShown('sub-category-box', false);
+                return;
+            }
             if (userChosenSub[mainCat] && subItems.includes(userChosenSub[mainCat])) currentSubCat = userChosenSub[mainCat];
             else if (mainCat === '餐饮') currentSubCat = suggestMealSub();
             else currentSubCat = subItems[0] || '';
@@ -1024,6 +1168,7 @@
                 selectIncomeCategory(incomeCategories.includes(chosen) ? chosen : incomeCategories[0]);
             } else {
                 setShown('income-cat-grid', false);
+                renderExpenseGrid();
                 setShown('expense-cat-grid', true, 'grid');
                 toggleMainCategory(lastExpenseMain || '餐饮');
             }
@@ -1113,7 +1258,7 @@
                 if (!sub) sub = incomeCategories[0];
                 return { type: 'income', main: '收入', sub: sub };
             }
-            if (record.mainCat && (subCategoriesMap[record.mainCat] || record.mainCat === 'other')) {
+            if (record.mainCat && (subCategoriesMap[record.mainCat] || record.mainCat === 'other' || String(record.mainCat).indexOf('c') === 0)) {
                 return { type: 'expense', main: record.mainCat, sub: record.subCat || '' };
             }
             const cat = String(record.category || '');
@@ -1142,7 +1287,8 @@
                 }).join('') + '</div>';
                 return;
             }
-            const mains = [['餐饮', '🍔 餐饮'], ['交通', '🚗 交通'], ['购物', '🛍️ 购物'], ['门票', '🎫 门票'], ['住宿', '🏨 住宿'], ['other', '📦 其他']];
+            const mains = builtinExpense.map(c => [c.key, c.emoji + ' ' + c.name]).concat(customCategories.map(c => [c.id, c.emoji + ' ' + c.name]));
+            if (editMain && !mains.some(pair => pair[0] === editMain)) mains.unshift([editMain, recordLabelForKey(editMain)]);
             const mainHtml = mains.map(([key, label]) => {
                 const on = key === editMain;
                 return '<button type="button" onclick="pickEditMain(\'' + key + '\')" class="sub-item-btn px-2 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + label + '</button>';
@@ -1468,6 +1614,7 @@
                     last_ledger_year: storageGet('last_ledger_year'),
                     last_ledger_month: storageGet('last_ledger_month'),
                     monthly_budgets: monthlyBudgets,
+                    custom_categories: customCategories,
                     map_last_center: center,
                     map_last_zoom: storageGet('map_last_zoom')
                 }
@@ -1525,6 +1672,14 @@
                 if (typeof data.monthly_budgets !== 'object' || Array.isArray(data.monthly_budgets)) { toast('预算格式不对，已取消导入'); return null; }
                 out.monthly_budgets = sanitizeBudgets(data.monthly_budgets);
             }
+            if ('custom_categories' in data && data.custom_categories != null) {
+                if (!Array.isArray(data.custom_categories)) { toast('自定义分类格式不对，已取消导入'); return null; }
+                out.custom_categories = data.custom_categories.filter(c => c && c.id && c.name).map(c => ({
+                    id: String(c.id),
+                    name: String(c.name).slice(0, 6),
+                    emoji: String(c.emoji || '⭐').slice(0, 4)
+                }));
+            }
             if ('app_theme' in data && THEMES[data.app_theme]) out.app_theme = data.app_theme;
             if ('app_theme_title' in data && typeof data.app_theme_title === 'string') out.app_theme_title = data.app_theme_title;
             if ('last_ledger_year' in data && /^\d{4}$/.test(String(data.last_ledger_year))) out.last_ledger_year = String(data.last_ledger_year);
@@ -1544,6 +1699,7 @@
             if ('archived_trips' in cleaned) writeJson('archived_trips', cleaned.archived_trips);
             if ('calendar_expanded_days' in cleaned) writeJson('calendar_expanded_days', cleaned.calendar_expanded_days);
             if ('monthly_budgets' in cleaned) writeJson('monthly_budgets', cleaned.monthly_budgets);
+            if ('custom_categories' in cleaned) writeJson('custom_categories', cleaned.custom_categories);
             if ('map_last_center' in cleaned) writeJson('map_last_center', cleaned.map_last_center);
             if ('app_theme' in cleaned) {
                 writeStr('app_theme', cleaned.app_theme);
@@ -2476,6 +2632,8 @@
         };
 
         initDateSelectors();
+        rebuildCategoryMaps();
+        renderExpenseGrid();
         setRecordType('expense');
         renderCalendarLedger();
         if (storageWarning) {
