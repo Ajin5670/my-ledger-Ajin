@@ -353,7 +353,7 @@
                         <div id="goto-summary" class="theme-text-sub text-sm">正在规划路线…</div>
                         <div id="transit-board" class="hidden space-y-2" style="display:none;">
                             <div id="transit-schemes" class="flex gap-2 overflow-x-auto pb-1"></div>
-                            <div id="transit-detail" class="max-h-44 overflow-y-auto"></div>
+                            <div id="transit-detail"></div>
                         </div>
                         <button type="button" id="goto-checkin" class="text-xs font-bold px-3 py-1.5 rounded-full border theme-text-main" onclick="checkInFocusedPlace()">打卡</button>
                     </div>
@@ -2413,6 +2413,39 @@
             if (!box) return;
             box.innerHTML = transitPlans.map(schemeCardHtml).join('');
         }
+        function rideStationNames(transit) {
+            const on = transit.on_station && transit.on_station.name;
+            const off = transit.off_station && transit.off_station.name;
+            const via = Array.isArray(transit.via_stops) ? transit.via_stops : [];
+            const names = [];
+            if (on) names.push(on);
+            via.forEach(stop => {
+                const name = stop && stop.name;
+                if (name && name !== names[names.length - 1] && name !== off) names.push(name);
+            });
+            if (off && off !== names[names.length - 1]) names.push(off);
+            return names;
+        }
+        function stationListHtml(names, color) {
+            return names.map((name, i) => {
+                const tag = i === 0 ? '上车' : (i === names.length - 1 ? '下车' : '');
+                return '<div class="flex items-center gap-2 py-0.5">' +
+                    '<span class="shrink-0" style="width:6px;height:6px;border-radius:50%;background:' + color + ';opacity:' + (tag ? '1' : '0.4') + '"></span>' +
+                    '<span class="text-[11px] ' + (tag ? 'font-bold theme-text-main' : 'theme-text-sub') + '">' + esc(name) + '</span>' +
+                    (tag ? '<span class="text-[10px] theme-text-sub">' + tag + '</span>' : '') +
+                    '</div>';
+            }).join('');
+        }
+        function toggleTransitStops(btn) {
+            const list = btn.parentElement && btn.parentElement.querySelector('.transit-stops');
+            if (!list) return;
+            const open = list.style.display === 'block';
+            list.style.display = open ? 'none' : 'block';
+            list.classList.toggle('hidden', open);
+            const mark = btn.querySelector('.stop-caret');
+            if (mark) mark.textContent = open ? '展开' : '收起';
+            syncMapChrome();
+        }
         function transitDetailHtml(plan) {
             return (plan.segments || []).map(seg => {
                 const mode = seg.transit_mode || '';
@@ -2426,15 +2459,25 @@
                 const mins = seg.time ? (Math.max(1, Math.round(seg.time / 60)) + '分钟') : '';
                 let title = seg.instruction || '步行';
                 let sub = '';
+                let stops = '';
                 if (!walk) {
                     title = (names[0] || (mode === 'BUS' ? '公交' : '地铁'));
                     sub = [on && off ? (on + ' → ' + off) : '', via, mins].filter(Boolean).join(' · ');
+                    const stations = rideStationNames(transit);
+                    if (stations.length) {
+                        stops = '<div class="transit-stops hidden mt-1 ml-1" style="display:none">' + stationListHtml(stations, color) + '</div>';
+                    }
                 }
+                const headInner = '<div class="min-w-0"><div class="text-xs font-bold theme-text-main">' + esc(title) + '</div>' +
+                    (sub ? '<div class="text-[11px] theme-text-sub">' + esc(sub) + '</div>' : '') + '</div>';
+                const body = stops
+                    ? ('<button type="button" class="w-full text-left" onclick="toggleTransitStops(this)">' +
+                        '<div class="flex items-start justify-between gap-2">' + headInner +
+                        '<span class="stop-caret shrink-0 text-[11px] theme-text-sub pt-0.5">展开</span></div></button>' + stops)
+                    : headInner;
                 return '<div class="t-step">' +
                     '<span class="mt-1 shrink-0" style="width:8px;height:8px;border-radius:50%;background:' + color + '"></span>' +
-                    '<div class="min-w-0"><div class="text-xs font-bold theme-text-main">' + esc(title) + '</div>' +
-                    (sub ? '<div class="text-[11px] theme-text-sub">' + esc(sub) + '</div>' : '') +
-                    '</div></div>';
+                    '<div class="min-w-0 flex-1">' + body + '</div></div>';
             }).join('');
         }
         function renderTransitDetail(plan) {
