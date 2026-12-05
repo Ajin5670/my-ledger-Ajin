@@ -56,7 +56,28 @@
         .theme-modal.active { display: flex; }
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 14px !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
-        .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
+        .sub-item-btn.active, .edit-sub-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
+
+        #app-toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(76px + var(--sab));
+            z-index: 120;
+            max-width: min(92vw, 420px);
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+            text-align: center;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            pointer-events: none;
+        }
+        #app-toast.toast-warn { border-color: var(--accent-color); }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
@@ -160,7 +181,10 @@
                     </div>
                 </div>
                 <div class="p-3.5 rounded-2xl flex justify-between items-center border" style="background-color: rgba(0,0,0,0.02);">
-                    <span class="text-xs theme-text-sub font-medium">本月总消费</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs theme-text-sub font-medium">本月总消费</span>
+                        <button type="button" onclick="openBackupModal()" class="text-[10px] font-semibold theme-text-sub px-2 py-0.5 rounded-full border active:scale-95 transition">备份</button>
+                    </div>
                     <span id="monthly-total-amount" class="text-lg font-black" style="color: var(--accent-color);">￥0.00</span>
                 </div>
                 <div id="calendar-ledger-tree" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
@@ -238,6 +262,60 @@
         </button>
     </nav>
 
+    <!-- 记账编辑 -->
+    <div id="edit-record-modal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-base theme-text-main cute-title-font">✏️ 编辑记账</h3>
+                <button type="button" onclick="closeEditDaily()" class="theme-text-sub text-lg font-bold px-2">×</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold theme-text-sub mb-1">日期时间</label>
+                    <input type="datetime-local" id="edit-record-datetime" class="w-full border rounded-2xl p-3 text-sm focus:outline-none theme-card-bg theme-text-main">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold theme-text-sub mb-1">消费金额 (元)</label>
+                    <input type="number" id="edit-record-amount" step="0.01" class="w-full border rounded-2xl p-3 text-sm focus:outline-none font-bold theme-card-bg" style="color: var(--accent-color);" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold theme-text-sub mb-1">分类</label>
+                    <select id="edit-record-main" onchange="onEditMainCatChange()" class="w-full border rounded-2xl px-3 py-2.5 text-sm font-semibold theme-text-main theme-card-bg focus:outline-none mb-2">
+                        <option value="餐饮">🍔 餐饮</option>
+                        <option value="交通">🚗 交通</option>
+                        <option value="购物">🛍️ 购物</option>
+                        <option value="门票">🎫 门票</option>
+                        <option value="住宿">🏨 住宿</option>
+                        <option value="other">📦 其他</option>
+                    </select>
+                    <div id="edit-record-subs" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold theme-text-sub mb-1">备注说明</label>
+                    <input type="text" id="edit-record-note" class="w-full border rounded-2xl p-3 text-sm focus:outline-none theme-card-bg theme-text-main" placeholder="写点好玩的备注...">
+                </div>
+            </div>
+            <div class="flex space-x-2 pt-1">
+                <button type="button" onclick="closeEditDaily()" class="flex-1 bg-gray-200 border border-gray-300 text-gray-700 font-bold py-3 rounded-2xl text-sm transition active:scale-95">取消</button>
+                <button type="button" onclick="saveEditDaily()" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition active:scale-95" style="background-color: var(--accent-color);">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据备份 -->
+    <div class="theme-modal" id="backupModal">
+        <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
+            <h3 class="font-bold text-lg text-center cute-title-font theme-text-main">数据备份</h3>
+            <p class="text-xs theme-text-sub leading-relaxed">导出全部记账、行程、主题和日历状态为 JSON 文件。导入前会再确认一次，并覆盖备份里包含的本机数据。</p>
+            <button type="button" onclick="exportBackup()" class="w-full text-white font-bold py-3.5 rounded-2xl text-sm shadow-md transition active:scale-95" style="background-color: var(--accent-color);">导出 JSON 备份</button>
+            <button type="button" onclick="document.getElementById('backup-file').click()" class="w-full border font-bold py-3.5 rounded-2xl text-sm theme-text-main theme-card-bg transition active:scale-95">导入 JSON 备份</button>
+            <input id="backup-file" type="file" accept="application/json,.json" class="hidden" onchange="importBackupFile(event)">
+            <button type="button" onclick="closeBackupModal()" class="w-full bg-gray-200 border border-gray-300 text-gray-700 font-bold py-3.5 rounded-2xl text-sm transition active:scale-95">关闭</button>
+        </div>
+    </div>
+
+    <div id="app-toast" class="hidden" role="status" aria-live="polite"></div>
+
     <!-- 打卡点添加与编辑 Modal -->
     <div id="custom-modal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
         <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
@@ -294,18 +372,36 @@
     </div>
 
     <script>
+        const themeTitleMap = {
+            'warm-white': '柔白',
+            'sakura': '樱粉',
+            'midnight': '暗夜',
+            'forest': '森绿',
+            'imperial': '国潮'
+        };
+
         function openThemeModal() { document.getElementById('themeModal').classList.add('active'); }
         function closeThemeModal() { document.getElementById('themeModal').classList.remove('active'); }
-        function setTheme(themeName, titleText) {
-            document.documentElement.setAttribute('data-theme', themeName);
-            document.getElementById('currentThemeTitle').innerText = titleText;
-            localStorage.setItem('app_theme', themeName);
-            localStorage.setItem('app_theme_title', titleText);
-            
+        function refreshThemeChecks(titleText) {
             document.querySelectorAll('.theme-option').forEach(el => {
-                el.querySelector('.check-icon').innerText = '';
+                const nameEl = el.querySelector('.flex.items-center span:last-child');
+                const check = el.querySelector('.check-icon');
+                if (!check) return;
+                check.innerText = (nameEl && nameEl.textContent.trim() === titleText) ? '✓' : '';
             });
-            event.currentTarget.querySelector('.check-icon').innerText = '✓';
+        }
+        function applyTheme(themeName, titleText) {
+            const title = titleText || themeTitleMap[themeName] || '柔白';
+            document.documentElement.setAttribute('data-theme', themeName);
+            document.getElementById('currentThemeTitle').innerText = title;
+            try {
+                localStorage.setItem('app_theme', themeName);
+                localStorage.setItem('app_theme_title', title);
+            } catch (err) { /* 存储失败时仍切换当次外观 */ }
+            refreshThemeChecks(title);
+        }
+        function setTheme(themeName, titleText) {
+            applyTheme(themeName, titleText);
             closeThemeModal();
         }
 
@@ -313,7 +409,8 @@
         const savedTitle = localStorage.getItem('app_theme_title');
         if (savedTheme) {
             document.documentElement.setAttribute('data-theme', savedTheme);
-            document.getElementById('currentThemeTitle').innerText = savedTitle || '柔白';
+            document.getElementById('currentThemeTitle').innerText = savedTitle || themeTitleMap[savedTheme] || '柔白';
+            refreshThemeChecks(savedTitle || themeTitleMap[savedTheme] || '柔白');
         }
 
         const subCategoriesMap = {
@@ -329,16 +426,42 @@
         let currentSubCat = '🍱 午餐';
         let currentCategory = '🍔 餐饮 - 🍱 午餐';
 
-        let dailyRecords = JSON.parse(localStorage.getItem('daily_records')) || [];
-        let archivedTrips = JSON.parse(localStorage.getItem('archived_trips')) || [];
-        let expandedDays = JSON.parse(localStorage.getItem('calendar_expanded_days')) || {};
+        let storageWarning = false;
 
-        let activeTrip = JSON.parse(localStorage.getItem('active_trip')) || {
+        function loadStored(key, fallback, isValid) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw == null || raw === '') return fallback;
+                const val = JSON.parse(raw);
+                if (typeof isValid === 'function' && !isValid(val)) {
+                    storageWarning = true;
+                    return fallback;
+                }
+                return val;
+            } catch (err) {
+                storageWarning = true;
+                return fallback;
+            }
+        }
+
+        function isPlainObject(value) {
+            return !!value && typeof value === 'object' && !Array.isArray(value);
+        }
+
+        let dailyRecords = loadStored('daily_records', [], Array.isArray);
+        let archivedTrips = loadStored('archived_trips', [], Array.isArray);
+        let expandedDays = loadStored('calendar_expanded_days', {}, isPlainObject);
+        let activeTrip = loadStored('active_trip', null, isPlainObject) || {
             isTravelling: false,
             tripName: "示例行程",
             startTime: null,
             points: []
         };
+        if (!Array.isArray(activeTrip.points)) activeTrip.points = [];
+
+        let editingRecordId = null;
+        let editSubCat = '';
+        let toastTimer = null;
 
         let map = null;
         let mapMarkers = [];
@@ -356,6 +479,228 @@
         let locateTimer = null;
         let selectedPoiData = null;
         let lastHotspotTime = 0;
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+
+        function formatLocalDate(d) {
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+
+        function formatLocalTime(d) {
+            return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+        }
+
+        function formatLocalDateTime(d) {
+            return `${formatLocalDate(d)}T${formatLocalTime(d)}`;
+        }
+
+        function showToast(message, kind) {
+            const el = document.getElementById('app-toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.toggle('toast-warn', kind === 'warn');
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), kind === 'warn' ? 3400 : 2200);
+        }
+
+        function persist(key, value) {
+            try {
+                localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                return true;
+            } catch (err) {
+                showToast('保存失败，浏览器存储空间可能已满', 'warn');
+                return false;
+            }
+        }
+
+        function isYmd(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+            const [y, m, d] = value.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+        }
+
+        function daysApart(a, b) {
+            if (!isYmd(a) || !isYmd(b)) return Infinity;
+            const [ay, am, ad] = a.split('-').map(Number);
+            const [by, bm, bd] = b.split('-').map(Number);
+            const ua = Date.UTC(ay, am - 1, ad);
+            const ub = Date.UTC(by, bm - 1, bd);
+            return Math.abs(ua - ub) / 86400000;
+        }
+
+        function hasExplicitZone(dateStr) {
+            return /(?:Z|[+-]\d{2}:\d{2})$/i.test(dateStr || '');
+        }
+
+        function parseWallDate(displayDate) {
+            if (!displayDate || typeof displayDate !== 'string') return null;
+            let m = displayDate.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+            if (!m) m = displayDate.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+            if (!m) return null;
+            const ymd = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+            return isYmd(ymd) ? ymd : null;
+        }
+
+        function normalizeClock(value) {
+            if (!value || typeof value !== 'string') return '';
+            const m = value.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+            if (!m) return '';
+            const hh = Number(m[1]);
+            const mm = Number(m[2]);
+            const ss = Number(m[3] || '0');
+            if (hh > 23 || mm > 59 || ss > 59) return '';
+            return `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+        }
+
+        // 旧记录的 date 来自 toISOString()，是 UTC。只在能确认那是带时区的时刻时，
+        // 才还原成用户当时看到的本地日历日（优先 displayDate 里的墙钟日期）。
+        // 没有时区标记的日期保持原样，不整体挪动。原始字符串留在 dateOriginal，dateVersion=2 只迁移一次。
+        function migrateOneRecord(record) {
+            if (!record || typeof record !== 'object') return record;
+            if (record.dateVersion === 2 && isYmd(record.localDate)) return record;
+
+            const original = typeof record.date === 'string' ? record.date : '';
+            if (!original) return record;
+
+            if (!hasExplicitZone(original)) {
+                const prefix = original.slice(0, 10);
+                if (!isYmd(prefix)) return record;
+                const clock = normalizeClock(record.exactTime) || normalizeClock(original.slice(11)) || '00:00:00';
+                return {
+                    ...record,
+                    localDate: prefix,
+                    date: `${prefix}T${clock}`,
+                    exactTime: record.exactTime || clock,
+                    dateVersion: 2
+                };
+            }
+
+            const utcDay = original.slice(0, 10);
+            const instant = new Date(original);
+            if (isNaN(instant.getTime()) || !isYmd(utcDay)) return record;
+
+            const deviceDay = formatLocalDate(instant);
+            const wallDay = parseWallDate(record.displayDate);
+            let localDate = deviceDay;
+            if (wallDay && (daysApart(wallDay, deviceDay) <= 2 || daysApart(wallDay, utcDay) <= 1)) {
+                localDate = wallDay;
+            }
+
+            const clock = normalizeClock(record.exactTime) || formatLocalTime(instant);
+            const adjusted = localDate !== utcDay;
+            const next = {
+                ...record,
+                dateOriginal: record.dateOriginal || original,
+                localDate,
+                date: `${localDate}T${clock}`,
+                exactTime: record.exactTime || clock,
+                dateVersion: 2
+            };
+            if (adjusted) next.dateAdjusted = true;
+            return next;
+        }
+
+        function migrateDailyRecords() {
+            let changed = false;
+            const nextRecords = dailyRecords.map(record => {
+                const next = migrateOneRecord(record);
+                if (next !== record) changed = true;
+                if (next && next.dateAdjusted && next.dateOriginal && next.localDate) {
+                    const utcDay = String(next.dateOriginal).slice(0, 10);
+                    if (isYmd(utcDay) && utcDay !== next.localDate && expandedDays[utcDay] && !expandedDays[next.localDate]) {
+                        expandedDays[next.localDate] = true;
+                        changed = true;
+                    }
+                }
+                return next;
+            });
+            if (!changed) return;
+            dailyRecords = nextRecords;
+            persist('daily_records', dailyRecords);
+            persist('calendar_expanded_days', expandedDays);
+        }
+
+        function recordCalendarDate(record) {
+            if (!record) return '';
+            if (isYmd(record.localDate)) return record.localDate;
+            if (typeof record.date !== 'string' || !record.date) return '';
+            if (!hasExplicitZone(record.date)) {
+                const prefix = record.date.slice(0, 10);
+                if (isYmd(prefix)) return prefix;
+            }
+            const instant = new Date(record.date);
+            if (!isNaN(instant.getTime())) {
+                const wallDay = parseWallDate(record.displayDate);
+                const deviceDay = formatLocalDate(instant);
+                const utcDay = record.date.slice(0, 10);
+                if (wallDay && (daysApart(wallDay, deviceDay) <= 2 || daysApart(wallDay, utcDay) <= 1)) return wallDay;
+                return deviceDay;
+            }
+            const prefix = record.date.slice(0, 10);
+            return isYmd(prefix) ? prefix : '';
+        }
+
+        function recordClock(record) {
+            const fromExact = normalizeClock(record && record.exactTime);
+            if (fromExact) return fromExact;
+            if (record && typeof record.date === 'string') {
+                const fromDate = normalizeClock(record.date.slice(11));
+                if (fromDate && !hasExplicitZone(record.date)) return fromDate;
+            }
+            if (record && typeof record.date === 'string') {
+                const instant = new Date(record.date);
+                if (!isNaN(instant.getTime())) return formatLocalTime(instant);
+            }
+            return '';
+        }
+
+        function formatCategory(mainKey, subItem) {
+            const displayName = mainKey === 'other' ? '其他' : mainKey;
+            return `${displayName} - ${subItem}`;
+        }
+
+        function parseCategory(category) {
+            const raw = String(category || '');
+            const parts = raw.split(' - ');
+            const mainLabel = (parts[0] || '').trim();
+            let sub = parts.slice(1).join(' - ').trim();
+            const known = ['餐饮', '交通', '购物', '门票', '住宿', '其他'];
+            let mainKey = 'other';
+            for (const name of known) {
+                if (mainLabel.includes(name)) {
+                    mainKey = name === '其他' ? 'other' : name;
+                    break;
+                }
+            }
+            const subs = subCategoriesMap[mainKey] || [];
+            if (!subs.includes(sub)) {
+                const found = subs.find(item => sub && (item === sub || item.includes(sub) || sub.includes(item)));
+                sub = found || subs[0] || '';
+            }
+            return { mainKey, sub };
+        }
+
+        function parseAmount(raw) {
+            if (raw == null || String(raw).trim() === '') return null;
+            const n = parseFloat(raw);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function money(n) {
+            const v = Number(n);
+            return (Number.isFinite(v) ? v : 0).toFixed(2);
+        }
 
         function initDateSelectors() {
             const yearSelect = document.getElementById('filter-year');
@@ -467,53 +812,299 @@
             }
         }
 
+        function ensureYearOption(year) {
+            const yearSelect = document.getElementById('filter-year');
+            if (!yearSelect || !year) return;
+            const value = String(year);
+            if ([...yearSelect.options].some(option => option.value === value)) return;
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = `${value}年`;
+            yearSelect.appendChild(opt);
+        }
+
+        function focusLedgerMonth(localDate) {
+            if (!isYmd(localDate)) return;
+            const year = localDate.slice(0, 4);
+            const month = localDate.slice(5, 7);
+            ensureYearOption(year);
+            const yearSelect = document.getElementById('filter-year');
+            const monthSelect = document.getElementById('filter-month');
+            if (yearSelect) yearSelect.value = year;
+            if (monthSelect) monthSelect.value = month;
+            persist('last_ledger_year', year);
+            persist('last_ledger_month', month);
+        }
+
         function saveDaily() {
-            const amount = document.getElementById('daily-amount').value;
+            const amountRaw = document.getElementById('daily-amount').value;
             const note = document.getElementById('daily-note').value;
-            if (!amount) return alert('请输入金额！');
+            const amount = parseAmount(amountRaw);
+            if (amount === null) return showToast('请输入金额！', 'warn');
 
             const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const dayStr = now.toISOString().split('T')[0];
-            const exactTimeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const localDate = formatLocalDate(now);
+            const exactTimeString = formatLocalTime(now);
 
-            document.getElementById('filter-year').value = year;
-            document.getElementById('filter-month').value = month;
-            localStorage.setItem('last_ledger_year', year);
-            localStorage.setItem('last_ledger_month', month);
-
-            expandedDays[dayStr] = true;
-            localStorage.setItem('calendar_expanded_days', JSON.stringify(expandedDays));
+            focusLedgerMonth(localDate);
+            expandedDays[localDate] = true;
+            persist('calendar_expanded_days', expandedDays);
 
             dailyRecords.unshift({
                 id: Date.now(),
-                date: now.toISOString(),
+                date: formatLocalDateTime(now),
+                localDate: localDate,
+                dateVersion: 2,
                 displayDate: now.toLocaleString(),
                 exactTime: exactTimeString,
                 category: currentCategory,
-                amount: parseFloat(amount).toFixed(2),
+                amount: amount.toFixed(2),
                 note: note || '无备注'
             });
 
-            localStorage.setItem('daily_records', JSON.stringify(dailyRecords));
+            persist('daily_records', dailyRecords);
             document.getElementById('daily-amount').value = '';
             document.getElementById('daily-note').value = '';
             renderCalendarLedger();
-            alert('🎉 记账成功！');
+            showToast('🎉 记账成功！');
         }
 
         function deleteDailyRecord(id) {
             if (confirm('确定要删除这条日常记账记录吗？')) {
-                dailyRecords = dailyRecords.filter(r => r.id !== id);
-                localStorage.setItem('daily_records', JSON.stringify(dailyRecords));
+                dailyRecords = dailyRecords.filter(r => String(r.id) !== String(id));
+                persist('daily_records', dailyRecords);
                 renderCalendarLedger();
             }
         }
 
+        function renderEditSubs() {
+            const mainKey = document.getElementById('edit-record-main').value;
+            const subs = subCategoriesMap[mainKey] || [];
+            if (!subs.includes(editSubCat)) editSubCat = subs[0] || '';
+            const box = document.getElementById('edit-record-subs');
+            box.innerHTML = subs.map(item => `
+                <button type="button" onclick="selectEditSub(this.dataset.sub)" data-sub="${escapeHtml(item)}"
+                        class="edit-sub-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 theme-card-bg theme-text-main ${item === editSubCat ? 'active' : ''}">
+                    ${escapeHtml(item)}
+                </button>
+            `).join('');
+        }
+
+        function selectEditSub(subItem) {
+            editSubCat = subItem;
+            document.querySelectorAll('#edit-record-subs .edit-sub-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sub === subItem);
+            });
+        }
+
+        function onEditMainCatChange() {
+            const mainKey = document.getElementById('edit-record-main').value;
+            const subs = subCategoriesMap[mainKey] || [];
+            if (!subs.includes(editSubCat)) editSubCat = subs[0] || '';
+            renderEditSubs();
+        }
+
+        function openEditDaily(id) {
+            const record = dailyRecords.find(r => String(r.id) === String(id));
+            if (!record) return showToast('找不到这条记账', 'warn');
+            editingRecordId = record.id;
+            const parsed = parseCategory(record.category);
+            document.getElementById('edit-record-main').value = parsed.mainKey;
+            editSubCat = parsed.sub;
+            renderEditSubs();
+            const day = recordCalendarDate(record) || formatLocalDate(new Date());
+            const clock = (recordClock(record) || '12:00:00').slice(0, 5);
+            document.getElementById('edit-record-datetime').value = `${day}T${clock}`;
+            document.getElementById('edit-record-amount').value = record.amount;
+            document.getElementById('edit-record-note').value = record.note === '无备注' ? '' : (record.note || '');
+            document.getElementById('edit-record-modal').classList.remove('hidden');
+        }
+
+        function closeEditDaily() {
+            editingRecordId = null;
+            document.getElementById('edit-record-modal').classList.add('hidden');
+        }
+
+        function saveEditDaily() {
+            const record = dailyRecords.find(r => String(r.id) === String(editingRecordId));
+            if (!record) {
+                closeEditDaily();
+                return showToast('找不到这条记账', 'warn');
+            }
+            const dtValue = document.getElementById('edit-record-datetime').value;
+            const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::(\d{2}))?$/.exec(dtValue || '');
+            if (!match || !isYmd(match[1])) return showToast('请选择日期时间', 'warn');
+            const amount = parseAmount(document.getElementById('edit-record-amount').value);
+            if (amount === null) return showToast('请输入金额！', 'warn');
+
+            const localDate = match[1];
+            const clock = `${match[2]}:${match[3] || '00'}`;
+            const mainKey = document.getElementById('edit-record-main').value;
+            const note = document.getElementById('edit-record-note').value;
+            const wall = new Date(`${localDate}T${clock}`);
+
+            record.localDate = localDate;
+            record.date = `${localDate}T${clock}`;
+            record.dateVersion = 2;
+            record.exactTime = clock;
+            record.displayDate = isNaN(wall.getTime()) ? `${localDate} ${clock}` : wall.toLocaleString();
+            record.category = formatCategory(mainKey, editSubCat);
+            record.amount = amount.toFixed(2);
+            record.note = note || '无备注';
+
+            expandedDays[localDate] = true;
+            persist('calendar_expanded_days', expandedDays);
+            persist('daily_records', dailyRecords);
+            focusLedgerMonth(localDate);
+            closeEditDaily();
+            renderCalendarLedger();
+            showToast('✏️ 修改已保存');
+        }
+
+        function openBackupModal() { document.getElementById('backupModal').classList.add('active'); }
+        function closeBackupModal() { document.getElementById('backupModal').classList.remove('active'); }
+
+        function exportBackup() {
+            const yearEl = document.getElementById('filter-year');
+            const monthEl = document.getElementById('filter-month');
+            const payload = {
+                app: '小步 · 记账与足迹',
+                version: 1,
+                exportedAt: formatLocalDateTime(new Date()),
+                data: {
+                    daily_records: dailyRecords,
+                    active_trip: activeTrip,
+                    archived_trips: archivedTrips,
+                    app_theme: localStorage.getItem('app_theme') || 'warm-white',
+                    app_theme_title: localStorage.getItem('app_theme_title') || '柔白',
+                    calendar_expanded_days: expandedDays,
+                    last_ledger_year: yearEl ? yearEl.value : (localStorage.getItem('last_ledger_year') || ''),
+                    last_ledger_month: monthEl ? monthEl.value : (localStorage.getItem('last_ledger_month') || '')
+                }
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            const stamp = formatLocalDate(new Date()).replace(/-/g, '');
+            link.href = URL.createObjectURL(blob);
+            link.download = `小步记账备份-${stamp}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+            showToast('备份已导出');
+        }
+
+        function validateBackup(parsed) {
+            if (!isPlainObject(parsed)) return { ok: false, error: '文件不是有效的备份' };
+            const data = isPlainObject(parsed.data) ? parsed.data : parsed;
+            const known = ['daily_records', 'active_trip', 'archived_trips', 'app_theme', 'app_theme_title', 'calendar_expanded_days', 'last_ledger_year', 'last_ledger_month'];
+            if (!known.some(key => Object.prototype.hasOwnProperty.call(data, key))) {
+                return { ok: false, error: '备份里没有可识别的数据' };
+            }
+            if (Object.prototype.hasOwnProperty.call(data, 'daily_records') && !Array.isArray(data.daily_records)) {
+                return { ok: false, error: '记账数据格式不正确' };
+            }
+            if (Array.isArray(data.daily_records) && data.daily_records.some(item => !isPlainObject(item))) {
+                return { ok: false, error: '记账记录格式不正确' };
+            }
+            if (Object.prototype.hasOwnProperty.call(data, 'archived_trips') && !Array.isArray(data.archived_trips)) {
+                return { ok: false, error: '行程数据格式不正确' };
+            }
+            if (Array.isArray(data.archived_trips) && data.archived_trips.some(item => !isPlainObject(item))) {
+                return { ok: false, error: '行程记录格式不正确' };
+            }
+            if (Object.prototype.hasOwnProperty.call(data, 'active_trip') && !isPlainObject(data.active_trip)) {
+                return { ok: false, error: '当前行程格式不正确' };
+            }
+            if (Object.prototype.hasOwnProperty.call(data, 'calendar_expanded_days') && !isPlainObject(data.calendar_expanded_days)) {
+                return { ok: false, error: '日历展开状态格式不正确' };
+            }
+            return { ok: true, data };
+        }
+
+        function applyBackup(data) {
+            if (Array.isArray(data.daily_records)) {
+                dailyRecords = data.daily_records;
+                try { migrateDailyRecords(); } catch (err) { storageWarning = true; }
+                persist('daily_records', dailyRecords);
+            }
+            if (Array.isArray(data.archived_trips)) {
+                archivedTrips = data.archived_trips;
+                persist('archived_trips', archivedTrips);
+            }
+            if (isPlainObject(data.active_trip)) {
+                activeTrip = {
+                    ...data.active_trip,
+                    points: Array.isArray(data.active_trip.points) ? data.active_trip.points : []
+                };
+                persist('active_trip', activeTrip);
+            }
+            if (isPlainObject(data.calendar_expanded_days)) {
+                expandedDays = data.calendar_expanded_days;
+                persist('calendar_expanded_days', expandedDays);
+            }
+            if (data.app_theme) {
+                applyTheme(String(data.app_theme), data.app_theme_title ? String(data.app_theme_title) : '');
+            }
+            if (data.last_ledger_year != null && data.last_ledger_year !== '') {
+                const year = String(data.last_ledger_year);
+                ensureYearOption(year);
+                persist('last_ledger_year', year);
+                const yearSelect = document.getElementById('filter-year');
+                if (yearSelect) yearSelect.value = year;
+            }
+            if (data.last_ledger_month != null && data.last_ledger_month !== '') {
+                const month = pad2(String(data.last_ledger_month));
+                persist('last_ledger_month', month);
+                const monthSelect = document.getElementById('filter-month');
+                if (monthSelect) monthSelect.value = month;
+            }
+            previewTripIndex = null;
+            renderCalendarLedger();
+            if (typeof map !== 'undefined' && map) {
+                updateTripUI();
+                renderArchivedTrips();
+            }
+            closeBackupModal();
+            showToast('备份已导入');
+        }
+
+        function importBackupFile(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onerror = () => showToast('读取文件失败，未导入', 'warn');
+            reader.onload = () => {
+                let parsed;
+                try {
+                    parsed = JSON.parse(String(reader.result || ''));
+                } catch (err) {
+                    showToast('文件不是有效的 JSON，未导入', 'warn');
+                    return;
+                }
+                const result = validateBackup(parsed);
+                if (!result.ok) {
+                    showToast(result.error + '，未导入', 'warn');
+                    return;
+                }
+                const ok = confirm('导入会用备份中的记账、行程、主题和日历状态覆盖本机对应数据，确定继续？');
+                if (!ok) {
+                    showToast('已取消导入');
+                    return;
+                }
+                try {
+                    applyBackup(result.data);
+                } catch (err) {
+                    showToast('导入失败，本机数据未完整覆盖', 'warn');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
         function toggleDayExpand(dayStr) {
             expandedDays[dayStr] = !expandedDays[dayStr];
-            localStorage.setItem('calendar_expanded_days', JSON.stringify(expandedDays));
+            persist('calendar_expanded_days', expandedDays);
             renderCalendarLedger();
         }
 
@@ -522,15 +1113,20 @@
             const month = document.getElementById('filter-month').value;
             const prefix = `${year}-${month}`;
 
-            const matched = dailyRecords.filter(r => r.date && r.date.startsWith(prefix));
-            const total = matched.reduce((sum, r) => sum + parseFloat(r.amount), 0);
+            const matched = dailyRecords.filter(r => recordCalendarDate(r).startsWith(prefix));
+            const total = matched.reduce((sum, r) => {
+                const n = parseFloat(r.amount);
+                return sum + (Number.isFinite(n) ? n : 0);
+            }, 0);
             document.getElementById('monthly-total-amount').innerText = `￥${total.toFixed(2)}`;
 
             let daysMap = {};
             matched.forEach(r => {
-                const dayStr = r.date.split('T')[0];
+                const dayStr = recordCalendarDate(r);
+                if (!dayStr) return;
                 if (!daysMap[dayStr]) daysMap[dayStr] = { total: 0, items: [] };
-                daysMap[dayStr].total += parseFloat(r.amount);
+                const n = parseFloat(r.amount);
+                daysMap[dayStr].total += Number.isFinite(n) ? n : 0;
                 daysMap[dayStr].items.push(r);
             });
 
@@ -545,13 +1141,14 @@
             treeEl.innerHTML = sortedDays.map(day => {
                 const dayData = daysMap[day];
                 const isExpanded = !!expandedDays[day];
+                const safeDay = escapeHtml(day);
 
                 return `
                     <div class="theme-card-bg rounded-2xl border overflow-hidden transition-all duration-200 shadow-2xs">
-                        <div onclick="toggleDayExpand('${day}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-black/5 transition">
+                        <div onclick="toggleDayExpand('${safeDay}')" class="p-3 flex justify-between items-center cursor-pointer hover:bg-black/5 transition">
                             <div class="flex items-center space-x-2">
                                 <span class="text-xs">${isExpanded ? '▼' : '▶'}</span>
-                                <span class="font-bold text-xs theme-text-main">📅 ${day}</span>
+                                <span class="font-bold text-xs theme-text-main">📅 ${safeDay}</span>
                                 <span class="text-[10px] theme-text-sub">(${dayData.items.length}笔)</span>
                             </div>
                             <span class="font-black text-sm" style="color: var(--accent-color);">￥${dayData.total.toFixed(2)}</span>
@@ -559,22 +1156,27 @@
 
                         ${isExpanded ? `
                             <div class="p-2.5 space-y-1.5 border-t theme-card-bg" style="background-color: rgba(0,0,0,0.015);">
-                                ${dayData.items.map(item => `
+                                ${dayData.items.map(item => {
+                                    const clock = recordClock(item);
+                                    const timeText = clock ? clock.slice(0, 8) : '刚刚';
+                                    return `
                                     <div class="flex justify-between items-center text-xs theme-text-main theme-card-bg p-2.5 rounded-xl border shadow-3xs">
-                                        <div class="pr-2 truncate">
-                                            <div class="font-bold">${item.category}</div>
+                                        <div class="pr-2 min-w-0">
+                                            <div class="font-bold truncate">${escapeHtml(item.category || '未分类')}</div>
                                             <div class="text-[10px] theme-text-sub mt-0.5 flex items-center gap-1.5">
-                                                <span>⏰ ${item.exactTime || item.displayDate.split(' ')[1] || '刚刚'}</span>
+                                                <span class="shrink-0">⏰ ${escapeHtml(timeText)}</span>
                                                 <span>·</span>
-                                                <span>备注: ${item.note}</span>
+                                                <span class="truncate">备注: ${escapeHtml(item.note || '')}</span>
                                             </div>
                                         </div>
-                                        <div class="flex items-center space-x-2 whitespace-nowrap">
-                                            <span class="font-extrabold text-sm" style="color: var(--accent-color);">￥${item.amount}</span>
-                                            <button onclick="deleteDailyRecord(${item.id}); event.stopPropagation();" class="text-gray-300 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>
+                                        <div class="flex items-center space-x-1.5 whitespace-nowrap">
+                                            <span class="font-extrabold text-sm" style="color: var(--accent-color);">￥${escapeHtml(item.amount)}</span>
+                                            <button type="button" data-id="${escapeHtml(item.id)}" onclick="openEditDaily(this.dataset.id); event.stopPropagation();" class="theme-text-sub font-bold px-1 text-xs">✏️</button>
+                                            <button type="button" data-id="${escapeHtml(item.id)}" onclick="deleteDailyRecord(this.dataset.id); event.stopPropagation();" class="text-gray-300 hover:text-red-500 font-bold px-1 text-xs">🗑️</button>
                                         </div>
                                     </div>
-                                `).join('')}
+                                `;
+                                }).join('')}
                             </div>
                         ` : ''}
                     </div>
@@ -611,7 +1213,7 @@
                             photos: poi.photos || []
                         });
                     } else {
-                        alert('未找到该目的地，请从联想下拉列表中选择确认！');
+                        showToast('未找到该目的地，请从联想下拉列表中选择确认！', 'warn');
                     }
                 });
                 toggleSearchBox();
@@ -619,8 +1221,15 @@
         }
 
         function initMap() {
-            const savedCenter = JSON.parse(localStorage.getItem('map_last_center')) || [104.0668, 30.5728];
-            const savedZoom = parseInt(localStorage.getItem('map_last_zoom')) || 14;
+            const centerWarningBefore = storageWarning;
+            const savedCenter = loadStored('map_last_center', [104.0668, 30.5728], function(v) {
+                return Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n));
+            });
+            if (storageWarning && !centerWarningBefore) {
+                showToast('地图位置数据有损坏，已回到默认地图中心。', 'warn');
+            }
+            const savedZoomRaw = parseInt(localStorage.getItem('map_last_zoom'), 10);
+            const savedZoom = Number.isFinite(savedZoomRaw) ? savedZoomRaw : 14;
 
             map = new AMap.Map('map', {
                 zoom: savedZoom,
@@ -734,7 +1343,7 @@
         }
 
         function performLocate(startTripImmediately, tripName) {
-            if (!navigator.geolocation) return alert('浏览器不支持定位');
+            if (!navigator.geolocation) return showToast('浏览器不支持定位', 'warn');
             navigator.geolocation.getCurrentPosition(pos => {
                 const lng = pos.coords.longitude;
                 const lat = pos.coords.latitude;
@@ -752,7 +1361,7 @@
                 if (startTripImmediately) {
                     startTripFromCoords(lat, lng, "真实定位起点", tripName || "定位之旅");
                 }
-            }, () => alert('定位失败，请允许浏览器定位权限。'));
+            }, () => showToast('定位失败，请允许浏览器定位权限。', 'warn'));
         }
 
         function startTripFromCoords(lat, lng, name, tripName) {
@@ -769,7 +1378,7 @@
             saveActiveTrip();
             updateTripUI();
             renderArchivedTrips();
-            alert(`🚀 旅行【${activeTrip.tripName}】已开始！后续添加的打卡点将自动连线。`);
+            showToast(`🚀 旅行「${activeTrip.tripName}」已开始！后续添加的打卡点将自动连线。`);
         }
 
         function openPoiModal(data) {
@@ -834,7 +1443,7 @@
                     startTime: new Date().toLocaleString(),
                     points: []
                 };
-                alert(`🚀 旅行【${activeTrip.tripName}】已开始！点击地图可记账打卡。`);
+                showToast(`🚀 旅行「${activeTrip.tripName}」已开始！点击地图可记账打卡。`);
                 saveActiveTrip();
                 updateTripUI();
             } else {
@@ -844,20 +1453,41 @@
             }
         }
 
-        function finishTripAndArchive() {
-            activeTrip.isTravelling = false;
-            activeTrip.endTime = new Date().toLocaleString();
-            archivedTrips.unshift({...activeTrip});
+        function snapshotTripForArchive(trip) {
+            return {
+                ...trip,
+                isTravelling: false,
+                endTime: new Date().toLocaleString(),
+                points: Array.isArray(trip.points) ? trip.points.map(p => ({ ...p })) : []
+            };
+        }
+
+        function pushArchivedSnapshot(trip) {
+            archivedTrips.unshift(snapshotTripForArchive(trip));
+            if (previewTripIndex !== null) previewTripIndex += 1;
             saveArchivedTrips();
-            
-            activeTrip.points = [];
-            activeTrip.tripName = "新行程";
+        }
+
+        function activeTripHasProgress() {
+            if (!activeTrip) return false;
+            const points = Array.isArray(activeTrip.points) ? activeTrip.points.length : 0;
+            if (points > 0) return true;
+            return !!(activeTrip.isTravelling && activeTrip.startTime);
+        }
+
+        function finishTripAndArchive() {
+            pushArchivedSnapshot(activeTrip);
+            activeTrip = {
+                isTravelling: false,
+                tripName: "新行程",
+                startTime: null,
+                points: []
+            };
             saveActiveTrip();
-            
-            clearMapOverlay();
+            if (map) clearMapOverlay();
             updateTripUI();
             renderArchivedTrips();
-            alert('🎉 本次旅行已成功归档！');
+            showToast('🎉 本次旅行已成功归档！');
         }
 
         function clearMapOverlay() {
@@ -899,6 +1529,7 @@
         }
 
         document.getElementById('modal-btn-confirm').onclick = function() {
+            const wasEditing = editingPointIndex !== null;
             const name = document.getElementById('modal-input-name').value || '打卡点';
             const cost = parseFloat(document.getElementById('modal-input-cost').value || 0);
             const note = document.getElementById('modal-input-note').value || '无';
@@ -935,10 +1566,10 @@
                 const p = targetPoints[updatedIndex];
                 const newContent = `
                     <div style="font-size:11px; padding:4px;">
-                        <b>📍 ${updatedIndex + 1}. ${p.name}</b><br>
-                        ⏰ 时间：${p.time}<br>
-                        💰 消费：<b style="color:red;">￥${p.cost.toFixed(2)}</b> (${p.type})<br>
-                        📝 备注：${p.note}<br>
+                        <b>📍 ${updatedIndex + 1}. ${escapeHtml(p.name)}</b><br>
+                        ⏰ 时间：${escapeHtml(p.time)}<br>
+                        💰 消费：<b style="color:red;">￥${money(p.cost)}</b> (${escapeHtml(p.type)})<br>
+                        📝 备注：${escapeHtml(p.note)}<br>
                         <button onclick="openModal(${p.lat}, ${p.lng}, ${updatedIndex})" style="margin-top:5px; background:var(--accent-color); color:white; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer;">✏️ 点击修改</button>
                     </div>
                 `;
@@ -946,15 +1577,15 @@
                 activeInfoWindow.open(map, mapMarkers[updatedIndex].getPosition());
             }
 
-            alert('✏️ 修改保存成功！');
+            showToast(wasEditing ? '✏️ 修改保存成功！' : '📍 打卡已保存！');
         };
 
         function saveActiveTrip() {
-            localStorage.setItem('active_trip', JSON.stringify(activeTrip));
+            persist('active_trip', activeTrip);
         }
 
         function saveArchivedTrips() {
-            localStorage.setItem('archived_trips', JSON.stringify(archivedTrips));
+            persist('archived_trips', archivedTrips);
         }
 
         function updateTripUI() {
@@ -1055,10 +1686,10 @@
                 const infoWindow = new AMap.InfoWindow({
                     content: `
                         <div style="font-size:11px; padding:4px;">
-                            <b>📍 ${index + 1}. ${p.name}</b><br>
-                            ⏰ 时间：${p.time}<br>
-                            💰 消费：<b style="color:red;">￥${p.cost.toFixed(2)}</b> (${p.type})<br>
-                            📝 备注：${p.note}<br>
+                            <b>📍 ${index + 1}. ${escapeHtml(p.name)}</b><br>
+                            ⏰ 时间：${escapeHtml(p.time)}<br>
+                            💰 消费：<b style="color:red;">￥${money(p.cost)}</b> (${escapeHtml(p.type)})<br>
+                            📝 备注：${escapeHtml(p.note)}<br>
                             <button onclick="openModal(${p.lat}, ${p.lng}, ${index})" style="margin-top:5px; background:var(--accent-color); color:white; border:none; padding:3px 8px; border-radius:6px; font-weight:bold; cursor:pointer;">✏️ 点击修改</button>
                         </div>
                     `,
@@ -1092,8 +1723,11 @@
         }
 
         function renderStatsPanel(trip) {
-            const points = (trip && trip.points) ? trip.points : [];
-            const total = points.reduce((sum, p) => sum + p.cost, 0);
+            const points = (trip && Array.isArray(trip.points)) ? trip.points : [];
+            const total = points.reduce((sum, p) => {
+                const n = Number(p.cost);
+                return sum + (Number.isFinite(n) ? n : 0);
+            }, 0);
             document.getElementById('trip-total-cost').innerText = `￥${total.toFixed(2)}`;
             
             const isPreview = previewTripIndex !== null;
@@ -1117,11 +1751,11 @@
                     <div class="truncate pr-2">
                         <div class="font-medium theme-text-main text-xs truncate flex items-center gap-1.5">
                             <span class="w-4 h-4 rounded-full bg-blue-500/15 text-blue-600 font-bold text-[10px] flex items-center justify-center shrink-0">${i + 1}</span>
-                            <span class="truncate">${p.name}</span>
+                            <span class="truncate">${escapeHtml(p.name)}</span>
                         </div>
                     </div>
                     <div class="flex items-center space-x-1.5 whitespace-nowrap">
-                        <span class="font-semibold text-red-500 text-xs">￥${p.cost.toFixed(2)}</span>
+                        <span class="font-semibold text-red-500 text-xs">￥${money(p.cost)}</span>
                         <span class="text-gray-400 text-[10px]">›</span>
                     </div>
                 </div>
@@ -1161,16 +1795,20 @@
             }
 
             listEl.innerHTML = archivedTrips.map((t, idx) => {
-                const cost = t.points.reduce((s, p) => s + p.cost, 0);
+                const points = Array.isArray(t.points) ? t.points : [];
+                const cost = points.reduce((s, p) => {
+                    const n = Number(p.cost);
+                    return s + (Number.isFinite(n) ? n : 0);
+                }, 0);
                 const isCurrentViewing = (previewTripIndex === idx);
-                const nameStr = t.tripName || "示例行程";
-                const dateStr = t.startTime ? t.startTime.split(' ')[0] : "--";
+                const nameStr = escapeHtml(t.tripName || "示例行程");
+                const dateStr = escapeHtml(t.startTime ? String(t.startTime).split(' ')[0] : "--");
 
                 return `
                     <div class="p-2.5 rounded-xl flex justify-between items-center border ${isCurrentViewing ? 'border-blue-500 bg-blue-50/80 shadow-xs' : ''}" style="background-color: rgba(255,255,255,0.4);">
                         <div onclick="previewArchivedTrip(${idx})" class="cursor-pointer flex-1 truncate pr-2">
                             <span class="font-bold text-blue-600 text-xs hover:underline" onclick="editTripName(${idx}, event)" title="点击修改行程名">🚩 ${nameStr}</span>
-                            <span class="theme-text-sub text-[10px] ml-1">(${dateStr} | ${t.points.length}点)</span>
+                            <span class="theme-text-sub text-[10px] ml-1">(${dateStr} | ${points.length}点)</span>
                         </div>
                         <div class="flex items-center space-x-1.5 shrink-0 whitespace-nowrap">
                             <span class="text-red-500 font-extrabold text-xs">￥${cost.toFixed(2)}</span>
@@ -1198,24 +1836,55 @@
             renderArchivedTrips();
         }
 
-        function restoreArchivedTrip(idx) {
-            if (confirm('确定要恢复该历史行程并继续打卡记账吗？')) {
-                activeTrip = archivedTrips.splice(idx, 1)[0];
-                activeTrip.isTravelling = true;
-                previewTripIndex = null;
-                
-                saveArchivedTrips();
-                saveActiveTrip();
-                
-                updateTripUI();
-                renderArchivedTrips();
-                alert(`🚀 已恢复行程【${activeTrip.tripName || '旅行'}】，您可以继续打卡记账啦！`);
-            }
+        function applyRestoredTrip(idx) {
+            const source = archivedTrips[idx];
+            if (!source) return null;
+            const name = source.tripName || '旅行';
+            const restored = {
+                ...source,
+                isTravelling: true,
+                points: Array.isArray(source.points) ? source.points.map(p => ({ ...p })) : []
+            };
+            delete restored.endTime;
+            activeTrip = restored;
+            archivedTrips.splice(idx, 1);
+            if (previewTripIndex === idx) previewTripIndex = null;
+            else if (previewTripIndex !== null && previewTripIndex > idx) previewTripIndex -= 1;
+            saveArchivedTrips();
+            saveActiveTrip();
+            updateTripUI();
+            renderArchivedTrips();
+            return name;
         }
 
+        function restoreArchivedTrip(idx) {
+            idx = Number(idx);
+            if (!Number.isInteger(idx) || !archivedTrips[idx]) return;
+            const nextName = archivedTrips[idx].tripName || '历史行程';
+
+            if (activeTripHasProgress()) {
+                const curName = activeTrip.tripName || '当前行程';
+                const pointCount = Array.isArray(activeTrip.points) ? activeTrip.points.length : 0;
+                const ok = confirm(`当前行程「${curName}」正在进行中（${pointCount} 个打卡点）。\n\n继续会先结束并归档当前行程，不会直接丢弃它。\n\n确定：先归档「${curName}」，再恢复「${nextName}」\n取消：保持现状`);
+                if (!ok) return;
+                pushArchivedSnapshot(activeTrip);
+                const restoredName = applyRestoredTrip(idx + 1);
+                showToast(`已归档「${curName}」，并恢复「${restoredName || nextName}」`);
+                return;
+            }
+
+            if (!confirm('确定要恢复该历史行程并继续打卡记账吗？')) return;
+            const restoredName = applyRestoredTrip(idx);
+            showToast(`🚀 已恢复行程「${restoredName || nextName}」，可以继续打卡记账啦！`);
+        }
+
+        try { migrateDailyRecords(); } catch (err) { storageWarning = true; }
         initDateSelectors();
         renderCalendarLedger();
         toggleMainCategory('餐饮');
+        if (storageWarning) {
+            showToast('本地数据有损坏，已改用空白默认值打开。损坏的原文仍留在浏览器里，直到对应内容被重新保存。', 'warn');
+        }
     </script>
 </body>
 </html>
