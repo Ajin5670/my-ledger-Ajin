@@ -96,6 +96,11 @@
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
         .glass { background: color-mix(in srgb, var(--card-bg) 78%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--border-color); color: var(--text-primary); }
         #map-sheet { max-height: min(46vh, 420px); overflow: auto; }
+        #map-sheet.transit-open { max-height: min(62vh, 560px); }
+        .transit-card { flex: 0 0 156px; text-align: left; border: 1px solid var(--border-color); border-radius: 16px; padding: 8px 10px; background: transparent; color: var(--text-primary); }
+        .transit-card.is-on { border-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)); }
+        .line-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: 800; color: #fff; line-height: 1.45; max-width: 7.2rem; }
+        .t-step { display: flex; gap: 8px; padding: 5px 0; }
         #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + 68px + var(--sab)) !important; z-index: 12 !important; }
         body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + 76px + var(--sab)); }
     </style>
@@ -319,11 +324,9 @@
                             <button type="button" class="map-tool" data-route="walk" onclick="runRoute('walk')">步行</button>
                             <button type="button" class="map-tool" data-route="ride" onclick="runRoute('ride')">骑行</button>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <div id="route-summary" class="theme-text-sub">填好终点后选一种方式。留空起点就用当前位置或地图中心。</div>
+                        <div id="route-summary" class="theme-text-sub">填好终点后选一种方式。留空起点就用当前位置或地图中心。</div>
                         <div id="route-steps" class="max-h-28 overflow-y-auto"></div>
-                            <button type="button" class="map-tool shrink-0" onclick="clearPlanRoute()">清除</button>
-                        </div>
+                        <button type="button" class="map-tool shrink-0" onclick="clearPlanRoute()">清除</button>
                     </div>
                 </div>
 
@@ -348,7 +351,10 @@
                             <button type="button" class="map-tool" data-route="ride" onclick="planPlaceRoute('ride')">骑行</button>
                         </div>
                         <div id="goto-summary" class="theme-text-sub text-sm">正在规划路线…</div>
-                        <div id="goto-steps" class="max-h-32 overflow-y-auto"></div>
+                        <div id="transit-board" class="hidden space-y-2" style="display:none;">
+                            <div id="transit-schemes" class="flex gap-2 overflow-x-auto pb-1"></div>
+                            <div id="transit-detail" class="max-h-44 overflow-y-auto"></div>
+                        </div>
                         <button type="button" id="goto-checkin" class="text-xs font-bold px-3 py-1.5 rounded-full border theme-text-main" onclick="checkInFocusedPlace()">打卡</button>
                     </div>
                     <div id="poi-results" class="max-h-24 overflow-y-auto text-xs"></div>
@@ -690,6 +696,9 @@
         let pinnedRouteStart = null;
         let placeRouteMode = 'drive';
         let routePlanToken = 0;
+        let transitPlans = [];
+        let transitPlanIndex = 0;
+        let transitFallback = null;
         let drivingService = null;
         let geocoder = null;
         let locateClickCount = 0;
@@ -2266,6 +2275,7 @@
             });
         }
         function drawPlanPath(path, label) {
+            showTransitBoard(false);
             renderTransitSteps([]);
             if (!map || !path || path.length < 2) { toast('没有画出路线'); return; }
             wipePlanOverlays();
@@ -2331,43 +2341,135 @@
                     '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="color:var(--accent-color);background:color-mix(in srgb, var(--accent-color) 14%, transparent)">' + kind + '</span>' +
                     '<span class="theme-text-main text-xs leading-snug">' + esc(step.title) + '</span></div>';
             }).join('');
-            ['goto-steps', 'route-steps'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.innerHTML = html;
-                el.style.display = html ? 'block' : 'none';
-            });
+            const el = document.getElementById('route-steps');
+            if (!el) return;
+            el.innerHTML = html;
+            el.style.display = html ? 'block' : 'none';
         }
-        function drawTransitPlan(plan, fallbackStart, fallbackEnd) {
-            const steps = transitStepsFromPlan(plan);
-            renderTransitSteps(steps);
-            if (!map) return;
+        const CHENGDU_METRO = { '1': '#222A8C', '2': '#F07D1A', '3': '#D5006A', '4': '#6EBE44', '5': '#9B4F96', '6': '#8D5A2B', '7': '#5EC2B7', '8': '#C5D400', '9': '#F0A202', '10': '#009BDB', '17': '#7CB342', '18': '#00A0E9', '19': '#8E6BBF' };
+        function hashColor(name) {
+            const palette = ['#0F766E', '#B45309', '#1D4ED8', '#7C3AED', '#BE123C', '#0369A1', '#4D7C0F', '#C2410C'];
+            let h = 0;
+            const text = String(name || '');
+            for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+            return palette[h % palette.length];
+        }
+        function rideColor(name) {
+            const metro = String(name || '').match(/(\d+)\s*号线/);
+            const inChengdu = !searchCity || searchCity.indexOf('成都') >= 0;
+            if (metro && inChengdu && CHENGDU_METRO[metro[1]]) return CHENGDU_METRO[metro[1]];
+            return hashColor(name || '公交');
+        }
+        function formatMeters(m) {
+            m = Math.round(Number(m) || 0);
+            if (m >= 1000) return (m / 1000).toFixed(1) + '公里';
+            return m + '米';
+        }
+        function walkMeters(plan) {
+            return (plan.segments || []).reduce((sum, seg) => seg.transit_mode === 'WALK' ? sum + (Number(seg.distance) || 0) : sum, 0);
+        }
+        function ridePieces(plan) {
+            const pieces = [];
+            (plan.segments || []).forEach(seg => {
+                if (seg.transit_mode === 'WALK') return;
+                const names = transitLineNames(seg.transit || {});
+                const label = names[0] || (seg.transit_mode === 'BUS' ? '公交' : '地铁');
+                pieces.push({ label: label, color: rideColor(label), mode: seg.transit_mode || '' });
+            });
+            return pieces;
+        }
+        function showTransitBoard(on) {
+            const board = document.getElementById('transit-board');
+            const results = document.getElementById('poi-results');
+            const summary = document.getElementById('goto-summary');
+            const sheet = document.getElementById('map-sheet');
+            const heading = document.getElementById('sheet-results-title');
+            if (board) {
+                board.style.display = on ? 'block' : 'none';
+                board.classList.toggle('hidden', !on);
+            }
+            if (results) results.style.display = on ? 'none' : '';
+            if (summary) summary.style.display = on ? 'none' : '';
+            if (sheet) sheet.classList.toggle('transit-open', !!on);
+            if (heading && on) heading.textContent = '公交方案';
+            else if (heading && heading.textContent === '公交方案') heading.textContent = '搜索结果';
+            syncMapChrome();
+        }
+        function schemeCardHtml(plan, i) {
+            const min = Math.max(1, Math.round((Number(plan.time) || 0) / 60));
+            const walk = formatMeters(walkMeters(plan));
+            const fare = plan.cost == null || plan.cost === '' ? '' : (' · ¥' + plan.cost);
+            const chips = ridePieces(plan).map((ride, idx, arr) => {
+                const badge = '<span class="line-badge" style="background:' + ride.color + '">' + esc(ride.label) + '</span>';
+                return badge + (idx < arr.length - 1 ? '<span class="text-[10px] theme-text-sub">›</span>' : '');
+            }).join('');
+            return '<button type="button" class="transit-card' + (i === transitPlanIndex ? ' is-on' : '') + '" onclick="selectTransitPlan(' + i + ')">' +
+                '<div class="text-base font-black leading-none">' + min + '分钟</div>' +
+                '<div class="text-[11px] theme-text-sub mt-1">步行' + walk + fare + '</div>' +
+                '<div class="flex flex-wrap items-center gap-1 mt-1.5">' + chips + '</div></button>';
+        }
+        function renderTransitSchemes() {
+            const box = document.getElementById('transit-schemes');
+            if (!box) return;
+            box.innerHTML = transitPlans.map(schemeCardHtml).join('');
+        }
+        function transitDetailHtml(plan) {
+            return (plan.segments || []).map(seg => {
+                const mode = seg.transit_mode || '';
+                const transit = seg.transit || {};
+                const names = transitLineNames(transit);
+                const walk = mode === 'WALK';
+                const color = walk ? 'var(--text-secondary)' : rideColor(names[0] || (mode === 'BUS' ? '公交' : '地铁'));
+                const on = transit.on_station && transit.on_station.name;
+                const off = transit.off_station && transit.off_station.name;
+                const via = transit.via_num > 0 ? ('经' + transit.via_num + '站') : '';
+                const mins = seg.time ? (Math.max(1, Math.round(seg.time / 60)) + '分钟') : '';
+                let title = seg.instruction || '步行';
+                let sub = '';
+                if (!walk) {
+                    title = (names[0] || (mode === 'BUS' ? '公交' : '地铁'));
+                    sub = [on && off ? (on + ' → ' + off) : '', via, mins].filter(Boolean).join(' · ');
+                }
+                return '<div class="t-step">' +
+                    '<span class="mt-1 shrink-0" style="width:8px;height:8px;border-radius:50%;background:' + color + '"></span>' +
+                    '<div class="min-w-0"><div class="text-xs font-bold theme-text-main">' + esc(title) + '</div>' +
+                    (sub ? '<div class="text-[11px] theme-text-sub">' + esc(sub) + '</div>' : '') +
+                    '</div></div>';
+            }).join('');
+        }
+        function renderTransitDetail(plan) {
+            const box = document.getElementById('transit-detail');
+            if (box) box.innerHTML = plan ? transitDetailHtml(plan) : '';
+            renderTransitSteps(plan ? transitStepsFromPlan(plan) : []);
+        }
+        function paintTransit(plan) {
+            if (!map || !plan) return;
             wipePlanOverlays();
-            const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#2563eb';
             const walkColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#64748b';
             const overlays = [];
-            steps.forEach(step => {
-                if (!step.path || step.path.length < 2) return;
-                const walk = step.mode === 'WALK';
+            (plan.segments || []).forEach(seg => {
+                const path = pointsOf((seg.transit || {}).path);
+                if (path.length < 2) return;
+                const walk = seg.transit_mode === 'WALK';
+                const names = transitLineNames(seg.transit || {});
                 const line = new AMap.Polyline({
-                    path: step.path,
-                    strokeColor: walk ? walkColor : accent,
+                    path: path,
+                    strokeColor: walk ? walkColor : rideColor(names[0] || '公交'),
                     strokeWeight: walk ? 4 : 6,
                     strokeOpacity: 0.95,
                     strokeStyle: walk ? 'dashed' : 'solid',
                     lineJoin: 'round',
-                    zIndex: walk ? 50 : 70
+                    zIndex: walk ? 60 : 80
                 });
                 map.add(line);
                 planOverlays.push(line);
                 overlays.push(line);
             });
-            if (!overlays.length && fallbackStart && fallbackEnd) {
+            if (!overlays.length && transitFallback && transitFallback.start && transitFallback.end) {
                 const line = new AMap.Polyline({
-                    path: [fallbackStart, fallbackEnd],
-                    strokeColor: accent,
-                    strokeWeight: 5,
-                    strokeOpacity: 0.8,
+                    path: [transitFallback.start, transitFallback.end],
+                    strokeColor: '#64748b',
+                    strokeWeight: 4,
                     strokeStyle: 'dashed'
                 });
                 map.add(line);
@@ -2377,6 +2479,33 @@
             if (searchMarker) overlays.push(searchMarker);
             if (overlays.length) fitMapTo(overlays);
             setRouteSummary(transitHeadline(plan), true);
+        }
+        function selectTransitPlan(i) {
+            if (!transitPlans[i]) return;
+            transitPlanIndex = i;
+            const cards = document.querySelectorAll('#transit-schemes .transit-card');
+            cards.forEach((el, idx) => el.classList.toggle('is-on', idx === i));
+            const row = document.getElementById('transit-schemes');
+            const card = cards[i];
+            if (row && card) row.scrollLeft = Math.max(0, card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2);
+            renderTransitDetail(transitPlans[i]);
+            paintTransit(transitPlans[i]);
+            syncMapChrome();
+        }
+        function presentTransitPlans(plans, start, end) {
+            transitPlans = (plans || []).slice(0, 6);
+            transitPlanIndex = 0;
+            transitFallback = { start: start, end: end };
+            if (!transitPlans.length) { toast('公交路线暂时算不出来'); return; }
+            const manual = document.getElementById('sheet-route') && document.getElementById('sheet-route').style.display !== 'none';
+            if (!manual) {
+                if (document.getElementById('sheet-results').style.display === 'none') showMapSheet('results');
+                showTransitBoard(true);
+                renderTransitSchemes();
+            }
+            renderTransitDetail(transitPlans[0]);
+            paintTransit(transitPlans[0]);
+            syncMapChrome();
         }
         function computeRoute(mode, startPair, endPair) {
             if (!map || typeof AMap === 'undefined') { toast('地图还没准备好'); return; }
@@ -2417,9 +2546,9 @@
                         const svc = new AMap.Transfer({ city: searchCity || '全国', policy: policy, nightflag: true });
                         svc.search(start, end, (status, result) => {
                             if (token !== routePlanToken) return;
-                            const plan = status === 'complete' && result.plans && result.plans[0];
-                            if (!plan || !(plan.segments || []).length) { fail('公交路线暂时算不出来'); return; }
-                            drawTransitPlan(plan, [start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
+                            const plans = status === 'complete' && result.plans ? result.plans.filter(plan => plan && (plan.segments || []).length) : [];
+                            if (!plans.length) { fail('公交路线暂时算不出来'); return; }
+                            presentTransitPlans(plans, [start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
                         });
                     }
                 } catch (err) {
