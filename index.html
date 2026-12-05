@@ -321,6 +321,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <div id="route-summary" class="theme-text-sub">填好终点后选一种方式。留空起点就用当前位置或地图中心。</div>
+                        <div id="route-steps" class="max-h-28 overflow-y-auto"></div>
                             <button type="button" class="map-tool shrink-0" onclick="clearPlanRoute()">清除</button>
                         </div>
                     </div>
@@ -347,6 +348,7 @@
                             <button type="button" class="map-tool" data-route="ride" onclick="planPlaceRoute('ride')">骑行</button>
                         </div>
                         <div id="goto-summary" class="theme-text-sub text-sm">正在规划路线…</div>
+                        <div id="goto-steps" class="max-h-32 overflow-y-auto"></div>
                         <button type="button" id="goto-checkin" class="text-xs font-bold px-3 py-1.5 rounded-full border theme-text-main" onclick="checkInFocusedPlace()">打卡</button>
                     </div>
                     <div id="poi-results" class="max-h-24 overflow-y-auto text-xs"></div>
@@ -2264,6 +2266,7 @@
             });
         }
         function drawPlanPath(path, label) {
+            renderTransitSteps([]);
             if (!map || !path || path.length < 2) { toast('没有画出路线'); return; }
             wipePlanOverlays();
             const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#2563eb';
@@ -2276,6 +2279,104 @@
             if (searchMarker) overlays.push(searchMarker);
             fitMapTo(overlays);
             setRouteSummary(label, true);
+        }
+        function lngLatPair(pt) {
+            if (!pt) return null;
+            const lng = typeof pt.getLng === 'function' ? pt.getLng() : pt.lng;
+            const lat = typeof pt.getLat === 'function' ? pt.getLat() : pt.lat;
+            if (lng == null || lat == null || !isFinite(lng) || !isFinite(lat)) return null;
+            return [lng, lat];
+        }
+        function pointsOf(list) {
+            return (list || []).map(lngLatPair).filter(Boolean);
+        }
+        function shortLineName(name) {
+            return String(name || '').split('(')[0].trim();
+        }
+        function transitLineNames(transit) {
+            const lines = transit && transit.lines;
+            const list = Array.isArray(lines) ? lines : (lines ? [lines] : []);
+            return list.map(l => shortLineName(l && l.name)).filter(Boolean);
+        }
+        function transitStepTitle(seg) {
+            const mode = seg.transit_mode || '';
+            const transit = seg.transit || {};
+            const names = transitLineNames(transit);
+            const on = transit.on_station && transit.on_station.name;
+            const off = transit.off_station && transit.off_station.name;
+            if (mode === 'WALK') return seg.instruction || ('步行' + (seg.distance ? ' ' + Math.round(seg.distance) + '米' : ''));
+            const ride = names.length > 1 ? (names[0] + ' / ' + names[1]) : (names[0] || (mode === 'BUS' ? '公交' : '地铁'));
+            const hop = on && off ? (on + ' → ' + off) : '';
+            const via = transit.via_num > 0 ? (transit.via_num + '站') : '';
+            return [ride, hop, via].filter(Boolean).join(' · ');
+        }
+        function transitStepsFromPlan(plan) {
+            return (plan.segments || []).map(seg => ({
+                mode: seg.transit_mode || '',
+                title: transitStepTitle(seg),
+                path: pointsOf((seg.transit || {}).path)
+            })).filter(step => step.title);
+        }
+        function transitHeadline(plan) {
+            const modes = new Set((plan.segments || []).map(seg => seg.transit_mode));
+            const hasSub = modes.has('SUBWAY') || modes.has('METRO');
+            const hasBus = modes.has('BUS');
+            const name = hasSub && hasBus ? '地铁/公交' : hasSub ? '地铁' : '公交';
+            return formatRouteLabel(name, plan.distance, plan.time);
+        }
+        function renderTransitSteps(steps) {
+            const html = (steps || []).map(step => {
+                const kind = step.mode === 'BUS' ? '公交' : (step.mode === 'WALK' ? '步行' : '地铁');
+                return '<div class="flex items-start gap-2 py-1">' +
+                    '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="color:var(--accent-color);background:color-mix(in srgb, var(--accent-color) 14%, transparent)">' + kind + '</span>' +
+                    '<span class="theme-text-main text-xs leading-snug">' + esc(step.title) + '</span></div>';
+            }).join('');
+            ['goto-steps', 'route-steps'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = html;
+                el.style.display = html ? 'block' : 'none';
+            });
+        }
+        function drawTransitPlan(plan, fallbackStart, fallbackEnd) {
+            const steps = transitStepsFromPlan(plan);
+            renderTransitSteps(steps);
+            if (!map) return;
+            wipePlanOverlays();
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#2563eb';
+            const walkColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#64748b';
+            const overlays = [];
+            steps.forEach(step => {
+                if (!step.path || step.path.length < 2) return;
+                const walk = step.mode === 'WALK';
+                const line = new AMap.Polyline({
+                    path: step.path,
+                    strokeColor: walk ? walkColor : accent,
+                    strokeWeight: walk ? 4 : 6,
+                    strokeOpacity: 0.95,
+                    strokeStyle: walk ? 'dashed' : 'solid',
+                    lineJoin: 'round',
+                    zIndex: walk ? 50 : 70
+                });
+                map.add(line);
+                planOverlays.push(line);
+                overlays.push(line);
+            });
+            if (!overlays.length && fallbackStart && fallbackEnd) {
+                const line = new AMap.Polyline({
+                    path: [fallbackStart, fallbackEnd],
+                    strokeColor: accent,
+                    strokeWeight: 5,
+                    strokeOpacity: 0.8,
+                    strokeStyle: 'dashed'
+                });
+                map.add(line);
+                planOverlays.push(line);
+                overlays.push(line);
+            }
+            if (searchMarker) overlays.push(searchMarker);
+            if (overlays.length) fitMapTo(overlays);
+            setRouteSummary(transitHeadline(plan), true);
         }
         function computeRoute(mode, startPair, endPair) {
             if (!map || typeof AMap === 'undefined') { toast('地图还没准备好'); return; }
@@ -2312,20 +2413,13 @@
                             finish(pathFromRoute(route), formatRouteLabel('骑行', route.distance, route.time));
                         });
                     } else {
-                        const svc = new AMap.Transfer({ city: '全国' });
+                        const policy = (AMap.TransferPolicy && AMap.TransferPolicy.LEAST_TIME != null) ? AMap.TransferPolicy.LEAST_TIME : 0;
+                        const svc = new AMap.Transfer({ city: searchCity || '全国', policy: policy, nightflag: true });
                         svc.search(start, end, (status, result) => {
+                            if (token !== routePlanToken) return;
                             const plan = status === 'complete' && result.plans && result.plans[0];
-                            if (!plan) { fail('公交路线暂时算不出来'); return; }
-                            const path = [];
-                            (plan.segments || []).forEach(seg => {
-                                const transit = seg.transit || {};
-                                (transit.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
-                                (seg.walking && seg.walking.steps || []).forEach(step => {
-                                    (step.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
-                                });
-                            });
-                            if (path.length < 2) path.push([start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
-                            finish(path, formatRouteLabel('公交', plan.distance, plan.time));
+                            if (!plan || !(plan.segments || []).length) { fail('公交路线暂时算不出来'); return; }
+                            drawTransitPlan(plan, [start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
                         });
                     }
                 } catch (err) {
