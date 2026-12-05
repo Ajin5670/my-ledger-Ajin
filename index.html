@@ -57,6 +57,7 @@
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 16px !important; overflow: hidden; background: var(--card-bg) !important; color: var(--text-primary) !important; border: 1px solid var(--border-color) !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
         .amap-sug-result .auto-item, .amap-sug-result .auto-item-span { background: transparent !important; color: var(--text-primary) !important; }
+        .poi-row.is-on { background: color-mix(in srgb, var(--accent-color) 16%, transparent); }
         .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
 
         .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
@@ -225,7 +226,7 @@
             <div class="absolute safe-travel-top left-3 right-3 z-30">
                 <div id="expand-search-box" class="glass rounded-full border shadow-lg flex items-center gap-2 px-3 py-2.5">
                     <span class="text-sm">🔍</span>
-                    <input type="text" id="map-search-input" placeholder="搜索地点" onkeydown="handleMapSearchKey(event)" class="w-full bg-transparent text-sm focus:outline-none theme-text-main">
+                    <input type="text" id="map-search-input" placeholder="搜索地点" onfocus="prepareSearchInput()" onkeydown="handleMapSearchKey(event)" class="w-full bg-transparent text-sm focus:outline-none theme-text-main">
                 </div>
             </div>
 
@@ -330,7 +331,15 @@
                         <span id="sheet-results-title" class="text-sm font-bold cute-title-font theme-text-main">搜索结果</span>
                         <button type="button" class="text-xs theme-text-sub" onclick="showMapSheet('home')">返回</button>
                     </div>
-                    <div id="poi-results" class="max-h-44 overflow-y-auto text-xs"></div>
+                    <div id="poi-focus" class="mb-2">
+                        <div id="poi-focus-name" class="font-bold text-sm theme-text-main truncate cute-title-font">地点</div>
+                        <div id="poi-focus-addr" class="text-[11px] theme-text-sub truncate"></div>
+                        <div class="flex gap-2 mt-2">
+                            <button type="button" class="flex-1 text-white font-bold py-2 rounded-2xl text-sm" style="background-color: var(--accent-color);" onclick="checkInFocusedPlace()">打卡</button>
+                            <button type="button" class="flex-1 font-bold py-2 rounded-2xl text-sm border theme-text-main" onclick="ledgerFromPlace()">记一笔</button>
+                        </div>
+                    </div>
+                    <div id="poi-results" class="max-h-36 overflow-y-auto text-xs"></div>
                 </div>
 
                 <div id="sheet-poi" class="hidden p-3 space-y-2" style="display:none;">
@@ -659,6 +668,13 @@
         let editingPointIndex = null;
         let pendingPointData = null;
         let placeSearch = null;
+        let autoComplete = null;
+        let searchMarker = null;
+        let searchCity = '';
+        let searchCityCenter = null;
+        let searchCityToken = 0;
+        let searchCityTimer = null;
+        let focusedPoiIndex = 0;
         let drivingService = null;
         let geocoder = null;
         let locateClickCount = 0;
@@ -1820,15 +1836,136 @@
             }
             syncMapChrome();
         }
+        function mapCenterLngLat() {
+            if (map) {
+                const c = map.getCenter();
+                return [c.getLng(), c.getLat()];
+            }
+            if (myLocationMarker) {
+                const pos = myLocationMarker.getPosition();
+                return [pos.getLng(), pos.getLat()];
+            }
+            return [104.0668, 30.5728];
+        }
+        function cityLabel(comp) {
+            if (!comp) return '';
+            let name = '';
+            if (typeof comp.city === 'string' && comp.city.trim()) name = comp.city.trim();
+            else if (typeof comp.province === 'string') name = comp.province.trim();
+            return name.replace(/市$/, '');
+        }
+        function centerShifted(center) {
+            if (!searchCity || !searchCityCenter) return true;
+            const dx = center[0] - searchCityCenter[0];
+            const dy = center[1] - searchCityCenter[1];
+            return dx * dx + dy * dy > 0.05;
+        }
+        function applySearchCity(name, center) {
+            if (!name) return;
+            searchCity = name;
+            if (center) searchCityCenter = center;
+            try { if (placeSearch && placeSearch.setCity) placeSearch.setCity(name); } catch (e) {}
+            try { if (autoComplete && autoComplete.setCity) autoComplete.setCity(name); } catch (e) {}
+            try { if (geocoder && geocoder.setCity) geocoder.setCity(name); } catch (e) {}
+        }
+        function ensureSearchCity() {
+            const center = mapCenterLngLat();
+            if (!centerShifted(center)) return Promise.resolve(searchCity);
+            if (!geocoder) return Promise.resolve(searchCity);
+            const token = ++searchCityToken;
+            return new Promise(resolve => {
+                geocoder.getAddress(center, (status, result) => {
+                    if (token !== searchCityToken) { resolve(searchCity); return; }
+                    const comp = status === 'complete' && result.regeocode && result.regeocode.addressComponent;
+                    const name = cityLabel(comp);
+                    if (name) applySearchCity(name, center);
+                    resolve(searchCity);
+                });
+            });
+        }
+        function scheduleSearchCity() {
+            clearTimeout(searchCityTimer);
+            searchCityTimer = setTimeout(() => { ensureSearchCity(); }, 450);
+        }
+        function showSearchMarker(p) {
+            if (!map || !p || p.lng == null || p.lat == null) return;
+            if (searchMarker) {
+                try { map.remove(searchMarker); } catch (e) {}
+                searchMarker = null;
+            }
+            const color = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#2563eb';
+            searchMarker = new AMap.Marker({
+                position: [p.lng, p.lat],
+                anchor: 'bottom-center',
+                zIndex: 120,
+                content: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:' + color + ';border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)"></div>'
+            });
+            map.add(searchMarker);
+        }
+        function revealSearchPoint(lng, lat) {
+            if (!map || lng == null || lat == null) return;
+            const zoom = Math.max(map.getZoom() || 14, 16);
+            try { map.setZoomAndCenter(zoom, [lng, lat], true); } catch (e) { map.setZoom(16); map.setCenter([lng, lat]); }
+            const mapEl = document.getElementById('map');
+            const sheet = document.getElementById('map-sheet');
+            const search = document.getElementById('expand-search-box');
+            if (!mapEl || !map.lngLatToContainer) return;
+            const mapRect = mapEl.getBoundingClientRect();
+            const topLimit = (search ? search.getBoundingClientRect().bottom : mapRect.top + 64) + 28;
+            const bottomLimit = (sheet ? sheet.getBoundingClientRect().top : mapRect.bottom - 180) - 36;
+            if (bottomLimit <= topLimit + 40) return;
+            const pixel = map.lngLatToContainer(new AMap.LngLat(lng, lat));
+            const y = mapRect.top + pixel.getY();
+            const target = (topLimit + bottomLimit) / 2;
+            const dy = Math.round(target - y);
+            if (Math.abs(dy) > 6) {
+                try { map.panBy(0, dy); } catch (e) {}
+            }
+        }
+        function focusSearchPlace(p) {
+            if (!p) return;
+            selectedPoiData = p;
+            const dest = document.getElementById('route-dest');
+            if (dest && p.name) dest.value = p.name;
+            const nameEl = document.getElementById('poi-focus-name');
+            const addrEl = document.getElementById('poi-focus-addr');
+            if (nameEl) nameEl.textContent = p.name || '地点';
+            if (addrEl) addrEl.textContent = p.address || '';
+            showSearchMarker(p);
+            revealSearchPoint(p.lng, p.lat);
+        }
+        function checkInFocusedPlace() {
+            if (!selectedPoiData) return;
+            const btn = document.getElementById('poi-btn-add');
+            if (btn) btn.click();
+        }
+        function prepareSearchInput() {
+            document.querySelectorAll('.amap-sug-result').forEach(el => { el.style.display = ''; });
+            ensureSearchCity();
+        }
+        function closeSearchSuggestions() {
+            document.querySelectorAll('.amap-sug-result').forEach(el => { el.style.display = 'none'; });
+            const input = document.getElementById('map-search-input');
+            if (input) input.blur();
+        }
+        function runPlaceSearch(keyword) {
+            const word = (keyword || '').trim();
+            closeSearchSuggestions();
+            if (!word || !map || !placeSearch) { toast('地图还没准备好'); return Promise.resolve(); }
+            return ensureSearchCity().then(() => new Promise(resolve => {
+                placeSearch.search(word, (status, result) => {
+                    const pois = status === 'complete' && result.poiList && result.poiList.pois ? result.poiList.pois : [];
+                    if (!pois.length) { toast('没找到这个地点，换个词或从联想里选'); resolve(); return; }
+                    showPoiResults(pois);
+                    resolve();
+                });
+            }));
+        }
         function handleMapSearchKey(e) {
             if (e.key !== 'Enter') return;
             const keyword = document.getElementById('map-search-input').value.trim();
-            if (!keyword || !map || !placeSearch) return;
-            placeSearch.search(keyword, (status, result) => {
-                const pois = status === 'complete' && result.poiList && result.poiList.pois ? result.poiList.pois : [];
-                if (!pois.length) { toast('没找到这个地点，换个词或从联想里选'); return; }
-                showPoiResults(pois);
-            });
+            if (!keyword) return;
+            runPlaceSearch(keyword);
         }
 
         function initMap() {
@@ -1854,28 +1991,32 @@
                 map.on('moveend', () => {
                     const center = map.getCenter();
                     try { localStorage.setItem('map_last_center', JSON.stringify([center.getLng(), center.getLat()])); } catch (e) {}
+                    scheduleSearchCity();
                 });
                 map.on('zoomend', () => {
                     try { localStorage.setItem('map_last_zoom', String(map.getZoom())); } catch (e) {}
                 });
-                placeSearch = new AMap.PlaceSearch({ pageSize: 8 });
+                placeSearch = new AMap.PlaceSearch({ pageSize: 8, citylimit: false });
                 drivingService = new AMap.Driving({ policy: 0, extensions: 'all' });
                 geocoder = new AMap.Geocoder({ radius: 200, extensions: 'all' });
-                const auto = new AMap.AutoComplete({ input: 'map-search-input' });
-                auto.on('select', (e) => {
-                    if (e.poi && e.poi.location) {
-                        map.setCenter([e.poi.location.lng, e.poi.location.lat]);
-                        map.setZoom(16);
+                autoComplete = new AMap.AutoComplete({ input: 'map-search-input', citylimit: false });
+                ensureSearchCity();
+                autoComplete.on('select', (e) => {
+                    const poi = e.poi || {};
+                    const loc = poi.location;
+                    if (loc && loc.lng != null && loc.lat != null) {
                         openPoiModal({
-                            name: e.poi.name,
-                            type: e.poi.type || '目标地点',
-                            address: e.poi.address || '暂无详细地址',
-                            tel: e.poi.tel || '暂无电话',
-                            lat: e.poi.location.lat,
-                            lng: e.poi.location.lng,
-                            photos: e.poi.photos || []
+                            name: poi.name,
+                            type: poi.type || '目标地点',
+                            address: poi.address || poi.district || '暂无详细地址',
+                            tel: poi.tel || '暂无电话',
+                            lat: loc.lat,
+                            lng: loc.lng,
+                            photos: poi.photos || []
                         });
-                        toggleSearchBox();
+                        closeSearchSuggestions();
+                    } else if (poi.name) {
+                        runPlaceSearch(String(poi.name));
                     }
                 });
                 map.on('hotspotclick', function(e) {
@@ -1973,6 +2114,15 @@
                 photos: p.photos || []
             };
         }
+        function renderPoiResultList() {
+            const box = document.getElementById('poi-results');
+            if (!box) return;
+            box.innerHTML = poiCache.map((p, i) =>
+                '<button type="button" class="poi-row w-full text-left px-2 py-2.5 theme-text-main border-b' + (i === focusedPoiIndex ? ' is-on' : '') + '" style="border-color:var(--border-color)" onclick="choosePoi(' + i + ')">' +
+                '<div class="font-bold truncate">' + esc(p.name) + '</div>' +
+                '<div class="theme-text-sub truncate">' + esc(p.address || String(p.type || '').split(';')[0]) + '</div></button>'
+            ).join('');
+        }
         function showPoiResults(pois, title) {
             poiCache = (pois || []).filter(p => p && p.location).slice(0, 6).map(poiFromRaw);
             const box = document.getElementById('poi-results');
@@ -1980,22 +2130,18 @@
             if (!poiCache.length) { toast('没找到相关地点'); return; }
             const heading = document.getElementById('sheet-results-title');
             if (heading) heading.textContent = title || '搜索结果';
-            box.innerHTML = poiCache.map((p, i) =>
-                '<button type="button" class="w-full text-left px-1 py-2.5 theme-text-main border-b" style="border-color:var(--border-color)" onclick="choosePoi(' + i + ')">' +
-                '<div class="font-bold truncate">' + esc(p.name) + '</div>' +
-                '<div class="theme-text-sub truncate">' + esc(String(p.type || p.address).split(';')[0]) + '</div></button>'
-            ).join('');
+            focusedPoiIndex = 0;
+            renderPoiResultList();
             showMapSheet('results');
+            focusSearchPlace(poiCache[0]);
         }
         function choosePoi(i) {
             const p = poiCache[i];
             if (!p || !map) return;
-            const marker = new AMap.Marker({ position: [p.lng, p.lat] });
-            map.add(marker);
-            map.setZoom(16);
-            fitMapTo([marker]);
-            map.remove(marker);
-            openPoiModal(p);
+            focusedPoiIndex = i;
+            renderPoiResultList();
+            if (document.getElementById('sheet-results').style.display === 'none') showMapSheet('results');
+            focusSearchPlace(p);
         }
         function ledgerFromPlace() {
             if (!selectedPoiData) return;
@@ -2018,7 +2164,7 @@
         }
         function toggleRoutePanel() { showMapSheet('route'); }
         function locateKeyword(keyword) {
-            return new Promise(resolve => {
+            return ensureSearchCity().then(() => new Promise(resolve => {
                 const word = (keyword || '').trim();
                 if (!word) { resolve(null); return; }
                 const done = (lng, lat) => resolve(lng == null ? null : [lng, lat]);
@@ -2036,7 +2182,7 @@
                     if (p && p.location) done(p.location.lng, p.location.lat);
                     else viaGeocoder();
                 });
-            });
+            }));
         }
         function markRouteMode(mode) {
             document.querySelectorAll('[data-route]').forEach(btn => {
@@ -2380,7 +2526,9 @@
             } else imgEl.style.display = 'none';
             const dest = document.getElementById('route-dest');
             if (dest && data.name) dest.value = data.name;
+            showSearchMarker(data);
             showMapSheet('poi');
+            revealSearchPoint(data.lng, data.lat);
         }
         function closePoiModal() {
             selectedPoiData = null;
