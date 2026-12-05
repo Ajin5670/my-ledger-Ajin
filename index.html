@@ -55,7 +55,8 @@
         .theme-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
         .theme-modal.active { display: flex; }
 
-        .amap-sug-result { z-index: 9999 !important; border-radius: 14px !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
+        .amap-sug-result { z-index: 9999 !important; border-radius: 16px !important; overflow: hidden; background: var(--card-bg) !important; color: var(--text-primary) !important; border: 1px solid var(--border-color) !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
+        .amap-sug-result .auto-item, .amap-sug-result .auto-item-span { background: transparent !important; color: var(--text-primary) !important; }
         .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
 
         .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
@@ -80,12 +81,22 @@
         .cat-chip .emo { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; background: transparent; }
         .cat-chip.is-on, .cat-chip.active { color: var(--accent-color); background: transparent; box-shadow: none; }
         .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); }
+        .map-tool { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text-primary); background: transparent; }
+        .map-tool.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        .map-side { position: absolute; right: 10px; z-index: 21; bottom: calc(var(--sheet-h, 150px) + 72px + var(--sab)); display: flex; flex-direction: column; gap: 8px; }
+        .side-btn { width: 44px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-color); font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--text-primary); display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
+        .side-btn.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + 70px + var(--sab)) !important; }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
         .kp-btn:active { transform: scale(0.97); }
         .sheet { max-height: 86vh; overflow-y: auto; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+        .glass { background: color-mix(in srgb, var(--card-bg) 78%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--border-color); color: var(--text-primary); }
+        #map-sheet { max-height: min(46vh, 420px); overflow: auto; }
+        #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + 68px + var(--sab)) !important; z-index: 12 !important; }
+        body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + 76px + var(--sab)); }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
@@ -211,79 +222,137 @@
 
         <!-- Tab 2: 旅行足迹 -->
         <div id="tab-travel" class="hidden h-full w-full relative">
-            
-            <!-- 顶端一体化气泡控制栏：玻璃毛玻璃透明质感 -->
-            <div class="absolute safe-travel-top left-2.5 right-2.5 z-20 flex flex-col gap-2 pointer-events-none">
-                
-                <div class="rounded-2xl p-2.5 shadow-xl border flex items-center justify-between gap-3 pointer-events-auto" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
-                    <div class="flex items-center space-x-2.5 overflow-hidden">
-                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm shrink-0" style="background-color: var(--accent-color);">
-                            📍
-                        </div>
-                        <div class="truncate">
-                            <div class="flex items-center gap-1.5">
-                                <span id="panel-title-tag" class="font-bold text-xs theme-text-main cute-title-font truncate">本次行程</span>
-                                <span id="trip-status-indicator" class="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-gray-100/80 theme-text-sub">⚪ 浏览</span>
-                            </div>
-                            <div class="text-xs font-black text-red-500 mt-0.5"><span id="trip-total-cost">￥0.00</span> <span id="trip-meta" class="text-[9px] theme-text-sub font-normal ml-1">| 0 站点</span></div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="locateMe()" class="px-2 py-1.5 rounded-xl border text-xs font-semibold theme-text-main shadow-2xs active:scale-95 transition flex items-center gap-1" style="background-color: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border-color: rgba(255,255,255,0.5);">
-                            🎯 定位
-                        </button>
-                        <button id="btn-toggle-trip" onclick="toggleTripState()" class="px-3 py-1.5 text-white rounded-xl text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-1" style="background-color: var(--accent-color);">
-                            🚀 <span id="trip-btn-text">开始旅行</span>
-                        </button>
-                    </div>
+            <div class="absolute safe-travel-top left-3 right-3 z-30">
+                <div id="expand-search-box" class="glass rounded-full border shadow-lg flex items-center gap-2 px-3 py-2.5">
+                    <span class="text-sm">🔍</span>
+                    <input type="text" id="map-search-input" placeholder="搜索地点" onkeydown="handleMapSearchKey(event)" class="w-full bg-transparent text-sm focus:outline-none theme-text-main">
                 </div>
+            </div>
 
-                <!-- 搜索栏折叠岛（高德智能辅助联想） -->
-                <div class="flex justify-between items-center pointer-events-auto">
-                    <div class="relative w-full max-w-xs">
-                        <div id="expand-search-box" class="hidden absolute top-0 left-0 w-full rounded-2xl shadow-xl border p-1 flex items-center gap-1 z-30" style="background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
-                            <input type="text" id="map-search-input" placeholder="输入目的地(直接定位)..." onkeydown="handleMapSearchKey(event)" class="w-full bg-transparent text-xs px-2.5 py-1.5 focus:outline-none theme-text-main">
-                            <button onclick="toggleSearchBox()" class="text-xs text-gray-400 font-bold px-2">✕</button>
-                        </div>
-                        <button onclick="toggleSearchBox()" class="px-3 py-1.5 rounded-xl shadow border text-xs font-semibold theme-text-main flex items-center gap-1.5 active:scale-95 transition" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
-                            <span>🔍</span> <span>搜索</span>
-                        </button>
-                    </div>
-                </div>
-
+            <div class="map-side">
+                <button type="button" id="btn-traffic" class="glass side-btn" onclick="toggleTraffic()">路况</button>
+                <button type="button" id="btn-satellite" class="glass side-btn" onclick="toggleSatellite()">图层</button>
+                <button type="button" class="glass side-btn" onclick="locateMe()">定位</button>
+                <button type="button" class="glass side-btn" onclick="zoomMap(1)">＋</button>
+                <button type="button" class="glass side-btn" onclick="zoomMap(-1)">－</button>
             </div>
 
             <div id="map" class="w-full h-full z-0"></div>
 
-            <div id="trip-dock" class="absolute bottom-14 left-2.5 right-2.5 z-20 rounded-2xl border shadow-xl pointer-events-auto" style="background-color: rgba(255, 255, 255, 0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4); color:#1e293b;">
-                <button type="button" onclick="toggleTripDock()" class="w-full px-3 py-2 flex items-center gap-2 text-left">
-                    <span class="text-xs font-bold cute-title-font shrink-0">行程</span>
-                    <span id="trip-dock-summary" class="text-[11px] truncate" style="flex:1;">展开看打卡和归档</span>
-                    <span id="trip-dock-toggle" class="text-[10px] shrink-0" style="color:#64748b;">展开</span>
-                </button>
-                <div id="trip-dock-body" class="px-2 pb-2 space-y-2 max-h-64 overflow-y-auto" style="display:none;">
-                    <div id="trip-budget-card" class="hidden rounded-xl p-2 border text-xs" style="display:none; border-color: rgba(15,23,42,0.08); background: rgba(255,255,255,0.55);">
-                        <div id="trip-budget-body"></div>
+            <div id="map-sheet" class="glass absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(62px + var(--sab));">
+                <div id="sheet-home">
+                    <div class="grid grid-cols-2 gap-2 p-3 pb-1">
+                        <button type="button" class="map-tool py-2" onclick="showMapSheet('nearby')">附近</button>
+                        <button type="button" class="map-tool py-2" onclick="showMapSheet('route')">路线</button>
                     </div>
-                    <div id="trip-nodes-container" class="hidden rounded-xl border max-h-28 overflow-y-auto" style="display:none; border-color: rgba(15,23,42,0.08);">
-                        <div id="trip-nodes-list" class="divide-y divide-gray-200/50 text-xs"></div>
-                    </div>
-                    <div id="archive-panel">
-                        <button type="button" onclick="toggleArchivePanel()" class="w-full text-xs font-bold flex items-center justify-between cute-title-font">
-                            <span>归档</span>
-                            <span id="archive-count" class="text-[10px] font-normal" style="color:#64748b;">暂无</span>
-                        </button>
-                        <div id="archive-body" class="hidden max-h-28 overflow-y-auto mt-1" style="display:none;">
-                            <div id="archived-trips-list" class="space-y-1.5 text-xs"></div>
+                    <div id="trip-dock" class="px-3 pb-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span id="panel-title-tag" class="font-bold text-sm theme-text-main cute-title-font truncate">本次行程</span>
+                                    <span id="trip-status-indicator" class="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-gray-100/80 theme-text-sub">⚪ 浏览</span>
+                                </div>
+                                <div class="text-xs font-black text-red-500 mt-0.5"><span id="trip-total-cost">￥0.00</span> <span id="trip-meta" class="text-[9px] theme-text-sub font-normal ml-1">| 0 站点</span></div>
+                            </div>
+                            <button id="btn-toggle-trip" onclick="toggleTripState()" class="px-3 py-1.5 text-white rounded-xl text-xs font-bold shadow-md shrink-0" style="background-color: var(--accent-color);">
+                                <span id="trip-btn-text">开始旅行</span>
+                            </button>
                         </div>
+                        <button type="button" onclick="toggleTripDock()" class="w-full mt-2 flex items-center gap-2 text-left">
+                            <span id="trip-dock-summary" class="text-[11px] theme-text-sub truncate" style="flex:1;">还没开始。点「开始旅行」，再点地图打卡</span>
+                            <span id="trip-dock-toggle" class="text-[10px] theme-text-sub shrink-0">展开</span>
+                        </button>
+                        <div id="checkin-hint" class="hidden text-[11px] theme-text-sub mt-1">点地图或搜索来打卡</div>
+                        <div id="trip-dock-body" class="mt-2 space-y-2 max-h-52 overflow-y-auto" style="display:none;">
+                            <div id="trip-budget-card" class="hidden rounded-xl p-2 border text-xs" style="display:none; border-color: var(--border-color);">
+                                <div id="trip-budget-body"></div>
+                            </div>
+                            <div id="trip-nodes-container" class="hidden rounded-xl border max-h-28 overflow-y-auto" style="display:none; border-color: var(--border-color);">
+                                <div id="trip-nodes-list" class="divide-y divide-gray-200/50 text-xs"></div>
+                            </div>
+                            <div id="archive-panel">
+                                <button type="button" onclick="toggleArchivePanel()" class="w-full text-xs font-bold flex items-center justify-between cute-title-font">
+                                    <span>归档</span>
+                                    <span id="archive-count" class="text-[10px] theme-text-sub font-normal">暂无</span>
+                                </button>
+                                <div id="archive-body" class="hidden max-h-28 overflow-y-auto mt-1" style="display:none;">
+                                    <div id="archived-trips-list" class="space-y-1.5 text-xs"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sheet-nearby" class="hidden p-3 space-y-2" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold cute-title-font theme-text-main">附近</span>
+                        <button type="button" class="text-xs theme-text-sub" onclick="showMapSheet('home')">返回</button>
+                    </div>
+                    <div id="nearby-box" class="flex flex-wrap gap-1.5">
+                        <button type="button" class="map-tool" onclick="searchNearby('餐饮')">餐饮</button>
+                        <button type="button" class="map-tool" onclick="searchNearby('景点')">景点</button>
+                        <button type="button" class="map-tool" onclick="searchNearby('酒店')">酒店</button>
+                        <button type="button" class="map-tool" onclick="searchNearby('地铁站')">交通</button>
+                    </div>
+                </div>
+
+                <div id="sheet-route" class="hidden p-3 space-y-2" style="display:none;">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold cute-title-font theme-text-main">路线</span>
+                        <button type="button" class="text-xs theme-text-sub" onclick="showMapSheet('home')">返回</button>
+                    </div>
+                    <div id="route-box" class="space-y-2 text-xs">
+                        <div class="rounded-2xl border overflow-hidden" style="border-color:var(--border-color)">
+                            <label class="flex items-center gap-2 px-3 py-2 border-b" style="border-color:var(--border-color)">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#22c55e"></span>
+                                <input id="route-origin" placeholder="我的位置" class="w-full bg-transparent text-sm focus:outline-none theme-text-main">
+                            </label>
+                            <label class="flex items-center gap-2 px-3 py-2">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#ef4444"></span>
+                                <input id="route-dest" placeholder="输入终点" class="w-full bg-transparent text-sm focus:outline-none theme-text-main">
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" class="map-tool" data-route="drive" onclick="runRoute('drive')">驾车</button>
+                            <button type="button" class="map-tool" data-route="bus" onclick="runRoute('bus')">公交</button>
+                            <button type="button" class="map-tool" data-route="walk" onclick="runRoute('walk')">步行</button>
+                            <button type="button" class="map-tool" data-route="ride" onclick="runRoute('ride')">骑行</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div id="route-summary" class="theme-text-sub">填好终点后选一种方式。留空起点就用当前位置或地图中心。</div>
+                            <button type="button" class="map-tool shrink-0" onclick="clearPlanRoute()">清除</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sheet-results" class="hidden p-3" style="display:none;">
+                    <div class="flex items-center justify-between mb-1">
+                        <span id="sheet-results-title" class="text-sm font-bold cute-title-font theme-text-main">搜索结果</span>
+                        <button type="button" class="text-xs theme-text-sub" onclick="showMapSheet('home')">返回</button>
+                    </div>
+                    <div id="poi-results" class="max-h-44 overflow-y-auto text-xs"></div>
+                </div>
+
+                <div id="sheet-poi" class="hidden p-3 space-y-2" style="display:none;">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 id="poi-detail-name" class="font-bold text-base theme-text-main truncate cute-title-font">地点</h3>
+                            <div class="text-[11px] theme-text-sub truncate"><span id="poi-detail-type">--</span> · <span id="poi-detail-address">--</span></div>
+                            <div class="text-[11px] theme-text-sub">电话 <span id="poi-detail-tel">--</span></div>
+                        </div>
+                        <button type="button" onclick="closePoiModal()" class="theme-text-sub text-lg font-bold px-1">×</button>
+                    </div>
+                    <img id="poi-detail-img" class="hidden w-full h-24 object-cover rounded-xl" alt="" onerror="this.style.display='none';">
+                    <div class="flex gap-2">
+                        <button type="button" id="poi-btn-add" class="flex-1 text-white font-bold py-2.5 rounded-2xl text-sm" style="background-color: var(--accent-color);">打卡</button>
+                        <button type="button" class="flex-1 font-bold py-2.5 rounded-2xl text-sm border theme-text-main" onclick="ledgerFromPlace()">记一笔</button>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <nav class="safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50 shadow-2xl" style="background-color: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
+    <nav class="glass safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50 shadow-2xl">
         <button type="button" onclick="switchTab('bills')" id="nav-bills" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
             <span class="text-base mb-0.5">📒</span>账单
         </button>
@@ -319,33 +388,6 @@
             <div class="flex space-x-2 pt-2">
                 <button onclick="closeModal()" class="flex-1 bg-gray-200 border border-gray-300 text-gray-700 font-bold py-3 rounded-2xl text-sm transition active:scale-95">取消</button>
                 <button type="button" id="modal-btn-confirm" onclick="confirmPointModal()" class="flex-1 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition active:scale-95" style="background-color: var(--accent-color);">确定保存</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- POI 详情模态框 -->
-    <div id="poi-detail-modal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
-        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
-            <div class="flex justify-between items-center">
-                <h3 id="poi-detail-name" class="font-bold text-base theme-text-main truncate pr-2 cute-title-font">地点详情</h3>
-                <button onclick="closePoiModal()" class="theme-text-sub text-lg font-bold px-2">×</button>
-            </div>
-            <div id="poi-img-container" class="w-full h-36 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl overflow-hidden relative flex items-center justify-center shadow-inner">
-                <img id="poi-detail-img" class="w-full h-full object-cover absolute inset-0" src="" alt="街景图片" onerror="this.style.display='none';">
-                <div class="text-white text-xs font-bold flex flex-col items-center z-10 drop-shadow">
-                    <span class="text-2xl mb-1">📸</span>
-                    <span>高德街景 / 旅游印象</span>
-                </div>
-            </div>
-            <div class="text-xs space-y-1.5 theme-text-sub">
-                <div>🏷️ 分类类型：<span id="poi-detail-type" class="theme-text-main font-medium">--</span></div>
-                <div>📍 详细地址：<span id="poi-detail-address" class="theme-text-main font-medium">--</span></div>
-                <div>📞 联系电话：<span id="poi-detail-tel" class="theme-text-main font-medium">--</span></div>
-            </div>
-            <div class="pt-2">
-                <button type="button" id="poi-btn-add" class="w-full text-white font-bold py-3 rounded-2xl text-sm shadow-md" style="background-color: var(--accent-color);">
-                    加为行程打卡点
-                </button>
             </div>
         </div>
     </div>
@@ -602,6 +644,13 @@
         let toastTimer = null;
 
         let map = null;
+        let trafficLayer = null;
+        let satelliteLayer = null;
+        let roadNetLayer = null;
+        let trafficOn = false;
+        let satelliteOn = false;
+        let planOverlays = [];
+        let poiCache = [];
         let mapMarkers = [];
         let drivingRouteLines = [];
         let activeInfoWindow = null;
@@ -1742,6 +1791,8 @@
             const activeNav = document.getElementById(tab === 'bills' ? 'nav-bills' : tab === 'add' ? 'nav-add' : 'nav-travel');
             if (activeNav) activeNav.style.color = 'var(--accent-color)';
             headerEl.style.display = tab === 'travel' ? 'none' : 'flex';
+            document.body.classList.toggle('on-travel', tab === 'travel');
+            syncMapChrome();
             if (tab === 'bills') renderCalendarLedger();
             if (tab === 'travel') {
                 setTimeout(() => {
@@ -1752,33 +1803,32 @@
         }
 
         function toggleSearchBox() {
-            const box = document.getElementById('expand-search-box');
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) document.getElementById('map-search-input').focus();
+            const input = document.getElementById('map-search-input');
+            if (input) input.blur();
+        }
+        function showMapSheet(mode) {
+            ['home', 'nearby', 'route', 'results', 'poi'].forEach(name => {
+                const el = document.getElementById('sheet-' + name);
+                if (!el) return;
+                const on = name === mode;
+                el.style.display = on ? 'block' : 'none';
+                el.classList.toggle('hidden', !on);
+            });
+            if (mode === 'route') {
+                const dest = document.getElementById('route-dest');
+                if (dest && !dest.value.trim() && selectedPoiData && selectedPoiData.name) dest.value = selectedPoiData.name;
+            }
+            syncMapChrome();
         }
         function handleMapSearchKey(e) {
             if (e.key !== 'Enter') return;
             const keyword = document.getElementById('map-search-input').value.trim();
             if (!keyword || !map || !placeSearch) return;
             placeSearch.search(keyword, (status, result) => {
-                if (status === 'complete' && result.poiList && result.poiList.pois && result.poiList.pois.length > 0) {
-                    const poi = result.poiList.pois[0];
-                    map.setCenter([poi.location.lng, poi.location.lat]);
-                    map.setZoom(16);
-                    openPoiModal({
-                        name: poi.name,
-                        type: poi.type || keyword,
-                        address: poi.address || '暂无详细地址',
-                        tel: poi.tel || '暂无电话',
-                        lat: poi.location.lat,
-                        lng: poi.location.lng,
-                        photos: poi.photos || []
-                    });
-                } else {
-                    toast('没找到这个地点，请从联想列表里选');
-                }
+                const pois = status === 'complete' && result.poiList && result.poiList.pois ? result.poiList.pois : [];
+                if (!pois.length) { toast('没找到这个地点，换个词或从联想里选'); return; }
+                showPoiResults(pois);
             });
-            toggleSearchBox();
         }
 
         function initMap() {
@@ -1808,7 +1858,7 @@
                 map.on('zoomend', () => {
                     try { localStorage.setItem('map_last_zoom', String(map.getZoom())); } catch (e) {}
                 });
-                placeSearch = new AMap.PlaceSearch({ map: map });
+                placeSearch = new AMap.PlaceSearch({ pageSize: 8 });
                 drivingService = new AMap.Driving({ policy: 0, extensions: 'all' });
                 geocoder = new AMap.Geocoder({ radius: 200, extensions: 'all' });
                 const auto = new AMap.AutoComplete({ input: 'map-search-input' });
@@ -1851,6 +1901,10 @@
                         });
                     }, 120);
                 });
+                try {
+                    map.addControl(new AMap.Scale({ position: { bottom: '140px', left: '8px' } }));
+                } catch (e) {}
+                loadExtraMapPlugins();
                 map.on('dblclick', function(e) {
                     if (!activeTrip.isTravelling && previewTripIndex === null) {
                         openTripSetup({
@@ -1873,6 +1927,279 @@
             }
         }
 
+        function syncMapChrome() {
+            const travelOn = document.body.classList.contains('on-travel');
+            const sheet = document.getElementById('map-sheet');
+            if (travelOn && sheet) {
+                const h = Math.ceil(sheet.getBoundingClientRect().height);
+                if (h > 40) document.documentElement.style.setProperty('--sheet-h', h + 'px');
+            }
+            const tall = travelOn && sheet && sheet.getBoundingClientRect().height > 220;
+            document.body.classList.toggle('dock-open', travelOn && (tripDockOpen || tall));
+            const tab = document.getElementById('tab-travel');
+            if (tab) tab.classList.toggle('dock-open', !!(tripDockOpen || tall));
+            const hint = document.getElementById('checkin-hint');
+            const travelling = !!(activeTrip && activeTrip.isTravelling && previewTripIndex === null);
+            if (hint) hint.classList.toggle('hidden', !(travelOn && travelling));
+        }
+        function mapAvoid() {
+            const sheet = document.getElementById('map-sheet');
+            const sheetH = sheet ? Math.ceil(sheet.getBoundingClientRect().height) : 150;
+            return [72, sheetH + 78, 24, 64];
+        }
+        function fitMapTo(overlays) {
+            if (!map || !overlays || !overlays.length) return;
+            try { map.setFitView(overlays, false, mapAvoid(), 16); } catch (e) {}
+        }
+        function zoomMap(delta) {
+            if (!map) return;
+            map.setZoom(map.getZoom() + delta);
+        }
+        function loadExtraMapPlugins() {
+            if (typeof AMap === 'undefined' || !AMap.plugin) return;
+            AMap.plugin(['AMap.Walking', 'AMap.Riding', 'AMap.Transfer', 'AMap.Scale'], function() {
+                try { map.addControl(new AMap.Scale()); } catch (e) {}
+            });
+        }
+        function poiFromRaw(p) {
+            const loc = p.location || {};
+            return {
+                name: p.name || '地点',
+                type: p.type || '',
+                address: p.address || '暂无详细地址',
+                tel: p.tel || '暂无电话',
+                lat: loc.lat,
+                lng: loc.lng,
+                photos: p.photos || []
+            };
+        }
+        function showPoiResults(pois, title) {
+            poiCache = (pois || []).filter(p => p && p.location).slice(0, 6).map(poiFromRaw);
+            const box = document.getElementById('poi-results');
+            if (!box) return;
+            if (!poiCache.length) { toast('没找到相关地点'); return; }
+            const heading = document.getElementById('sheet-results-title');
+            if (heading) heading.textContent = title || '搜索结果';
+            box.innerHTML = poiCache.map((p, i) =>
+                '<button type="button" class="w-full text-left px-1 py-2.5 theme-text-main border-b" style="border-color:var(--border-color)" onclick="choosePoi(' + i + ')">' +
+                '<div class="font-bold truncate">' + esc(p.name) + '</div>' +
+                '<div class="theme-text-sub truncate">' + esc(String(p.type || p.address).split(';')[0]) + '</div></button>'
+            ).join('');
+            showMapSheet('results');
+        }
+        function choosePoi(i) {
+            const p = poiCache[i];
+            if (!p || !map) return;
+            const marker = new AMap.Marker({ position: [p.lng, p.lat] });
+            map.add(marker);
+            map.setZoom(16);
+            fitMapTo([marker]);
+            map.remove(marker);
+            openPoiModal(p);
+        }
+        function ledgerFromPlace() {
+            if (!selectedPoiData) return;
+            const name = selectedPoiData.name || '';
+            closePoiModal();
+            const note = document.getElementById('daily-note');
+            if (note) note.value = name;
+            switchTab('add');
+            toast('地点已带到记账，填个金额就能保存');
+        }
+        function toggleNearby() { showMapSheet('nearby'); }
+        function searchNearby(keyword) {
+            if (!map || !placeSearch) { toast('地图还没准备好'); return; }
+            const center = map.getCenter();
+            placeSearch.searchNearBy(keyword, center, 2000, (status, result) => {
+                const pois = status === 'complete' && result.poiList && result.poiList.pois ? result.poiList.pois : [];
+                if (!pois.length) { toast('附近没有找到「' + keyword + '」'); return; }
+                showPoiResults(pois, '附近 · ' + keyword);
+            });
+        }
+        function toggleRoutePanel() { showMapSheet('route'); }
+        function locateKeyword(keyword) {
+            return new Promise(resolve => {
+                const word = (keyword || '').trim();
+                if (!word) { resolve(null); return; }
+                const done = (lng, lat) => resolve(lng == null ? null : [lng, lat]);
+                const viaGeocoder = () => {
+                    if (!geocoder) { done(null, null); return; }
+                    geocoder.getLocation(word, (status, result) => {
+                        const g = status === 'complete' && result.geocodes && result.geocodes[0];
+                        if (g && g.location) done(g.location.lng, g.location.lat);
+                        else done(null, null);
+                    });
+                };
+                if (!placeSearch) { viaGeocoder(); return; }
+                placeSearch.search(word, (status, result) => {
+                    const p = status === 'complete' && result.poiList && result.poiList.pois && result.poiList.pois[0];
+                    if (p && p.location) done(p.location.lng, p.location.lat);
+                    else viaGeocoder();
+                });
+            });
+        }
+        function markRouteMode(mode) {
+            document.querySelectorAll('[data-route]').forEach(btn => {
+                btn.classList.toggle('on', !!mode && btn.getAttribute('data-route') === mode);
+            });
+        }
+        function routeEnds() {
+            let start = null;
+            if (myLocationMarker) {
+                const pos = myLocationMarker.getPosition();
+                start = [pos.getLng(), pos.getLat()];
+            } else if (map) {
+                const c = map.getCenter();
+                start = [c.getLng(), c.getLat()];
+            }
+            let end = null;
+            if (selectedPoiData && selectedPoiData.lng != null) end = [selectedPoiData.lng, selectedPoiData.lat];
+            else if (activeTrip && activeTrip.points && activeTrip.points.length) {
+                const last = activeTrip.points[activeTrip.points.length - 1];
+                end = [last.lng, last.lat];
+            }
+            return { start: start, end: end };
+        }
+        function wipePlanOverlays() {
+            if (map) planOverlays.forEach(o => { try { map.remove(o); } catch (e) {} });
+            planOverlays = [];
+        }
+        function clearPlanRoute() {
+            wipePlanOverlays();
+            markRouteMode('');
+            const summary = document.getElementById('route-summary');
+            if (summary) {
+                summary.textContent = '路线已清除';
+                summary.className = 'theme-text-sub';
+            }
+        }
+        function drawPlanPath(path, label) {
+            if (!map || !path || path.length < 2) { toast('没有画出路线'); return; }
+            wipePlanOverlays();
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#2563eb';
+            const line = new AMap.Polyline({
+                path: path, strokeColor: accent, strokeWeight: 5, strokeOpacity: 0.9, lineJoin: 'round'
+            });
+            map.add(line);
+            planOverlays.push(line);
+            fitMapTo([line]);
+            const summary = document.getElementById('route-summary');
+            if (summary) {
+                summary.textContent = label;
+                summary.className = 'theme-text-main font-bold text-sm';
+            }
+        }
+        function pathFromRoute(route) {
+            const path = [];
+            (route.steps || []).forEach(step => {
+                (step.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
+            });
+            return path;
+        }
+        function formatRouteLabel(mode, distance, time) {
+            const km = distance ? (distance / 1000).toFixed(distance > 1000 ? 1 : 2) + ' 公里' : '';
+            const min = time ? Math.max(1, Math.round(time / 60)) + ' 分钟' : '';
+            return mode + (km || min ? ' · ' : '') + [km, min].filter(Boolean).join(' · ');
+        }
+        async function runRoute(mode) {
+            if (!map || typeof AMap === 'undefined') { toast('地图还没准备好'); return; }
+            const ends = routeEnds();
+            let startPair = ends.start;
+            let endPair = ends.end;
+            const originText = (document.getElementById('route-origin') || {}).value || '';
+            const destText = (document.getElementById('route-dest') || {}).value || '';
+            if (originText.trim()) {
+                startPair = await locateKeyword(originText);
+                if (!startPair) { toast('起点没有找到'); return; }
+            }
+            if (destText.trim()) {
+                endPair = await locateKeyword(destText);
+                if (!endPair) { toast('终点没有找到'); return; }
+            }
+            if (!startPair || !endPair) { toast('请先定位，或填一个终点'); return; }
+            markRouteMode(mode);
+            showMapSheet('route');
+            const start = new AMap.LngLat(startPair[0], startPair[1]);
+            const end = new AMap.LngLat(endPair[0], endPair[1]);
+            const plugin = mode === 'walk' ? 'AMap.Walking' : mode === 'ride' ? 'AMap.Riding' : mode === 'bus' ? 'AMap.Transfer' : 'AMap.Driving';
+            AMap.plugin(plugin, function() {
+                try {
+                    if (mode === 'drive') {
+                        const svc = new AMap.Driving({ policy: 0 });
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { toast('驾车路线暂时算不出来'); return; }
+                            drawPlanPath(pathFromRoute(route), formatRouteLabel('驾车', route.distance, route.time));
+                        });
+                    } else if (mode === 'walk') {
+                        const svc = new AMap.Walking();
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { toast('步行路线暂时算不出来'); return; }
+                            drawPlanPath(pathFromRoute(route), formatRouteLabel('步行', route.distance, route.time));
+                        });
+                    } else if (mode === 'ride') {
+                        const svc = new AMap.Riding();
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { toast('骑行路线暂时算不出来'); return; }
+                            drawPlanPath(pathFromRoute(route), formatRouteLabel('骑行', route.distance, route.time));
+                        });
+                    } else {
+                        const city = '全国';
+                        const svc = new AMap.Transfer({ city: city });
+                        svc.search(start, end, (status, result) => {
+                            const plan = status === 'complete' && result.plans && result.plans[0];
+                            if (!plan) { toast('公交路线暂时算不出来'); return; }
+                            const path = [];
+                            (plan.segments || []).forEach(seg => {
+                                const transit = seg.transit || {};
+                                (transit.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
+                                (seg.walking && seg.walking.steps || []).forEach(step => {
+                                    (step.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
+                                });
+                            });
+                            if (path.length < 2) path.push([start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
+                            drawPlanPath(path, formatRouteLabel('公交', plan.distance, plan.time));
+                        });
+                    }
+                } catch (err) {
+                    toast('这个路线服务暂时不可用');
+                }
+            });
+        }
+        function toggleTraffic() {
+            if (!map || typeof AMap === 'undefined') return;
+            AMap.plugin('AMap.TileLayer', function() {
+                try {
+                    if (!AMap.TileLayer || !AMap.TileLayer.Traffic) { toast('路况图层暂时不可用'); return; }
+                    if (!trafficLayer) trafficLayer = new AMap.TileLayer.Traffic({ zIndex: 10, autoRefresh: true });
+                    trafficOn = !trafficOn;
+                    if (trafficOn) map.add(trafficLayer); else map.remove(trafficLayer);
+                    document.getElementById('btn-traffic').classList.toggle('on', trafficOn);
+                } catch (e) { toast('路况图层暂时不可用'); }
+            });
+        }
+        function toggleSatellite() {
+            if (!map || typeof AMap === 'undefined') return;
+            AMap.plugin('AMap.TileLayer', function() {
+                try {
+                    if (!satelliteLayer) satelliteLayer = new AMap.TileLayer.Satellite({ zIndex: 2 });
+                    if (!roadNetLayer && AMap.TileLayer.RoadNet) roadNetLayer = new AMap.TileLayer.RoadNet({ zIndex: 3 });
+                    satelliteOn = !satelliteOn;
+                    if (satelliteOn) {
+                        map.add(satelliteLayer);
+                        if (roadNetLayer) map.add(roadNetLayer);
+                    } else {
+                        map.remove(satelliteLayer);
+                        if (roadNetLayer) map.remove(roadNetLayer);
+                    }
+                    const satBtn = document.getElementById('btn-satellite');
+                    satBtn.classList.toggle('on', satelliteOn);
+                    satBtn.textContent = satelliteOn ? '卫星' : '图层';
+                } catch (e) { toast('卫星图暂时不可用'); }
+            });
+        }
         function locateMe() {
             locateClickCount++;
             if (locateTimer) clearTimeout(locateTimer);
@@ -2051,11 +2378,13 @@
                 imgEl.src = data.photos[0].url;
                 imgEl.style.display = 'block';
             } else imgEl.style.display = 'none';
-            document.getElementById('poi-detail-modal').classList.remove('hidden');
+            const dest = document.getElementById('route-dest');
+            if (dest && data.name) dest.value = data.name;
+            showMapSheet('poi');
         }
         function closePoiModal() {
-            document.getElementById('poi-detail-modal').classList.add('hidden');
             selectedPoiData = null;
+            showMapSheet('home');
         }
 
         function toggleTripState() {
@@ -2223,6 +2552,7 @@
             const targetTrip = (previewTripIndex !== null) ? archivedTrips[previewTripIndex] : activeTrip;
             drawTripMap(targetTrip, activeTrip.isTravelling && previewTripIndex === null, previewTripIndex !== null);
             renderStatsPanel(targetTrip);
+            syncMapChrome();
         }
         function drawTripMap(trip, isTravellingActive, isPreviewMode) {
             if (!map) return;
@@ -2248,14 +2578,13 @@
                             });
                             map.add(polyline);
                             drivingRouteLines.push(polyline);
-                            map.setFitView([polyline]);
+                            fitMapTo([polyline]);
                         } else drawFallbackPolyline(trip);
                     }
                 );
             } else if (trip.points.length > 1) drawFallbackPolyline(trip);
             else if (trip.points.length === 1) {
-                map.setCenter([trip.points[0].lng, trip.points[0].lat]);
-                map.setZoom(16);
+                map.setZoomAndCenter(16, [trip.points[0].lng, trip.points[0].lat]);
             }
             const lastIdx = trip.points.length - 1;
             trip.points.forEach((p, index) => {
@@ -2281,6 +2610,7 @@
                 map.add(marker);
                 mapMarkers.push(marker);
             });
+            if (mapMarkers.length === 1) fitMapTo(mapMarkers);
         }
         function drawFallbackPolyline(trip) {
             if (!map) return;
@@ -2290,7 +2620,7 @@
             });
             map.add(polyline);
             drivingRouteLines.push(polyline);
-            map.setFitView([polyline]);
+            fitMapTo([polyline]);
         }
 
         function tripStartDate(trip) {
@@ -2368,7 +2698,7 @@
                 card.classList.add('hidden');
                 card.style.display = 'none';
                 const dockSummary = document.getElementById('trip-dock-summary');
-                if (dockSummary) dockSummary.textContent = '展开看打卡和归档';
+                if (dockSummary) dockSummary.textContent = '还没开始。点「开始旅行」，再点地图打卡';
                 return;
             }
             card.classList.remove('hidden');
@@ -2397,7 +2727,10 @@
             if (p.budget != null && !p.end) shortLine += ' · 未设结束日';
             const summaryText = tripDetailsOpen ? lines.map(esc).join('<br>') : esc(shortLine);
             const dockSummary = document.getElementById('trip-dock-summary');
-            if (dockSummary) dockSummary.textContent = shortLine;
+            if (dockSummary) {
+                const cue = (activeTrip && activeTrip.isTravelling && previewTripIndex === null) ? ' · 点地图或搜索打卡' : '';
+                dockSummary.textContent = shortLine + cue;
+            }
             let bar = '';
             if (p.budget != null) {
                 const ratio = p.budget > 0 ? Math.min(1, p.spent / p.budget) : (p.spent > 0 ? 1 : 0);
@@ -2460,7 +2793,7 @@
                 const lng = Number(p.lng);
                 return '<div onclick="openModal(' + lat + ', ' + lng + ', ' + i + ')" class="px-3 py-2 flex justify-between items-center cursor-pointer active:bg-black/5 transition">' +
                     '<div class="truncate pr-2">' +
-                        '<div class="font-medium text-xs truncate flex items-center gap-1.5" style="color:#1e293b;">' +
+                        '<div class="font-medium text-xs truncate flex items-center gap-1.5 theme-text-main">' +
                             '<span class="w-4 h-4 rounded-full bg-blue-500/15 text-blue-600 font-bold text-[10px] flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
                             '<span class="truncate">' + esc(p.name || '') + '</span>' +
                         '</div>' +
@@ -2492,6 +2825,8 @@
             const label = document.getElementById('trip-dock-toggle');
             if (body) body.style.display = tripDockOpen ? 'block' : 'none';
             if (label) label.textContent = tripDockOpen ? '收起' : '展开';
+            syncMapChrome();
+            if (map && (mapMarkers.length || planOverlays.length)) fitMapTo(planOverlays.length ? planOverlays : mapMarkers);
         }
         function toggleArchivePanel() {
             archiveOpen = !archiveOpen;
