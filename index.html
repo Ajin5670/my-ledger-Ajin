@@ -73,8 +73,13 @@
         .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; }
         .bar-fill.over { background: #ef4444; }
         .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; }
-        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 14px; font-weight: 800; font-size: 18px; padding: 11px 0; touch-action: manipulation; }
+        .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 12px; font-weight: 800; font-size: 17px; padding: 7px 0; touch-action: manipulation; }
+        .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 4px 2px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); font-size: 10px; font-weight: 700; line-height: 1.15; }
+        .cat-chip .emo { font-size: 18px; line-height: 1; }
+        .cat-chip.active { border-color: var(--accent-color); color: var(--accent-color); background: rgba(37, 99, 235, 0.1); }
+        .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+        .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
         .kp-btn:active { transform: scale(0.97); }
         .sheet { max-height: 86vh; overflow-y: auto; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
@@ -125,79 +130,47 @@
     <main class="flex-1 relative overflow-hidden">
         
         <!-- Tab 1: 日常记账 -->
-        <div id="tab-daily" class="h-full overflow-y-auto p-4 space-y-4 pb-24 max-w-lg mx-auto">
+        <div id="tab-daily" class="h-full overflow-y-auto px-3 pt-2 space-y-2 pb-20 max-w-lg mx-auto">
 
-            <div class="theme-card-bg p-4 rounded-3xl shadow-sm border space-y-2.5">
+            <button type="button" id="month-strip" onclick="openMonthSheet()" class="w-full theme-card-bg rounded-2xl border shadow-sm px-3 py-2 flex items-center gap-2 text-left">
+                <span id="strip-label" class="text-sm font-black theme-text-main shrink-0">本月</span>
+                <span id="strip-expense" class="text-[11px] font-bold sum-num truncate" style="color: var(--accent-color);">支 ￥0.00</span>
+                <span id="strip-income" class="text-[11px] font-bold income-amt sum-num truncate">收 ￥0.00</span>
+                <span id="strip-balance" class="text-[11px] font-bold sum-num truncate theme-text-sub">余 ￥0.00</span>
+                <span id="strip-hint" class="mini-btn ml-auto shrink-0">明细</span>
+            </button>
+
+            <div id="entry-composer" class="theme-card-bg p-3 rounded-3xl shadow-sm border space-y-2">
                 <div class="flex justify-between items-center gap-2">
-                    <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font">本月概览</div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" class="mini-btn" onclick="exportAppData()">导出</button>
-                        <button type="button" class="mini-btn" onclick="triggerImport()">导入</button>
-                        <input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppData(event)">
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div>
-                        <div class="text-[10px] theme-text-sub">支出</div>
-                        <div id="sum-expense" class="text-[15px] font-black sum-num" style="color: var(--accent-color);">￥0.00</div>
-                    </div>
-                    <div>
-                        <div class="text-[10px] theme-text-sub">收入</div>
-                        <div id="sum-income" class="text-[15px] font-black sum-num income-amt">￥0.00</div>
-                    </div>
-                    <div>
-                        <div class="text-[10px] theme-text-sub">结余</div>
-                        <div id="sum-balance" class="text-[15px] font-black sum-num">￥0.00</div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-bold theme-text-sub shrink-0">支出预算</span>
-                    <input id="month-budget-input" type="text" inputmode="decimal" autocomplete="off" placeholder="可选" onfocus="markBudgetEdit()" onchange="commitMonthBudget()" onblur="commitMonthBudget()" class="w-24 text-sm font-bold focus:outline-none bg-transparent theme-text-main border-b" style="border-color: var(--border-color);">
-                    <span id="budget-status" class="text-[11px] theme-text-sub truncate">不填则不限额</span>
-                </div>
-                <div id="budget-bar-wrap" class="bar-track hidden" style="display:none;"><div id="budget-bar-fill" class="bar-fill"></div></div>
-                <div id="cat-bars" class="space-y-1"></div>
-            </div>
-
-            <div class="theme-card-bg p-5 rounded-3xl shadow-sm border space-y-3">
-                <div class="flex justify-between items-center gap-2" style="flex-wrap: wrap;">
-                    <label class="text-xs font-bold theme-text-sub uppercase tracking-wider cute-title-font">🎈 分类选择 🎈</label>
+                    <span id="amount-label" class="text-[11px] font-bold theme-text-sub">支出</span>
                     <div class="seg" id="type-seg">
                         <button type="button" id="type-btn-expense" onclick="setRecordType('expense')">支出</button>
                         <button type="button" id="type-btn-income" onclick="setRecordType('income')">收入</button>
                     </div>
                 </div>
-                <div id="expense-cat-grid" class="grid grid-cols-3 gap-2.5">
-                    <button type="button" onclick="toggleMainCategory('餐饮')" id="cat-btn-餐饮" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🍔 餐饮</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button type="button" onclick="toggleMainCategory('交通')" id="cat-btn-交通" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🚗 交通</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button type="button" onclick="toggleMainCategory('购物')" id="cat-btn-购物" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🛍️ 购物</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button type="button" onclick="toggleMainCategory('门票')" id="cat-btn-门票" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🎫 门票</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button type="button" onclick="toggleMainCategory('住宿')" id="cat-btn-住宿" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>🏨 住宿</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
-                    <button type="button" onclick="toggleMainCategory('other')" id="cat-btn-other" class="cat-btn py-3 rounded-2xl border font-semibold text-sm transition flex flex-col items-center justify-center gap-0.5"><span>📦 其他</span><span class="text-[9px] opacity-60">▼ 细分</span></button>
+                <div id="expense-cat-grid" class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="toggleMainCategory('餐饮')" id="cat-btn-餐饮" class="cat-btn cat-chip"><span class="emo">🍔</span><span>餐饮</span></button>
+                    <button type="button" onclick="toggleMainCategory('交通')" id="cat-btn-交通" class="cat-btn cat-chip"><span class="emo">🚗</span><span>交通</span></button>
+                    <button type="button" onclick="toggleMainCategory('购物')" id="cat-btn-购物" class="cat-btn cat-chip"><span class="emo">🛍️</span><span>购物</span></button>
+                    <button type="button" onclick="toggleMainCategory('门票')" id="cat-btn-门票" class="cat-btn cat-chip"><span class="emo">🎫</span><span>门票</span></button>
+                    <button type="button" onclick="toggleMainCategory('住宿')" id="cat-btn-住宿" class="cat-btn cat-chip"><span class="emo">🏨</span><span>住宿</span></button>
+                    <button type="button" onclick="toggleMainCategory('other')" id="cat-btn-other" class="cat-btn cat-chip"><span class="emo">📦</span><span>其他</span></button>
                 </div>
-                <div id="income-cat-grid" class="hidden grid grid-cols-2 gap-2" style="display:none;">
-                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('💰 工资')">💰 工资</button>
-                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('💵 零花')">💵 零花</button>
-                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('↩️ 退款')">↩️ 退款</button>
-                    <button type="button" class="sub-item-btn income-btn px-3 py-2 rounded-xl border text-xs font-semibold theme-card-bg theme-text-main" onclick="selectIncomeCategory('📦 其他')">📦 其他</button>
+                <div id="income-cat-grid" class="hidden grid grid-cols-4 gap-1.5" style="display:none;">
+                    <button type="button" class="cat-chip income-btn" data-sub="💰 工资" onclick="selectIncomeCategory('💰 工资')"><span class="emo">💰</span><span>工资</span></button>
+                    <button type="button" class="cat-chip income-btn" data-sub="💵 零花" onclick="selectIncomeCategory('💵 零花')"><span class="emo">💵</span><span>零花</span></button>
+                    <button type="button" class="cat-chip income-btn" data-sub="↩️ 退款" onclick="selectIncomeCategory('↩️ 退款')"><span class="emo">↩️</span><span>退款</span></button>
+                    <button type="button" class="cat-chip income-btn" data-sub="📦 其他" onclick="selectIncomeCategory('📦 其他')"><span class="emo">📦</span><span>其他</span></button>
                 </div>
-
-                <div id="sub-category-box" class="hidden p-3 rounded-2xl border theme-card-bg space-y-1.5 transition-all duration-300" style="background-color: rgba(0,0,0,0.015);">
-                    <div class="text-[10px] font-bold theme-text-sub flex justify-between items-center px-1">
-                        <span id="sub-cat-title">点击选择细分项目：</span>
-                        <button type="button" onclick="closeSubCatBox()" class="text-xs text-gray-400 font-bold">✕ 收起</button>
-                    </div>
-                    <div id="sub-category-items" class="flex flex-wrap gap-2 pt-1"></div>
+                <div id="sub-category-box" class="hidden" style="display:none;">
+                    <div id="sub-category-items" class="sub-scroll"></div>
                 </div>
-            </div>
-
-            <div class="theme-card-bg p-5 rounded-3xl shadow-sm border">
-                <label id="amount-label" class="block text-xs font-bold theme-text-sub uppercase tracking-wider mb-1 cute-title-font">✨ 支出金额 ✨</label>
-                <div class="flex items-center space-x-2 border-b pb-2">
-                    <span class="text-3xl font-bold theme-text-sub">￥</span>
-                    <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="daily-amount" placeholder="0.00" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full text-3xl font-extrabold focus:outline-none bg-transparent" style="color: var(--accent-color);">
+                <div class="flex items-center gap-2 border-b pb-1">
+                    <span class="text-2xl font-bold theme-text-sub">￥</span>
+                    <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="daily-amount" placeholder="0.00" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full text-2xl font-extrabold focus:outline-none bg-transparent" style="color: var(--accent-color);">
+                    <input type="text" id="daily-note" placeholder="备注" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-28 shrink-0 focus:outline-none text-xs px-2 py-1.5 rounded-xl border theme-card-bg theme-text-main">
                 </div>
-                <div class="kp-grid pt-3" onmousedown="event.preventDefault()">
+                <div class="kp-grid" onmousedown="event.preventDefault()">
                     <button type="button" class="kp-btn" onclick="keypadPress('1')">1</button>
                     <button type="button" class="kp-btn" onclick="keypadPress('2')">2</button>
                     <button type="button" class="kp-btn" onclick="keypadPress('3')">3</button>
@@ -211,16 +184,10 @@
                     <button type="button" class="kp-btn" onclick="keypadPress('0')">0</button>
                     <button type="button" class="kp-btn" onclick="keypadPress('del')">⌫</button>
                 </div>
+                <button type="button" id="save-daily-btn" onclick="saveDaily()" class="w-full text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition cute-title-font text-sm tracking-wide" style="background-color: var(--accent-color);">
+                    保存记账
+                </button>
             </div>
-
-            <div class="theme-card-bg p-5 rounded-3xl shadow-sm border">
-                <label class="block text-xs font-bold theme-text-sub uppercase tracking-wider mb-2 cute-title-font">📝 备注说明 📝</label>
-                <input type="text" id="daily-note" placeholder="写点好玩的备注..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveDaily();}" class="w-full focus:outline-none text-sm p-3 rounded-2xl border theme-card-bg theme-text-main">
-            </div>
-
-            <button type="button" onclick="saveDaily()" class="w-full text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition cute-title-font text-base tracking-wide" style="background-color: var(--accent-color);">
-                ✨ 保存记账 ✨
-            </button>
 
             <div class="theme-card-bg p-5 rounded-3xl shadow-sm border space-y-3">
                 <div class="flex justify-between items-center gap-2">
@@ -279,7 +246,7 @@
                             <button onclick="toggleSearchBox()" class="text-xs text-gray-400 font-bold px-2">✕</button>
                         </div>
                         <button onclick="toggleSearchBox()" class="px-3 py-1.5 rounded-xl shadow border text-xs font-semibold theme-text-main flex items-center gap-1.5 active:scale-95 transition" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
-                            <span>🔍</span> <span>搜索目的地(直接定位)...</span>
+                            <span>🔍</span> <span>搜索</span>
                         </button>
                     </div>
                 </div>
@@ -297,12 +264,14 @@
 
             <div id="map" class="w-full h-full z-0"></div>
 
-            <div class="absolute bottom-14 left-3 right-3 z-20 p-2.5 rounded-2xl border max-h-28 overflow-y-auto shadow-xl" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
-                <div class="text-xs font-bold theme-text-main mb-1 flex items-center justify-between cute-title-font">
-                    <span>📜 归档历史行程</span>
-                    <span class="text-[10px] theme-text-sub font-normal">点击【查看】定位并缩放</span>
+            <div id="archive-panel" class="absolute bottom-14 left-3 right-3 z-20 p-2 rounded-2xl border shadow-xl" style="background-color: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255, 255, 255, 0.4);">
+                <button type="button" onclick="toggleArchivePanel()" class="w-full text-xs font-bold theme-text-main flex items-center justify-between cute-title-font">
+                    <span>📜 归档行程</span>
+                    <span id="archive-count" class="text-[10px] theme-text-sub font-normal">展开</span>
+                </button>
+                <div id="archive-body" class="hidden max-h-32 overflow-y-auto mt-1.5" style="display:none;">
+                    <div id="archived-trips-list" class="space-y-1.5 text-xs"></div>
                 </div>
-                <div id="archived-trips-list" class="space-y-1.5 text-xs"></div>
             </div>
         </div>
     </main>
@@ -462,6 +431,42 @@
         </div>
     </div>
 
+    <div id="month-sheet" class="fixed inset-0 modal-overlay hidden" style="display:none; z-index:70; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='month-sheet')closeMonthSheet()">
+        <div class="theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center gap-2">
+                <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font">本月明细</div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" class="mini-btn" onclick="exportAppData()">导出</button>
+                    <button type="button" class="mini-btn" onclick="triggerImport()">导入</button>
+                    <button type="button" class="mini-btn" onclick="closeMonthSheet()">收起</button>
+                    <input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppData(event)">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <div class="text-[10px] theme-text-sub">支出</div>
+                    <div id="sum-expense" class="text-[15px] font-black sum-num" style="color: var(--accent-color);">￥0.00</div>
+                </div>
+                <div>
+                    <div class="text-[10px] theme-text-sub">收入</div>
+                    <div id="sum-income" class="text-[15px] font-black sum-num income-amt">￥0.00</div>
+                </div>
+                <div>
+                    <div class="text-[10px] theme-text-sub">结余</div>
+                    <div id="sum-balance" class="text-[15px] font-black sum-num">￥0.00</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold theme-text-sub shrink-0">支出预算</span>
+                <input id="month-budget-input" type="text" inputmode="decimal" autocomplete="off" placeholder="可选" onfocus="markBudgetEdit()" onchange="commitMonthBudget()" onblur="commitMonthBudget()" class="w-24 text-sm font-bold focus:outline-none bg-transparent theme-text-main border-b" style="border-color: var(--border-color);">
+                <span id="budget-status" class="text-[11px] theme-text-sub truncate">不填则不限额</span>
+            </div>
+            <div id="budget-bar-wrap" class="bar-track hidden" style="display:none;"><div id="budget-bar-fill" class="bar-fill"></div></div>
+            <div id="cat-bars" class="space-y-1"></div>
+            <p class="text-[10px] theme-text-sub">预算只和支出比。导出的是这台设备上的全部记账和行程。</p>
+        </div>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -549,6 +554,7 @@
         let choiceResolver = null;
         let tripSetupContext = null;
         let tripDetailsOpen = false;
+        let archiveOpen = false;
         let routeToken = 0;
         let toastTimer = null;
 
@@ -923,10 +929,7 @@
                 activeBtn.style.color = 'var(--accent-color)';
                 activeBtn.style.backgroundColor = 'rgba(37, 99, 235, 0.1)';
             }
-            const titleEl = document.getElementById('sub-cat-title');
             const itemsEl = document.getElementById('sub-category-items');
-            const displayName = mainCat === 'other' ? '其他' : mainCat;
-            titleEl.textContent = '点击选择【' + displayName + '】的细分类型：';
             const subItems = subCategoriesMap[mainCat] || [];
             if (userChosenSub[mainCat] && subItems.includes(userChosenSub[mainCat])) currentSubCat = userChosenSub[mainCat];
             else if (mainCat === '餐饮') currentSubCat = suggestMealSub();
@@ -934,8 +937,10 @@
             currentCategory = categoryString('expense', mainCat, currentSubCat);
             itemsEl.innerHTML = subItems.map(item => {
                 const on = item === currentSubCat;
-                return '<button type="button" onclick="selectSubCategory(\'' + mainCat + '\', \'' + item + '\')" class="sub-item-btn px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + item + '</button>';
+                return '<button type="button" onclick="selectSubCategory(\'' + mainCat + '\', \'' + item + '\')" class="sub-item-btn border theme-card-bg theme-text-main ' + (on ? 'active' : '') + '">' + item + '</button>';
             }).join('');
+            const activeSub = itemsEl.querySelector('.sub-item-btn.active');
+            if (activeSub) itemsEl.scrollLeft = Math.max(0, activeSub.offsetLeft - 8);
             setShown('sub-category-box', true, 'block');
         }
         function selectSubCategory(mainCat, subItem) {
@@ -953,7 +958,7 @@
             currentSubCat = sub;
             currentCategory = categoryString('income', '收入', sub);
             document.querySelectorAll('#income-cat-grid .income-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.textContent.trim() === sub);
+                btn.classList.toggle('active', btn.getAttribute('data-sub') === sub);
             });
         }
         function closeSubCatBox() {
@@ -966,7 +971,7 @@
             document.getElementById('type-btn-expense').classList.toggle('active', recordType === 'expense');
             document.getElementById('type-btn-income').classList.toggle('active', recordType === 'income');
             const amountLabel = document.getElementById('amount-label');
-            if (amountLabel) amountLabel.textContent = recordType === 'income' ? '✨ 收入金额 ✨' : '✨ 支出金额 ✨';
+            if (amountLabel) amountLabel.textContent = recordType === 'income' ? '收入' : '支出';
             applyAmountColor();
             if (recordType === 'income') {
                 setShown('expense-cat-grid', false);
@@ -1238,22 +1243,35 @@
             });
             document.getElementById('sum-expense').textContent = yuan(expenseSum);
             document.getElementById('sum-income').textContent = yuan(incomeSum);
+            const stripLabel = document.getElementById('strip-label');
+            if (stripLabel) stripLabel.textContent = Number(month) + '月';
+            const stripExp = document.getElementById('strip-expense');
+            if (stripExp) stripExp.textContent = '支 ' + yuan(expenseSum);
+            const stripInc = document.getElementById('strip-income');
+            if (stripInc) stripInc.textContent = '收 ' + yuan(incomeSum);
             const balance = incomeSum - expenseSum;
             const balEl = document.getElementById('sum-balance');
             balEl.textContent = (balance < 0 ? '-' : '') + yuan(Math.abs(balance));
             balEl.className = 'text-[15px] font-black sum-num' + (balance < 0 ? ' over-amt' : balance > 0 ? ' income-amt' : '');
             balEl.style.color = balance === 0 ? 'var(--text-primary)' : '';
+            const stripBal = document.getElementById('strip-balance');
+            if (stripBal) {
+                stripBal.textContent = '余 ' + (balance < 0 ? '-' : '') + yuan(Math.abs(balance));
+                stripBal.className = 'text-[11px] font-bold sum-num truncate ' + (balance < 0 ? 'over-amt' : balance > 0 ? 'income-amt' : 'theme-text-sub');
+            }
             syncBudgetInput(ym);
             const budget = monthlyBudgets[ym];
             const hasBudget = budget === 0 || !!budget;
             const status = document.getElementById('budget-status');
             const barWrap = document.getElementById('budget-bar-wrap');
             const fill = document.getElementById('budget-bar-fill');
+            const stripHint = document.getElementById('strip-hint');
             if (!hasBudget) {
                 status.textContent = '不填则不限额';
                 status.className = 'text-[11px] theme-text-sub truncate';
                 barWrap.classList.add('hidden');
                 barWrap.style.display = 'none';
+                if (stripHint) stripHint.textContent = '明细';
             } else {
                 const over = expenseSum > Number(budget) + 0.001;
                 const left = Number(budget) - expenseSum;
@@ -1264,6 +1282,7 @@
                 barWrap.style.display = 'block';
                 fill.style.width = Math.round(ratio * 100) + '%';
                 fill.classList.toggle('over', over);
+                if (stripHint) stripHint.textContent = over ? '超支' : (Math.round(ratio * 100) + '%');
             }
             const box = document.getElementById('cat-bars');
             const totals = [];
@@ -1296,6 +1315,8 @@
                     '</div>';
             }).join('');
         }
+        function openMonthSheet() { showModal('month-sheet'); }
+        function closeMonthSheet() { hideModal('month-sheet'); }
         function renderCalendarLedger() {
             try {
                 renderCalendarLedgerInner();
@@ -2192,6 +2213,11 @@
             if (p.perDay != null && p.perDay >= 0 && p.daysLeft > 0) bits.push('建议每日 ' + yuan(p.perDay));
             if (p.budget != null && !p.end) bits.push('填结束日期可估算每日额度');
             if (bits.length) lines.push(bits.join(' · '));
+            let shortLine = p.budget == null ? ('已花 ' + yuan(p.spent)) : (p.over ? ('超支 ' + yuan(p.spent - p.budget)) : ('剩 ' + yuan(p.remaining)));
+            if (p.start && p.end && p.elapsed && p.daysLeft !== 0) shortLine += ' · ' + p.elapsed + '/' + (diffDays(p.start, p.end) + 1) + '天';
+            if (p.perDay != null && p.perDay >= 0 && p.daysLeft > 0) shortLine += ' · 日均 ' + yuan(p.perDay);
+            if (p.budget != null && !p.end) shortLine += ' · 未设结束日';
+            const summaryText = tripDetailsOpen ? lines.map(esc).join('<br>') : esc(shortLine);
             let bar = '';
             if (p.budget != null) {
                 const ratio = p.budget > 0 ? Math.min(1, p.spent / p.budget) : (p.spent > 0 ? 1 : 0);
@@ -2218,7 +2244,7 @@
             }
             document.getElementById('trip-budget-body').innerHTML =
                 '<div class="flex justify-between items-start gap-2">' +
-                    '<div style="min-width:0;flex:1;' + (p.over ? 'color:#dc2626;font-weight:800;' : '') + '">' + lines.map(esc).join('<br>') + '</div>' +
+                    '<div style="min-width:0;flex:1;' + (p.over ? 'color:#dc2626;font-weight:800;' : '') + '">' + summaryText + '</div>' +
                     '<div class="flex gap-1 shrink-0">' +
                         '<button type="button" class="mini-btn" onclick="toggleTripDetails(event)">' + (tripDetailsOpen ? '收起' : '明细') + '</button>' +
                         '<button type="button" class="mini-btn" onclick="openBudgetEditor()">改预算</button>' +
@@ -2278,8 +2304,20 @@
             updateTripUI();
             renderArchivedTrips();
         }
+        function toggleArchivePanel() {
+            archiveOpen = !archiveOpen;
+            const body = document.getElementById('archive-body');
+            if (!body) return;
+            body.style.display = archiveOpen ? 'block' : 'none';
+            body.classList.toggle('hidden', !archiveOpen);
+            const countEl = document.getElementById('archive-count');
+            if (countEl && archiveOpen) countEl.textContent = '收起';
+            else if (countEl) countEl.textContent = archivedTrips.length ? (archivedTrips.length + ' 条') : '暂无';
+        }
         function renderArchivedTrips() {
             const listEl = document.getElementById('archived-trips-list');
+            const countEl = document.getElementById('archive-count');
+            if (countEl && !archiveOpen) countEl.textContent = archivedTrips.length ? (archivedTrips.length + ' 条') : '暂无';
             if (!listEl) return;
             if (!archivedTrips.length) {
                 listEl.innerHTML = '<div class="theme-text-sub text-xs">暂无历史归档行程</div>';
