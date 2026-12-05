@@ -331,15 +331,25 @@
                         <span id="sheet-results-title" class="text-sm font-bold cute-title-font theme-text-main">搜索结果</span>
                         <button type="button" class="text-xs theme-text-sub" onclick="showMapSheet('home')">返回</button>
                     </div>
-                    <div id="poi-focus" class="mb-2">
-                        <div id="poi-focus-name" class="font-bold text-sm theme-text-main truncate cute-title-font">地点</div>
-                        <div id="poi-focus-addr" class="text-[11px] theme-text-sub truncate"></div>
-                        <div class="flex gap-2 mt-2">
-                            <button type="button" class="flex-1 text-white font-bold py-2 rounded-2xl text-sm" style="background-color: var(--accent-color);" onclick="checkInFocusedPlace()">打卡</button>
-                            <button type="button" class="flex-1 font-bold py-2 rounded-2xl text-sm border theme-text-main" onclick="ledgerFromPlace()">记一笔</button>
+                    <div id="poi-focus" class="mb-2 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div id="poi-focus-name" class="font-bold text-sm theme-text-main truncate cute-title-font">地点</div>
+                                <div id="poi-focus-addr" class="text-[11px] theme-text-sub truncate"></div>
+                            </div>
+                            <button type="button" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border theme-text-main" onclick="ledgerFromPlace()">记一笔</button>
                         </div>
+                        <div id="goto-from" class="text-[11px] theme-text-sub">从地图中心出发</div>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" class="map-tool" data-route="drive" onclick="planPlaceRoute('drive')">驾车</button>
+                            <button type="button" class="map-tool" data-route="bus" onclick="planPlaceRoute('bus')">公交</button>
+                            <button type="button" class="map-tool" data-route="walk" onclick="planPlaceRoute('walk')">步行</button>
+                            <button type="button" class="map-tool" data-route="ride" onclick="planPlaceRoute('ride')">骑行</button>
+                        </div>
+                        <div id="goto-summary" class="theme-text-sub text-sm">正在规划路线…</div>
+                        <button type="button" id="goto-checkin" class="text-xs font-bold px-3 py-1.5 rounded-full border theme-text-main" onclick="checkInFocusedPlace()">打卡</button>
                     </div>
-                    <div id="poi-results" class="max-h-36 overflow-y-auto text-xs"></div>
+                    <div id="poi-results" class="max-h-24 overflow-y-auto text-xs"></div>
                 </div>
 
                 <div id="sheet-poi" class="hidden p-3 space-y-2" style="display:none;">
@@ -675,6 +685,9 @@
         let searchCityToken = 0;
         let searchCityTimer = null;
         let focusedPoiIndex = 0;
+        let pinnedRouteStart = null;
+        let placeRouteMode = 'drive';
+        let routePlanToken = 0;
         let drivingService = null;
         let geocoder = null;
         let locateClickCount = 0;
@@ -1922,6 +1935,20 @@
                 try { map.panBy(0, dy); } catch (e) {}
             }
         }
+        function captureRouteOrigin() {
+            if (myLocationMarker) {
+                const pos = myLocationMarker.getPosition();
+                return [pos.getLng(), pos.getLat()];
+            }
+            if (map) {
+                const c = map.getCenter();
+                return [c.getLng(), c.getLat()];
+            }
+            return [104.0668, 30.5728];
+        }
+        function rememberRouteOrigin() {
+            pinnedRouteStart = captureRouteOrigin();
+        }
         function focusSearchPlace(p) {
             if (!p) return;
             selectedPoiData = p;
@@ -1931,6 +1958,13 @@
             const addrEl = document.getElementById('poi-focus-addr');
             if (nameEl) nameEl.textContent = p.name || '地点';
             if (addrEl) addrEl.textContent = p.address || '';
+            const fromEl = document.getElementById('goto-from');
+            if (fromEl) fromEl.textContent = myLocationMarker ? '从我的位置出发' : '从地图中心出发';
+            const checkin = document.getElementById('goto-checkin');
+            if (checkin) {
+                const travelling = !!(activeTrip && activeTrip.isTravelling && previewTripIndex === null);
+                checkin.classList.toggle('hidden', !travelling);
+            }
             showSearchMarker(p);
             revealSearchPoint(p.lng, p.lat);
         }
@@ -1951,6 +1985,7 @@
         function runPlaceSearch(keyword) {
             const word = (keyword || '').trim();
             closeSearchSuggestions();
+            rememberRouteOrigin();
             if (!word || !map || !placeSearch) { toast('地图还没准备好'); return Promise.resolve(); }
             return ensureSearchCity().then(() => new Promise(resolve => {
                 placeSearch.search(word, (status, result) => {
@@ -2005,15 +2040,15 @@
                     const poi = e.poi || {};
                     const loc = poi.location;
                     if (loc && loc.lng != null && loc.lat != null) {
-                        openPoiModal({
+                        rememberRouteOrigin();
+                        showPoiResults([{
                             name: poi.name,
                             type: poi.type || '目标地点',
                             address: poi.address || poi.district || '暂无详细地址',
                             tel: poi.tel || '暂无电话',
-                            lat: loc.lat,
-                            lng: loc.lng,
+                            location: loc,
                             photos: poi.photos || []
-                        });
+                        }]);
                         closeSearchSuggestions();
                     } else if (poi.name) {
                         runPlaceSearch(String(poi.name));
@@ -2132,16 +2167,20 @@
             if (heading) heading.textContent = title || '搜索结果';
             focusedPoiIndex = 0;
             renderPoiResultList();
+            if (!pinnedRouteStart) pinnedRouteStart = captureRouteOrigin();
             showMapSheet('results');
             focusSearchPlace(poiCache[0]);
+            planPlaceRoute('drive');
         }
         function choosePoi(i) {
             const p = poiCache[i];
             if (!p || !map) return;
             focusedPoiIndex = i;
             renderPoiResultList();
+            if (!pinnedRouteStart) pinnedRouteStart = captureRouteOrigin();
             if (document.getElementById('sheet-results').style.display === 'none') showMapSheet('results');
             focusSearchPlace(p);
+            planPlaceRoute(placeRouteMode || 'drive');
         }
         function ledgerFromPlace() {
             if (!selectedPoiData) return;
@@ -2155,6 +2194,7 @@
         function toggleNearby() { showMapSheet('nearby'); }
         function searchNearby(keyword) {
             if (!map || !placeSearch) { toast('地图还没准备好'); return; }
+            rememberRouteOrigin();
             const center = map.getCenter();
             placeSearch.searchNearBy(keyword, center, 2000, (status, result) => {
                 const pois = status === 'complete' && result.poiList && result.poiList.pois ? result.poiList.pois : [];
@@ -2213,11 +2253,15 @@
         function clearPlanRoute() {
             wipePlanOverlays();
             markRouteMode('');
-            const summary = document.getElementById('route-summary');
-            if (summary) {
-                summary.textContent = '路线已清除';
-                summary.className = 'theme-text-sub';
-            }
+            setRouteSummary('路线已清除', false);
+        }
+        function setRouteSummary(text, strong) {
+            ['route-summary', 'goto-summary'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text;
+                el.className = strong ? 'theme-text-main font-bold text-sm' : 'theme-text-sub text-sm';
+            });
         }
         function drawPlanPath(path, label) {
             if (!map || !path || path.length < 2) { toast('没有画出路线'); return; }
@@ -2228,12 +2272,76 @@
             });
             map.add(line);
             planOverlays.push(line);
-            fitMapTo([line]);
-            const summary = document.getElementById('route-summary');
-            if (summary) {
-                summary.textContent = label;
-                summary.className = 'theme-text-main font-bold text-sm';
-            }
+            const overlays = [line];
+            if (searchMarker) overlays.push(searchMarker);
+            fitMapTo(overlays);
+            setRouteSummary(label, true);
+        }
+        function computeRoute(mode, startPair, endPair) {
+            if (!map || typeof AMap === 'undefined') { toast('地图还没准备好'); return; }
+            if (!startPair || !endPair) { toast('请先定位，或填一个终点'); return; }
+            const token = ++routePlanToken;
+            markRouteMode(mode);
+            setRouteSummary('正在规划路线…', false);
+            const start = new AMap.LngLat(startPair[0], startPair[1]);
+            const end = new AMap.LngLat(endPair[0], endPair[1]);
+            const plugin = mode === 'walk' ? 'AMap.Walking' : mode === 'ride' ? 'AMap.Riding' : mode === 'bus' ? 'AMap.Transfer' : 'AMap.Driving';
+            const fail = (msg) => { if (token === routePlanToken) toast(msg); };
+            const finish = (path, label) => { if (token === routePlanToken) drawPlanPath(path, label); };
+            AMap.plugin(plugin, function() {
+                try {
+                    if (mode === 'drive') {
+                        const svc = new AMap.Driving({ policy: 0 });
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { fail('驾车路线暂时算不出来'); return; }
+                            finish(pathFromRoute(route), formatRouteLabel('驾车', route.distance, route.time));
+                        });
+                    } else if (mode === 'walk') {
+                        const svc = new AMap.Walking();
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { fail('步行路线暂时算不出来'); return; }
+                            finish(pathFromRoute(route), formatRouteLabel('步行', route.distance, route.time));
+                        });
+                    } else if (mode === 'ride') {
+                        const svc = new AMap.Riding();
+                        svc.search(start, end, (status, result) => {
+                            const route = status === 'complete' && result.routes && result.routes[0];
+                            if (!route) { fail('骑行路线暂时算不出来'); return; }
+                            finish(pathFromRoute(route), formatRouteLabel('骑行', route.distance, route.time));
+                        });
+                    } else {
+                        const svc = new AMap.Transfer({ city: '全国' });
+                        svc.search(start, end, (status, result) => {
+                            const plan = status === 'complete' && result.plans && result.plans[0];
+                            if (!plan) { fail('公交路线暂时算不出来'); return; }
+                            const path = [];
+                            (plan.segments || []).forEach(seg => {
+                                const transit = seg.transit || {};
+                                (transit.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
+                                (seg.walking && seg.walking.steps || []).forEach(step => {
+                                    (step.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
+                                });
+                            });
+                            if (path.length < 2) path.push([start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
+                            finish(path, formatRouteLabel('公交', plan.distance, plan.time));
+                        });
+                    }
+                } catch (err) {
+                    fail('这个路线服务暂时不可用');
+                }
+            });
+        }
+        function planPlaceRoute(mode) {
+            placeRouteMode = mode || 'drive';
+            const startPair = pinnedRouteStart || captureRouteOrigin();
+            pinnedRouteStart = startPair;
+            const p = selectedPoiData;
+            if (!p || p.lng == null || p.lat == null) { toast('还没有终点'); return; }
+            const fromEl = document.getElementById('goto-from');
+            if (fromEl) fromEl.textContent = myLocationMarker ? '从我的位置出发' : '从地图中心出发';
+            computeRoute(placeRouteMode, startPair, [p.lng, p.lat]);
         }
         function pathFromRoute(route) {
             const path = [];
@@ -2257,62 +2365,20 @@
             if (originText.trim()) {
                 startPair = await locateKeyword(originText);
                 if (!startPair) { toast('起点没有找到'); return; }
+            } else if (pinnedRouteStart) {
+                startPair = pinnedRouteStart;
             }
             if (destText.trim()) {
-                endPair = await locateKeyword(destText);
-                if (!endPair) { toast('终点没有找到'); return; }
+                const samePlace = selectedPoiData && selectedPoiData.name === destText.trim() && selectedPoiData.lng != null;
+                if (samePlace) endPair = [selectedPoiData.lng, selectedPoiData.lat];
+                else {
+                    endPair = await locateKeyword(destText);
+                    if (!endPair) { toast('终点没有找到'); return; }
+                }
             }
             if (!startPair || !endPair) { toast('请先定位，或填一个终点'); return; }
-            markRouteMode(mode);
             showMapSheet('route');
-            const start = new AMap.LngLat(startPair[0], startPair[1]);
-            const end = new AMap.LngLat(endPair[0], endPair[1]);
-            const plugin = mode === 'walk' ? 'AMap.Walking' : mode === 'ride' ? 'AMap.Riding' : mode === 'bus' ? 'AMap.Transfer' : 'AMap.Driving';
-            AMap.plugin(plugin, function() {
-                try {
-                    if (mode === 'drive') {
-                        const svc = new AMap.Driving({ policy: 0 });
-                        svc.search(start, end, (status, result) => {
-                            const route = status === 'complete' && result.routes && result.routes[0];
-                            if (!route) { toast('驾车路线暂时算不出来'); return; }
-                            drawPlanPath(pathFromRoute(route), formatRouteLabel('驾车', route.distance, route.time));
-                        });
-                    } else if (mode === 'walk') {
-                        const svc = new AMap.Walking();
-                        svc.search(start, end, (status, result) => {
-                            const route = status === 'complete' && result.routes && result.routes[0];
-                            if (!route) { toast('步行路线暂时算不出来'); return; }
-                            drawPlanPath(pathFromRoute(route), formatRouteLabel('步行', route.distance, route.time));
-                        });
-                    } else if (mode === 'ride') {
-                        const svc = new AMap.Riding();
-                        svc.search(start, end, (status, result) => {
-                            const route = status === 'complete' && result.routes && result.routes[0];
-                            if (!route) { toast('骑行路线暂时算不出来'); return; }
-                            drawPlanPath(pathFromRoute(route), formatRouteLabel('骑行', route.distance, route.time));
-                        });
-                    } else {
-                        const city = '全国';
-                        const svc = new AMap.Transfer({ city: city });
-                        svc.search(start, end, (status, result) => {
-                            const plan = status === 'complete' && result.plans && result.plans[0];
-                            if (!plan) { toast('公交路线暂时算不出来'); return; }
-                            const path = [];
-                            (plan.segments || []).forEach(seg => {
-                                const transit = seg.transit || {};
-                                (transit.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
-                                (seg.walking && seg.walking.steps || []).forEach(step => {
-                                    (step.path || []).forEach(pt => path.push([pt.lng, pt.lat]));
-                                });
-                            });
-                            if (path.length < 2) path.push([start.getLng(), start.getLat()], [end.getLng(), end.getLat()]);
-                            drawPlanPath(path, formatRouteLabel('公交', plan.distance, plan.time));
-                        });
-                    }
-                } catch (err) {
-                    toast('这个路线服务暂时不可用');
-                }
-            });
+            computeRoute(mode, startPair, endPair);
         }
         function toggleTraffic() {
             if (!map || typeof AMap === 'undefined') return;
