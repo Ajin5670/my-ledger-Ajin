@@ -29,60 +29,158 @@
 
     <style>
         /* 主题颜色配置（包含柔和舒适的【樱粉】） */
-        html[data-theme="warm-white"] { --app-bg: #f8fafc; --card-bg: #ffffff; --text-primary: #1e293b; --text-secondary: #64748b; --accent-color: #2563eb; --border-color: #f1f5f9; }
-        html[data-theme="sakura"] { --app-bg: #FFF8F9; --card-bg: #ffffff; --text-primary: #5A4048; --text-secondary: #B08D96; --accent-color: #F48FB1; --border-color: rgba(244, 143, 177, 0.15); }
-        html[data-theme="midnight"] { --app-bg: #0c0c0e; --card-bg: #1c1c1e; --text-primary: #f5f5f7; --text-secondary: #98989f; --accent-color: #0a84ff; --border-color: rgba(255, 255, 255, 0.08); }
-        html[data-theme="forest"] { --app-bg: #F2F6F3; --card-bg: #ffffff; --text-primary: #1F3324; --text-secondary: #738F7A; --accent-color: #2E7D32; --border-color: rgba(46, 125, 50, 0.08); }
-        html[data-theme="imperial"] { --app-bg: #F9F6F0; --card-bg: #ffffff; --text-primary: #3B2E2A; --text-secondary: #998A82; --accent-color: #C93B2B; --border-color: rgba(201, 59, 43, 0.1); }
+        html[data-theme="warm-white"] { --app-bg: #f4f6fb; --card-bg: #ffffff; --text-primary: #1e293b; --text-secondary: #64748b; --accent-color: #2563eb; --border-color: rgba(15, 23, 42, 0.08); --glass-fill: rgba(255,255,255,0.72); --glass-edge: rgba(255,255,255,0.78); --glass-shadow: 0 10px 30px rgba(15,23,42,0.08); --ambient-a: rgba(37,99,235,0.16); --ambient-b: rgba(14,165,233,0.12); }
+        html[data-theme="sakura"] { --app-bg: #FFF6F8; --card-bg: #ffffff; --text-primary: #5A4048; --text-secondary: #B08D96; --accent-color: #F48FB1; --border-color: rgba(244, 143, 177, 0.18); --glass-fill: rgba(255,255,255,0.74); --glass-edge: rgba(255,255,255,0.82); --glass-shadow: 0 10px 30px rgba(180,90,120,0.10); --ambient-a: rgba(244,143,177,0.22); --ambient-b: rgba(251,207,232,0.28); }
+        html[data-theme="midnight"] { --app-bg: #0c0c0e; --card-bg: #1c1c1e; --text-primary: #f5f5f7; --text-secondary: #98989f; --accent-color: #0a84ff; --border-color: rgba(255, 255, 255, 0.10); --glass-fill: rgba(28,28,30,0.72); --glass-edge: rgba(255,255,255,0.16); --glass-shadow: 0 12px 32px rgba(0,0,0,0.38); --ambient-a: rgba(10,132,255,0.18); --ambient-b: rgba(88,86,214,0.12); }
+        html[data-theme="forest"] { --app-bg: #F2F6F3; --card-bg: #ffffff; --text-primary: #1F3324; --text-secondary: #738F7A; --accent-color: #2E7D32; --border-color: rgba(46, 125, 50, 0.12); --glass-fill: rgba(255,255,255,0.74); --glass-edge: rgba(255,255,255,0.80); --glass-shadow: 0 10px 30px rgba(31,51,36,0.08); --ambient-a: rgba(46,125,50,0.14); --ambient-b: rgba(134,188,136,0.16); }
+        html[data-theme="imperial"] { --app-bg: #F9F6F0; --card-bg: #ffffff; --text-primary: #3B2E2A; --text-secondary: #998A82; --accent-color: #C93B2B; --border-color: rgba(201, 59, 43, 0.12); --glass-fill: rgba(255,255,255,0.76); --glass-edge: rgba(255,255,255,0.82); --glass-shadow: 0 10px 30px rgba(59,46,42,0.08); --ambient-a: rgba(201,59,43,0.12); --ambient-b: rgba(212,175,110,0.16); }
 
-        :root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--app-bg); color: var(--text-primary); padding-bottom: var(--sab); transition: background-color 0.3s, color 0.3s; }
-        
+        :root {
+            --sat: env(safe-area-inset-top);
+            --sab: env(safe-area-inset-bottom);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-in: cubic-bezier(0.4, 0, 1, 1);
+            --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+            --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+            --dur-fast: 160ms;
+            --dur-med: 280ms;
+            --dur-slow: 460ms;
+        }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--app-bg);
+            color: var(--text-primary);
+            padding-bottom: var(--sab);
+            transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
+            position: relative;
+            isolation: isolate;
+        }
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(42px);
+            opacity: 0.9;
+        }
+        body::before { width: 280px; height: 280px; top: -80px; left: -60px; background: var(--ambient-a); }
+        body::after { width: 240px; height: 240px; right: -70px; bottom: 80px; background: var(--ambient-b); }
+        header, main { position: relative; z-index: 1; }
+        nav.glass-bar { z-index: 50; }
+
         .safe-header { padding-top: max(8px, var(--sat)); }
         .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); }
         .safe-nav { padding-bottom: max(10px, var(--sab)); }
-        
+
         .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
 
         .theme-card-bg { background-color: var(--card-bg) !important; border-color: var(--border-color) !important; }
         .theme-text-main { color: var(--text-primary) !important; }
         .theme-text-sub { color: var(--text-secondary) !important; }
-        
+
+        .glass, .glass-panel, .glass-bar, .glass-sheet {
+            background: var(--glass-fill) !important;
+            backdrop-filter: blur(22px) saturate(1.35);
+            -webkit-backdrop-filter: blur(22px) saturate(1.35);
+            border-color: var(--glass-edge) !important;
+            color: var(--text-primary);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.55);
+        }
+        html[data-theme="midnight"] .glass,
+        html[data-theme="midnight"] .glass-panel,
+        html[data-theme="midnight"] .glass-bar,
+        html[data-theme="midnight"] .glass-sheet {
+            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .glass-bar { border-color: transparent !important; }
+        .hero-card { position: relative; overflow: hidden; }
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 42%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.38), transparent);
+            pointer-events: none;
+        }
+        html[data-theme="midnight"] .hero-card::after { background: linear-gradient(180deg, rgba(255,255,255,0.08), transparent); }
+
         .pulse-marker { width: 18px; height: 18px; background-color: var(--accent-color); border-radius: 50%; box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); animation: pulse 1.6s infinite; }
         @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
-        .modal-overlay { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); }
+        .modal-overlay {
+            background: rgba(8, 10, 16, 0.38);
+            backdrop-filter: blur(10px) saturate(1.2);
+            -webkit-backdrop-filter: blur(10px) saturate(1.2);
+            opacity: 0;
+            transition: opacity var(--dur-med) var(--ease-out);
+        }
+        .modal-overlay.is-open { opacity: 1; }
+        .modal-overlay > .theme-card-bg,
+        .modal-overlay > .glass-sheet,
+        .theme-modal > .theme-card-bg,
+        .theme-modal > .glass-sheet {
+            transform: translateY(18px) scale(0.96);
+            opacity: 0;
+            transition: transform var(--dur-slow) var(--ease-spring), opacity var(--dur-med) var(--ease-out);
+        }
+        .modal-overlay.is-open > .theme-card-bg,
+        .modal-overlay.is-open > .glass-sheet,
+        .theme-modal.is-open > .theme-card-bg,
+        .theme-modal.is-open > .glass-sheet {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .sheet-dock > .theme-card-bg,
+        .sheet-dock > .glass-sheet {
+            transform: translateY(28px);
+            border-radius: 28px 28px 0 0;
+        }
+        .sheet-dock.is-open > .theme-card-bg,
+        .sheet-dock.is-open > .glass-sheet { transform: translateY(0); }
 
-        .theme-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .theme-modal { position: fixed; inset: 0; background: rgba(8,10,16,0.38); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity var(--dur-med) var(--ease-out); }
         .theme-modal.active { display: flex; }
+        .theme-modal.is-open { opacity: 1; }
 
         .amap-sug-result { z-index: 9999 !important; border-radius: 16px !important; overflow: hidden; background: var(--card-bg) !important; color: var(--text-primary) !important; border: 1px solid var(--border-color) !important; box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; font-size: 13px !important; }
         .amap-sug-result .auto-item, .amap-sug-result .auto-item-span { background: transparent !important; color: var(--text-primary) !important; }
         .poi-row.is-on { background: color-mix(in srgb, var(--accent-color) 16%, transparent); }
         .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
 
-        .toast { position: fixed; left: 50%; bottom: calc(78px + var(--sab)); transform: translateX(-50%) translateY(8px); z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px; background: var(--text-primary); color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.18); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast {
+            position: fixed; left: 50%; bottom: calc(78px + var(--sab));
+            transform: translateX(-50%) translateY(10px) scale(0.96);
+            z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px;
+            background: color-mix(in srgb, var(--text-primary) 92%, transparent);
+            color: var(--card-bg); font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+            opacity: 0; pointer-events: none;
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-slow) var(--ease-spring);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
         .income-amt { color: #059669; }
         html[data-theme="midnight"] .income-amt { color: #34d399; }
         .over-amt { color: #dc2626; }
         html[data-theme="midnight"] .over-amt { color: #f87171; }
-        .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border-color); background: rgba(127,127,127,0.06); }
-        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; }
-        .seg button.active { background: var(--accent-color); color: #fff; }
+        .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border-color); background: rgba(127,127,127,0.08); position: relative; }
+        .seg button { border: 0; background: transparent; color: var(--text-secondary); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; position: relative; z-index: 1; transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring); }
+        .seg button.active { background: var(--accent-color); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--accent-color) 28%, transparent); }
         .seg.seg-full { width: 100%; }
         .seg.seg-full button { flex: 1; }
         .bar-track { height: 8px; border-radius: 999px; background: var(--border-color); overflow: hidden; }
-        .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; }
+        .bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent-color); width: 0; transform-origin: left center; transition: width var(--dur-slow) var(--ease-out), background-color var(--dur-med) var(--ease-out); }
         .bar-fill.over { background: #ef4444; }
-        .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; }
+        .mini-btn { font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; background: transparent; min-height: 28px; }
         .kp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-        .kp-btn { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-primary); border-radius: 12px; font-weight: 800; font-size: 17px; padding: 7px 0; touch-action: manipulation; }
+        .kp-btn { border: 1px solid var(--border-color); background: color-mix(in srgb, var(--card-bg) 88%, transparent); color: var(--text-primary); border-radius: 12px; font-weight: 800; font-size: 17px; padding: 8px 0; touch-action: manipulation; min-height: 40px; }
         .cat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 2px; }
         .cat-chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-secondary); font-size: 10px; font-weight: 600; line-height: 1.1; }
-        .cat-chip .emo { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; background: transparent; }
+        .cat-chip .emo { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; background: transparent; transition: transform var(--dur-med) var(--ease-spring), background-color var(--dur-fast) var(--ease-out); }
         .cat-chip.is-on, .cat-chip.active { color: var(--accent-color); background: transparent; box-shadow: none; }
-        .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); }
-        .map-tool { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text-primary); background: transparent; }
+        .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); transform: scale(1.08); }
+        .map-tool { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text-primary); background: transparent; min-height: 36px; }
         .map-tool.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
         .map-side { position: absolute; right: 10px; z-index: 21; bottom: calc(var(--sheet-h, 150px) + 72px + var(--sab)); display: flex; flex-direction: column; gap: 8px; }
         .side-btn { width: 44px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-color); font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--text-primary); display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
@@ -90,12 +188,10 @@
         #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + 70px + var(--sab)) !important; }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
-        .kp-btn:active { transform: scale(0.97); }
         .sheet { max-height: 86vh; overflow-y: auto; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
-        .glass { background: color-mix(in srgb, var(--card-bg) 78%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--border-color); color: var(--text-primary); }
-        #map-sheet { max-height: min(46vh, 420px); overflow: auto; }
+        #map-sheet { max-height: min(46vh, 420px); overflow: auto; transition: max-height var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-spring); }
         #map-sheet.transit-open { max-height: min(62vh, 560px); }
         .transit-card { flex: 0 0 156px; text-align: left; border: 1px solid var(--border-color); border-radius: 16px; padding: 8px 10px; background: transparent; color: var(--text-primary); }
         .transit-card.is-on { border-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)); }
@@ -103,13 +199,80 @@
         .t-step { display: flex; gap: 8px; padding: 5px 0; }
         #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + 68px + var(--sab)) !important; z-index: 12 !important; }
         body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + 76px + var(--sab)); }
+
+        button, .theme-option, .cat-chip, .mini-btn, .map-tool, .side-btn, .kp-btn, .seg button, .ledger-row, .trip-card {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        button, .theme-option, .mini-btn, .map-tool, .side-btn, .kp-btn, .seg button, .sub-item-btn {
+            transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+        }
+        button:active, .theme-option:active, .mini-btn:active, .map-tool:active, .side-btn:active, .kp-btn:active, .seg button:active, .sub-item-btn:active, .cat-chip:active .emo {
+            transform: scale(0.96);
+        }
+        .ledger-row, .trip-card, .hero-card, #month-strip {
+            transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+        }
+        .ledger-row:active, .trip-card:active, #month-strip:active {
+            transform: scale(0.985);
+        }
+        #app-header { box-shadow: 0 1px 0 var(--glass-edge), 0 8px 24px rgba(15,23,42,0.04); }
+        nav.glass-bar { border-top: 1px solid var(--glass-edge); }
+        .nav-btn { min-width: 64px; min-height: 44px; position: relative; z-index: 1; transition: color var(--dur-med) var(--ease-out), transform var(--dur-fast) var(--ease-spring); }
+        .nav-btn .nav-ico { display: inline-block; transition: transform var(--dur-med) var(--ease-spring); }
+        .nav-btn.is-on .nav-ico { transform: translateY(-1px) scale(1.08); }
+        nav.glass-bar { position: fixed; }
+        .nav-pill {
+            position: absolute; left: 0; top: 6px; height: calc(100% - 12px - var(--sab));
+            border-radius: 18px;
+            background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 16%, transparent);
+            transition: transform var(--dur-slow) var(--ease-spring), width var(--dur-slow) var(--ease-spring);
+            pointer-events: none;
+        }
+
+        .sum-num, #budget-status, #trip-total-cost, #trip-dock-summary, #strip-hint { position: relative; }
+        .nf { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .nf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .nf-d { display: inline-block; height: 1em; overflow: hidden; line-height: 1; }
+        .nf-col { display: flex; flex-direction: column; transition: transform var(--dur-slow) var(--ease-out); will-change: transform; }
+        .nf-col span { height: 1em; line-height: 1; display: block; }
+
+        .tab-pane { transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+        .tab-pane.tab-enter { opacity: 0; transform: translateY(8px); }
+        .tab-pane.tab-enter-on { opacity: 1; transform: none; }
+        .fold { overflow: hidden; transition: height var(--dur-slow) var(--ease-out), opacity var(--dur-med) var(--ease-out); }
+        .ledger-enter { animation: riseIn var(--dur-slow) var(--ease-out) both; }
+        .hero-reveal { animation: riseIn 560ms var(--ease-out) both; }
+        .hero-reveal.delay-1 { animation-delay: 60ms; }
+        .save-ok { letter-spacing: 0.2px; }
+        .save-ok .chk { display: inline-block; animation: popCheck 420ms var(--ease-spring) both; }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes popCheck { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+        @keyframes flipFlash { from { background: color-mix(in srgb, var(--accent-color) 12%, transparent); } to { background: transparent; } }
+        .just-added { animation: flipFlash 700ms var(--ease-out); border-radius: 12px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .nf-col { transition: none !important; }
+            body::before, body::after { filter: none; opacity: 0.45; }
+        }
+        @media (min-width: 768px) {
+            body::before { width: 420px; height: 420px; }
+            body::after { width: 360px; height: 360px; }
+        }
     </style>
 </head>
 <body class="flex flex-col h-screen overflow-hidden">
 
     <!-- 顶部导航 -->
-    <header id="app-header" class="safe-header theme-card-bg border-b px-4 pb-2.5 flex justify-between items-center z-30 flex-none shadow-xs">
-        <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full theme-card-bg border text-xs font-semibold theme-text-main shadow-2xs active:scale-95 transition">
+    <header id="app-header" class="safe-header glass-bar border-b px-4 pb-2.5 flex justify-between items-center z-30 flex-none">
+        <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full glass border text-xs font-semibold theme-text-main">
             <span>🎨</span> <span id="currentThemeTitle">柔白</span>
         </button>
         <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider">🐾 小步 · 记账与足迹 🐾</h1>
@@ -118,7 +281,7 @@
 
     <!-- 主题切换弹窗 -->
     <div class="theme-modal" id="themeModal">
-        <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
             <h3 class="font-bold text-lg text-center cute-title-font theme-text-main">选择主题风格</h3>
             <div class="space-y-2">
                 <div onclick="setTheme('warm-white', '柔白', event)" class="theme-option p-3.5 rounded-2xl theme-card-bg border cursor-pointer flex justify-between items-center font-semibold text-sm theme-text-main transition">
@@ -149,15 +312,15 @@
     <main class="flex-1 relative overflow-hidden">
         
         <!-- 账单：首页只看流水 -->
-        <div id="tab-bills" class="h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:flex; flex-direction:column; gap:8px;">
-            <button type="button" id="month-strip" onclick="openMonthSheet()" class="w-full theme-card-bg rounded-2xl border shadow-sm px-3 py-2 flex items-center gap-2 text-left shrink-0">
+        <div id="tab-bills" class="tab-pane h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" id="month-strip" onclick="openMonthSheet()" class="hero-card hero-reveal glass-panel w-full rounded-2xl border px-3 py-2.5 flex items-center gap-2 text-left shrink-0">
                 <span id="strip-label" class="text-sm font-black theme-text-main shrink-0">本月</span>
                 <span id="strip-expense" class="text-[11px] font-bold sum-num truncate" style="color: var(--accent-color);">支 ￥0.00</span>
                 <span id="strip-income" class="text-[11px] font-bold income-amt sum-num truncate">收 ￥0.00</span>
                 <span id="strip-balance" class="text-[11px] font-bold sum-num truncate theme-text-sub">余 ￥0.00</span>
                 <span id="strip-hint" class="mini-btn ml-auto shrink-0">明细</span>
             </button>
-            <div class="theme-card-bg p-3 rounded-3xl shadow-sm border flex flex-col min-h-0" style="flex:1;">
+            <div class="hero-reveal delay-1 glass-panel p-3 rounded-3xl border flex flex-col min-h-0" style="flex:1;">
                 <div class="flex justify-between items-center gap-2 shrink-0">
                     <div class="flex items-center gap-1">
                         <button type="button" class="mini-btn" onclick="shiftMonth(-1)" aria-label="上个月">‹</button>
@@ -180,8 +343,8 @@
         </div>
 
         <!-- 记账：单独一页，键盘固定在下面 -->
-        <div id="tab-add" class="h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:none; flex-direction:column;">
-            <div id="entry-composer" class="theme-card-bg p-3 rounded-3xl shadow-sm border min-h-0 space-y-2" style="flex:1; display:flex; flex-direction:column;">
+        <div id="tab-add" class="tab-pane h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:none; flex-direction:column;">
+            <div id="entry-composer" class="glass-panel p-3 rounded-3xl border min-h-0 space-y-2" style="flex:1; display:flex; flex-direction:column;">
                 <div class="flex justify-between items-center gap-2 shrink-0">
                     <span id="amount-label" class="text-[11px] font-bold theme-text-sub cute-title-font">支出</span>
                     <div class="seg" id="type-seg">
@@ -227,7 +390,7 @@
         </div>
 
         <!-- Tab 2: 旅行足迹 -->
-        <div id="tab-travel" class="hidden h-full w-full relative">
+        <div id="tab-travel" class="tab-pane hidden h-full w-full relative">
             <div class="absolute safe-travel-top left-3 right-3 z-30">
                 <div id="expand-search-box" class="glass rounded-full border shadow-lg flex items-center gap-2 px-3 py-2.5">
                     <span class="text-sm">🔍</span>
@@ -245,7 +408,7 @@
 
             <div id="map" class="w-full h-full z-0"></div>
 
-            <div id="map-sheet" class="glass absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(62px + var(--sab));">
+            <div id="map-sheet" class="glass glass-sheet absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(62px + var(--sab));">
                 <div id="sheet-home">
                     <div class="grid grid-cols-2 gap-2 p-3 pb-1">
                         <button type="button" class="map-tool py-2" onclick="showMapSheet('nearby')">附近</button>
@@ -379,21 +542,22 @@
         </div>
     </main>
 
-    <nav class="glass safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50 shadow-2xl">
-        <button type="button" onclick="switchTab('bills')" id="nav-bills" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
-            <span class="text-base mb-0.5">📒</span>账单
+    <nav class="glass glass-bar safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50">
+        <span id="nav-pill" class="nav-pill" aria-hidden="true"></span>
+        <button type="button" onclick="switchTab('bills')" id="nav-bills" class="nav-btn is-on flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
+            <span class="nav-ico text-base mb-0.5">📒</span>账单
         </button>
-        <button type="button" onclick="switchTab('add')" id="nav-add" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
-            <span class="text-base mb-0.5">✏️</span>记账
+        <button type="button" onclick="switchTab('add')" id="nav-add" class="nav-btn flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
+            <span class="nav-ico text-base mb-0.5">✏️</span>记账
         </button>
-        <button type="button" onclick="switchTab('travel')" id="nav-travel" class="flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
-            <span class="text-base mb-0.5">🗺️</span>足迹
+        <button type="button" onclick="switchTab('travel')" id="nav-travel" class="nav-btn flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
+            <span class="nav-ico text-base mb-0.5">🗺️</span>足迹
         </button>
     </nav>
 
     <!-- 打卡点添加与编辑 Modal -->
     <div id="custom-modal" class="fixed inset-0 modal-overlay z-50 hidden flex items-center justify-center p-4">
-        <div class="theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-6 w-full max-w-sm shadow-2xl border space-y-4">
             <div class="flex justify-between items-center">
                 <h3 id="modal-title-text" class="font-bold text-base theme-text-main cute-title-font">📍 打卡点设置</h3>
                 <button onclick="closeModal()" class="theme-text-sub text-lg font-bold px-2">×</button>
@@ -420,7 +584,7 @@
     </div>
 
     <div id="edit-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:70;">
-        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-base theme-text-main cute-title-font">编辑这笔账</h3>
                 <button type="button" onclick="closeEditModal()" class="theme-text-sub text-lg font-bold px-2">×</button>
@@ -456,7 +620,7 @@
     </div>
 
     <div id="trip-setup-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:70;">
-        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
             <div class="flex justify-between items-center">
                 <h3 id="trip-setup-title" class="font-bold text-base theme-text-main cute-title-font">开始旅行</h3>
                 <button type="button" onclick="cancelTripSetup()" class="theme-text-sub text-lg font-bold px-2">×</button>
@@ -492,7 +656,7 @@
     </div>
 
     <div id="choice-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:80;">
-        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
             <h3 id="choice-title" class="font-bold text-base theme-text-main cute-title-font text-center">请确认</h3>
             <p id="choice-message" class="text-sm theme-text-main pre-lines"></p>
             <div class="flex gap-2">
@@ -503,15 +667,15 @@
     </div>
 
     <div id="summary-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:75;">
-        <div class="theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
+        <div class="glass-sheet theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border space-y-3">
             <h3 id="summary-title" class="font-bold text-base theme-text-main cute-title-font text-center">行程小结</h3>
             <p id="summary-body" class="text-sm theme-text-main pre-lines"></p>
             <button type="button" onclick="hideModal('summary-modal')" class="w-full text-white font-bold py-3 rounded-2xl text-sm" style="background-color: var(--accent-color);">知道了</button>
         </div>
     </div>
 
-    <div id="cat-sheet" class="fixed inset-0 modal-overlay hidden" style="display:none; z-index:75; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='cat-sheet')closeCategorySheet()">
-        <div class="theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+    <div id="cat-sheet" class="fixed inset-0 modal-overlay sheet-dock hidden" style="display:none; z-index:75; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='cat-sheet')closeCategorySheet()">
+        <div class="glass-sheet theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center">
                 <h3 id="cat-sheet-title" class="font-bold text-base theme-text-main cute-title-font">添加分类</h3>
                 <button type="button" class="mini-btn" onclick="closeCategorySheet()">关闭</button>
@@ -529,8 +693,8 @@
         </div>
     </div>
 
-    <div id="month-sheet" class="fixed inset-0 modal-overlay hidden" style="display:none; z-index:70; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='month-sheet')closeMonthSheet()">
-        <div class="theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+    <div id="month-sheet" class="fixed inset-0 modal-overlay sheet-dock hidden" style="display:none; z-index:70; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='month-sheet')closeMonthSheet()">
+        <div class="glass-sheet theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center gap-2">
                 <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font">本月明细</div>
                 <div class="flex items-center gap-1.5">
@@ -568,8 +732,8 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script>
-        function openThemeModal() { document.getElementById('themeModal').classList.add('active'); }
-        function closeThemeModal() { document.getElementById('themeModal').classList.remove('active'); }
+        function openThemeModal() { revealOverlay(document.getElementById('themeModal'), 'flex', true); }
+        function closeThemeModal() { concealOverlay(document.getElementById('themeModal'), true); }
         function setTheme(themeName, titleText, ev) {
             document.documentElement.setAttribute('data-theme', themeName);
             document.getElementById('currentThemeTitle').innerText = titleText;
@@ -1038,17 +1202,158 @@
             if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
         }
-        function showModal(id) {
-            const el = document.getElementById(id);
+        function reduceMotion() {
+            try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+            catch (e) { return false; }
+        }
+        function revealOverlay(el, displayValue, isTheme) {
             if (!el) return;
-            el.classList.remove('hidden');
-            el.style.display = 'flex';
+            if (el._hideTimer) { clearTimeout(el._hideTimer); el._hideTimer = null; }
+            el.classList.remove('hidden', 'is-closing');
+            if (isTheme) el.classList.add('active');
+            el.style.display = displayValue || 'flex';
+            if (reduceMotion()) { el.classList.add('is-open'); return; }
+            el.classList.remove('is-open');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => el.classList.add('is-open'));
+            });
+        }
+        function concealOverlay(el, isTheme) {
+            if (!el) return;
+            el.classList.remove('is-open');
+            const finish = () => {
+                el.classList.add('hidden');
+                if (isTheme) el.classList.remove('active');
+                el.style.display = 'none';
+                el.classList.remove('is-closing');
+            };
+            if (reduceMotion()) { finish(); return; }
+            el.classList.add('is-closing');
+            if (el._hideTimer) clearTimeout(el._hideTimer);
+            el._hideTimer = setTimeout(finish, 280);
+        }
+        function showModal(id) {
+            revealOverlay(document.getElementById(id), 'flex', false);
         }
         function hideModal(id) {
-            const el = document.getElementById(id);
+            concealOverlay(document.getElementById(id), false);
+        }
+        const NF_PREV = new WeakMap();
+        function flowText(el, text) {
             if (!el) return;
-            el.classList.add('hidden');
-            el.style.display = 'none';
+            const next = String(text == null ? '' : text);
+            const prev = NF_PREV.has(el) ? NF_PREV.get(el) : null;
+            NF_PREV.set(el, next);
+            if (reduceMotion() || prev === next || !/\d/.test(next)) {
+                el.textContent = next;
+                return;
+            }
+            const tokens = next.split(/(\d)/);
+            const prevDigits = String(prev == null ? '' : prev).replace(/\D/g, '');
+            const sameShape = prev != null && String(prev).replace(/\d/g, '#') === next.replace(/\d/g, '#');
+            let digitIndex = 0;
+            const vis = tokens.map(tok => {
+                if (!/^\d$/.test(tok)) return '<span>' + tok.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+                const from = sameShape && prevDigits[digitIndex] != null ? Number(prevDigits[digitIndex]) : 0;
+                const to = Number(tok);
+                digitIndex += 1;
+                const col = '0123456789'.split('').map(d => '<span>' + d + '</span>').join('');
+                return '<span class="nf-d"><span class="nf-col" data-to="' + to + '" style="transform:translateY(-' + from + 'em)">' + col + '</span></span>';
+            }).join('');
+            el.innerHTML = '<span class="nf-sr">' + next.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span><span class="nf" aria-hidden="true">' + vis + '</span>';
+            requestAnimationFrame(() => {
+                el.querySelectorAll('.nf-col').forEach(col => {
+                    col.style.transform = 'translateY(-' + col.getAttribute('data-to') + 'em)';
+                });
+            });
+        }
+        function captureFlip(root) {
+            const map = {};
+            if (!root) return map;
+            root.querySelectorAll('[data-flip-id]').forEach(node => {
+                const r = node.getBoundingClientRect();
+                map[node.getAttribute('data-flip-id')] = { top: r.top, left: r.left };
+            });
+            return map;
+        }
+        function playFlip(root, prev) {
+            if (!root || reduceMotion() || !prev) return;
+            root.querySelectorAll('[data-flip-id]').forEach(node => {
+                const id = node.getAttribute('data-flip-id');
+                const before = prev[id];
+                const now = node.getBoundingClientRect();
+                if (!before) {
+                    node.classList.add('ledger-enter');
+                    return;
+                }
+                const dy = before.top - now.top;
+                const dx = before.left - now.left;
+                if (Math.abs(dy) < 0.5 && Math.abs(dx) < 0.5) return;
+                node.style.transition = 'none';
+                node.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+                requestAnimationFrame(() => {
+                    node.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+                    node.style.transform = '';
+                });
+            });
+        }
+        function foldEl(el, open, displayValue) {
+            if (!el) return;
+            if (reduceMotion()) {
+                el.style.display = open ? (displayValue || 'block') : 'none';
+                el.classList.toggle('hidden', !open);
+                el.style.height = '';
+                return;
+            }
+            if (el._foldTimer) { clearTimeout(el._foldTimer); el._foldTimer = null; }
+            if (open) {
+                el.classList.remove('hidden');
+                el.style.display = displayValue || 'block';
+                el.style.height = '0px';
+                el.style.opacity = '0';
+                const target = el.scrollHeight;
+                requestAnimationFrame(() => {
+                    el.style.height = target + 'px';
+                    el.style.opacity = '1';
+                });
+                el._foldTimer = setTimeout(() => { el.style.height = ''; el.style.opacity = ''; }, 460);
+            } else {
+                el.style.height = el.scrollHeight + 'px';
+                el.style.opacity = '1';
+                requestAnimationFrame(() => {
+                    el.style.height = '0px';
+                    el.style.opacity = '0';
+                });
+                el._foldTimer = setTimeout(() => {
+                    el.style.display = 'none';
+                    el.classList.add('hidden');
+                    el.style.height = '';
+                    el.style.opacity = '';
+                }, 320);
+            }
+        }
+        function syncNavPill() {
+            const nav = document.querySelector('nav');
+            const pill = document.getElementById('nav-pill');
+            const active = document.querySelector('.nav-btn.is-on');
+            if (!nav || !pill || !active) return;
+            const nr = nav.getBoundingClientRect();
+            const ar = active.getBoundingClientRect();
+            pill.style.width = Math.max(56, ar.width + 10) + 'px';
+            pill.style.transform = 'translateX(' + (ar.left - nr.left - 5) + 'px)';
+        }
+        function flashSaveButton() {
+            const btn = document.getElementById('save-daily-btn');
+            if (!btn) return;
+            const original = btn.getAttribute('data-label') || '保存记账';
+            btn.setAttribute('data-label', original);
+            btn.classList.add('save-ok');
+            btn.innerHTML = '<span class="chk">✓</span> 已保存';
+            if (btn._saveTimer) clearTimeout(btn._saveTimer);
+            btn._saveTimer = setTimeout(() => {
+                btn.classList.remove('save-ok');
+                btn.textContent = original;
+            }, 900);
         }
         function askChoice(opts) {
             return new Promise(resolve => {
@@ -1310,7 +1615,10 @@
             document.getElementById('daily-amount').value = '';
             document.getElementById('daily-note').value = '';
             renderCalendarLedger();
-            if (ok) toast('已记下 ' + yuan(amountNum));
+            if (ok) {
+                flashSaveButton();
+                toast('已记下 ' + yuan(amountNum));
+            }
         }
         function deleteDailyRecord(id) {
             if (!confirm('确定要删除这条日常记账记录吗？')) return;
@@ -1500,23 +1808,23 @@
                 if (isIncome(r)) incomeSum += num(r.amount);
                 else expenseSum += num(r.amount);
             });
-            document.getElementById('sum-expense').textContent = yuan(expenseSum);
-            document.getElementById('sum-income').textContent = yuan(incomeSum);
+            flowText(document.getElementById('sum-expense'), yuan(expenseSum));
+            flowText(document.getElementById('sum-income'), yuan(incomeSum));
             const stripLabel = document.getElementById('strip-label');
             if (stripLabel) stripLabel.textContent = Number(month) + '月';
             const stripExp = document.getElementById('strip-expense');
-            if (stripExp) stripExp.textContent = '支 ' + yuan(expenseSum);
+            if (stripExp) flowText(stripExp, '支 ' + yuan(expenseSum));
             const stripInc = document.getElementById('strip-income');
-            if (stripInc) stripInc.textContent = '收 ' + yuan(incomeSum);
+            if (stripInc) flowText(stripInc, '收 ' + yuan(incomeSum));
             const balance = incomeSum - expenseSum;
             const balEl = document.getElementById('sum-balance');
-            balEl.textContent = (balance < 0 ? '-' : '') + yuan(Math.abs(balance));
             balEl.className = 'text-[15px] font-black sum-num' + (balance < 0 ? ' over-amt' : balance > 0 ? ' income-amt' : '');
             balEl.style.color = balance === 0 ? 'var(--text-primary)' : '';
+            flowText(balEl, (balance < 0 ? '-' : '') + yuan(Math.abs(balance)));
             const stripBal = document.getElementById('strip-balance');
             if (stripBal) {
-                stripBal.textContent = '余 ' + (balance < 0 ? '-' : '') + yuan(Math.abs(balance));
                 stripBal.className = 'text-[11px] font-bold sum-num truncate ' + (balance < 0 ? 'over-amt' : balance > 0 ? 'income-amt' : 'theme-text-sub');
+                flowText(stripBal, '余 ' + (balance < 0 ? '-' : '') + yuan(Math.abs(balance)));
             }
             syncBudgetInput(ym);
             const budget = monthlyBudgets[ym];
@@ -1530,18 +1838,18 @@
                 status.className = 'text-[11px] theme-text-sub truncate';
                 barWrap.classList.add('hidden');
                 barWrap.style.display = 'none';
-                if (stripHint) stripHint.textContent = '明细';
+                if (stripHint) { NF_PREV.set(stripHint, '明细'); stripHint.textContent = '明细'; }
             } else {
                 const over = expenseSum > Number(budget) + 0.001;
                 const left = Number(budget) - expenseSum;
                 const ratio = Number(budget) > 0 ? Math.min(1, expenseSum / Number(budget)) : (expenseSum > 0 ? 1 : 0);
-                status.textContent = over ? ('已超支 ' + yuan(expenseSum - Number(budget))) : ('剩余 ' + yuan(left) + ' · ' + Math.round(ratio * 100) + '%');
+                flowText(status, over ? ('已超支 ' + yuan(expenseSum - Number(budget))) : ('剩余 ' + yuan(left) + ' · ' + Math.round(ratio * 100) + '%'));
                 status.className = 'text-[11px] truncate ' + (over ? 'over-amt' : 'theme-text-sub');
                 barWrap.classList.remove('hidden');
                 barWrap.style.display = 'block';
                 fill.style.width = Math.round(ratio * 100) + '%';
                 fill.classList.toggle('over', over);
-                if (stripHint) stripHint.textContent = over ? '超支' : (Math.round(ratio * 100) + '%');
+                if (stripHint) flowText(stripHint, over ? '超支' : (Math.round(ratio * 100) + '%'));
             }
             const box = document.getElementById('cat-bars');
             const totals = [];
@@ -1568,11 +1876,15 @@
                 const color = i === 0 ? 'var(--accent-color)' : BAR_COLORS[(i - 1) % BAR_COLORS.length];
                 return '<div class="flex items-center gap-1.5 text-[11px]">' +
                     '<span class="truncate theme-text-main" style="width:72px;">' + esc(mainLabel(row[0])) + '</span>' +
-                    '<span class="bar-track" style="flex:1;"><span class="bar-fill" style="width:' + w + '%;background:' + color + ';"></span></span>' +
-                    '<span class="theme-text-sub" style="width:28px;text-align:right;">' + pct + '%</span>' +
-                    '<span class="font-semibold theme-text-main" style="width:68px;text-align:right;">' + yuan(row[1]) + '</span>' +
+                    '<span class="bar-track" style="flex:1;"><span class="bar-fill" data-bar="' + w + '" style="width:0%;background:' + color + ';"></span></span>' +
+                    '<span class="theme-text-sub sum-num" data-flow="' + pct + '%" style="width:28px;text-align:right;">' + pct + '%</span>' +
+                    '<span class="font-semibold theme-text-main sum-num" data-flow="' + yuan(row[1]) + '" style="width:68px;text-align:right;">' + yuan(row[1]) + '</span>' +
                     '</div>';
             }).join('');
+            box.querySelectorAll('[data-flow]').forEach(node => flowText(node, node.getAttribute('data-flow')));
+            requestAnimationFrame(() => {
+                box.querySelectorAll('.bar-fill[data-bar]').forEach(bar => { bar.style.width = bar.getAttribute('data-bar') + '%'; });
+            });
         }
         function openMonthSheet() { showModal('month-sheet'); }
         function closeMonthSheet() { hideModal('month-sheet'); }
@@ -1615,6 +1927,7 @@
                 daysMap[dayStr].items.push(r);
             });
             const treeEl = document.getElementById('calendar-ledger-tree');
+            const flipPrev = captureFlip(treeEl);
             const sortedDays = Object.keys(daysMap).sort().reverse();
             if (!sortedDays.length) {
                 treeEl.innerHTML = q
@@ -1648,7 +1961,7 @@
                     const amountHtml = income
                         ? '<span class="income-amt">+' + yuan(item.amount) + '</span>'
                         : '<span class="font-extrabold" style="color:var(--accent-color)">-' + yuan(item.amount) + '</span>';
-                    return '<div onclick="openEditRecord(decodeURIComponent(\'' + idAttr + '\'))" class="flex items-center gap-2 py-2 cursor-pointer">' +
+                    return '<div data-flip-id="rec-' + idAttr + '" onclick="openEditRecord(decodeURIComponent(\'' + idAttr + '\'))" class="ledger-row flex items-center gap-2 py-2 cursor-pointer">' +
                         '<span class="shrink-0" style="width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,0.08);font-size:16px;">' + esc(categoryEmoji(item.category)) + '</span>' +
                         '<div style="min-width:0;flex:1;">' +
                             '<div class="font-bold text-xs theme-text-main truncate">' + esc(title) + '</div>' +
@@ -1658,14 +1971,19 @@
                         '<button type="button" aria-label="删除" onclick="event.stopPropagation(); deleteDailyRecord(decodeURIComponent(\'' + idAttr + '\'))" class="shrink-0 text-gray-300 font-bold px-1 text-sm">🗑️</button>' +
                     '</div>';
                 }).join('');
-                return '<section>' +
+                return '<section data-flip-id="day-' + day + '">' +
                     '<button type="button" onclick="toggleDayExpand(\'' + day + '\')" class="w-full py-1.5 flex justify-between items-center gap-2 text-left">' +
                         '<span class="font-bold text-xs theme-text-main">' + (isExpanded ? '▾ ' : '▸ ') + dayTitle + ' · ' + dayData.items.length + '笔</span>' +
-                        '<span class="text-right font-black shrink-0 leading-tight" style="display:block;">' + totalHtml + '</span>' +
+                        '<span class="text-right font-black shrink-0 leading-tight sum-num" style="display:block;">' + totalHtml + '</span>' +
                     '</button>' +
                     (isExpanded ? '<div class="divide-y" style="border-color:var(--border-color);">' + itemsHtml + '</div>' : '') +
                 '</section>';
             }).join('');
+            playFlip(treeEl, flipPrev);
+            if (dailyRecords[0] && dailyRecords[0].id) {
+                const fresh = treeEl.querySelector('[data-flip-id="rec-' + qid(dailyRecords[0].id) + '"]');
+                if (fresh && !flipPrev['rec-' + qid(dailyRecords[0].id)]) fresh.classList.add('just-added');
+            }
         }
 
         function collectBackup() {
@@ -1823,15 +2141,30 @@
                 const on = key === tab;
                 el.classList.toggle('hidden', !on);
                 el.style.display = on ? (key === 'travel' ? 'block' : 'flex') : 'none';
+                if (on && !reduceMotion()) {
+                    el.classList.remove('tab-enter-on');
+                    el.classList.add('tab-enter');
+                    requestAnimationFrame(() => {
+                        el.classList.add('tab-enter-on');
+                        setTimeout(() => el.classList.remove('tab-enter', 'tab-enter-on'), 420);
+                    });
+                }
             });
             ['nav-bills', 'nav-add', 'nav-travel'].forEach(id => {
                 const btn = document.getElementById(id);
-                if (btn) btn.style.color = 'var(--text-secondary)';
+                if (btn) {
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.classList.remove('is-on');
+                }
             });
             const activeNav = document.getElementById(tab === 'bills' ? 'nav-bills' : tab === 'add' ? 'nav-add' : 'nav-travel');
-            if (activeNav) activeNav.style.color = 'var(--accent-color)';
+            if (activeNav) {
+                activeNav.style.color = 'var(--accent-color)';
+                activeNav.classList.add('is-on');
+            }
             headerEl.style.display = tab === 'travel' ? 'none' : 'flex';
             document.body.classList.toggle('on-travel', tab === 'travel');
+            requestAnimationFrame(syncNavPill);
             syncMapChrome();
             if (tab === 'bills') renderCalendarLedger();
             if (tab === 'travel') {
@@ -2950,10 +3283,10 @@
                 document.getElementById('modal-input-cost').value = '0';
                 document.getElementById('modal-input-note').value = '无';
             }
-            document.getElementById('custom-modal').classList.remove('hidden');
+            revealOverlay(document.getElementById('custom-modal'), 'flex', false);
         }
         function closeModal() {
-            document.getElementById('custom-modal').classList.add('hidden');
+            concealOverlay(document.getElementById('custom-modal'), false);
             pendingPointData = null;
             editingPointIndex = null;
         }
@@ -3209,12 +3542,12 @@
             const dockSummary = document.getElementById('trip-dock-summary');
             if (dockSummary) {
                 const cue = (activeTrip && activeTrip.isTravelling && previewTripIndex === null) ? ' · 点地图或搜索打卡' : '';
-                dockSummary.textContent = shortLine + cue;
+                flowText(dockSummary, shortLine + cue);
             }
             let bar = '';
             if (p.budget != null) {
                 const ratio = p.budget > 0 ? Math.min(1, p.spent / p.budget) : (p.spent > 0 ? 1 : 0);
-                bar = '<div class="bar-track" style="margin-top:6px;background:rgba(15,23,42,0.08);"><div class="bar-fill' + (p.over ? ' over' : '') + '" style="width:' + Math.round(ratio * 100) + '%;"></div></div>';
+                bar = '<div class="bar-track" style="margin-top:6px;background:rgba(15,23,42,0.08);"><div class="bar-fill' + (p.over ? ' over' : '') + '" style="width:0%;" data-bar="' + Math.round(ratio * 100) + '"></div></div>';
             }
             let details = '';
             if (tripDetailsOpen) {
@@ -3227,7 +3560,7 @@
                         const w = Math.max(6, Math.round(row[1] / maxC * 100));
                         return '<div class="flex items-center gap-1.5" style="margin-top:4px;">' +
                             '<span class="truncate" style="width:72px;">' + esc(row[0]) + '</span>' +
-                            '<span class="bar-track" style="flex:1;background:rgba(15,23,42,0.08);"><span class="bar-fill" style="width:' + w + '%;"></span></span>' +
+                            '<span class="bar-track" style="flex:1;background:rgba(15,23,42,0.08);"><span class="bar-fill" data-bar="' + w + '" style="width:0%;"></span></span>' +
                             '<span style="width:68px;text-align:right;">' + yuan(row[1]) + '</span></div>';
                     }).join('');
                     const dayHtml = days.map(row => '<div class="flex justify-between" style="margin-top:2px;"><span>' + esc(row[0]) + '</span><span>' + yuan(row[1]) + '</span></div>').join('');
@@ -3245,12 +3578,15 @@
                 '</div>' + bar + details;
             card.style.maxHeight = tripDetailsOpen ? '240px' : '';
             card.style.overflowY = tripDetailsOpen ? 'auto' : 'visible';
+            requestAnimationFrame(() => {
+                card.querySelectorAll('.bar-fill[data-bar]').forEach(tripBar => { tripBar.style.width = tripBar.getAttribute('data-bar') + '%'; });
+            });
         }
         function renderStatsPanel(trip) {
             const points = (trip && trip.points) ? trip.points : [];
             const total = points.reduce((sum, p) => sum + num(p.cost), 0);
             const costEl = document.getElementById('trip-total-cost');
-            costEl.innerText = yuan(total);
+            flowText(costEl, yuan(total));
             const pacing = tripPacing(trip);
             costEl.style.color = pacing.over ? '#dc2626' : '';
             const isPreview = previewTripIndex !== null;
@@ -3303,17 +3639,16 @@
             tripDockOpen = !tripDockOpen;
             const body = document.getElementById('trip-dock-body');
             const label = document.getElementById('trip-dock-toggle');
-            if (body) body.style.display = tripDockOpen ? 'block' : 'none';
+            if (body) foldEl(body, tripDockOpen, 'block');
             if (label) label.textContent = tripDockOpen ? '收起' : '展开';
-            syncMapChrome();
+            setTimeout(syncMapChrome, reduceMotion() ? 0 : 340);
             if (map && (mapMarkers.length || planOverlays.length)) fitMapTo(planOverlays.length ? planOverlays : mapMarkers);
         }
         function toggleArchivePanel() {
             archiveOpen = !archiveOpen;
             const body = document.getElementById('archive-body');
             if (!body) return;
-            body.style.display = archiveOpen ? 'block' : 'none';
-            body.classList.toggle('hidden', !archiveOpen);
+            foldEl(body, archiveOpen, 'block');
             const countEl = document.getElementById('archive-count');
             if (countEl && archiveOpen) countEl.textContent = '收起';
             else if (countEl) countEl.textContent = archivedTrips.length ? (archivedTrips.length + ' 条') : '暂无';
@@ -3334,7 +3669,7 @@
                 const isCurrentViewing = previewTripIndex === idx;
                 const nameStr = t.tripName || '示例行程';
                 const dateStr = t.startDate || (t.startTime ? String(t.startTime).split(' ')[0] : '--');
-                return '<div class="p-2.5 rounded-xl flex justify-between items-center border ' + (isCurrentViewing ? 'border-blue-500 bg-blue-50/80 shadow-xs' : '') + '" style="background-color: rgba(255,255,255,0.4);">' +
+                return '<div class="trip-card p-2.5 rounded-xl flex justify-between items-center border ' + (isCurrentViewing ? 'border-blue-500 bg-blue-50/80 shadow-xs' : '') + '" style="background-color: rgba(255,255,255,0.4);">' +
                     '<div onclick="previewArchivedTrip(' + idx + ')" class="cursor-pointer flex-1 truncate pr-2">' +
                         '<span class="font-bold text-blue-600 text-xs hover:underline" onclick="editTripName(' + idx + ', event)" title="修改名称和预算">🚩 ' + esc(nameStr) + '</span>' +
                         '<span class="theme-text-sub text-[10px] ml-1">(' + esc(dateStr) + ' | ' + points.length + '点)</span>' +
@@ -3437,6 +3772,8 @@
         renderExpenseGrid();
         setRecordType('expense');
         renderCalendarLedger();
+        syncNavPill();
+        window.addEventListener('resize', syncNavPill);
         if (storageWarning) {
             setTimeout(() => toast('有一份本地数据读失败，已用空记录顶上，原文另外保留着'), 350);
         }
