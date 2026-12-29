@@ -36,8 +36,13 @@
         html[data-theme="imperial"] { --app-bg: #F9F6F0; --card-bg: #ffffff; --text-primary: #3B2E2A; --text-secondary: #998A82; --accent-color: #C93B2B; --border-color: rgba(201, 59, 43, 0.12); --glass-fill: rgba(255,255,255,0.76); --glass-edge: rgba(255,255,255,0.82); --glass-shadow: 0 10px 30px rgba(59,46,42,0.08); --ambient-a: rgba(201,59,43,0.12); --ambient-b: rgba(212,175,110,0.16); }
 
         :root {
-            --sat: env(safe-area-inset-top);
-            --sab: env(safe-area-inset-bottom);
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px);
+            --nav-row: 52px;
+            --nav-pad-y: 6px;
+            --nav-h: calc(var(--nav-row) + var(--nav-pad-y) * 2 + var(--sab));
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
             --ease-in: cubic-bezier(0.4, 0, 1, 1);
             --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -46,15 +51,18 @@
             --dur-med: 280ms;
             --dur-slow: 460ms;
         }
-        html, body { height: 100%; }
+        html, body, body.app-shell { height: 100%; height: 100dvh; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--app-bg);
             color: var(--text-primary);
-            padding-bottom: var(--sab);
+            padding-bottom: 0;
             transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
             position: relative;
             isolation: isolate;
+            min-height: 100vh;
+            min-height: 100dvh;
+            max-height: 100dvh;
         }
         body::before, body::after {
             content: "";
@@ -70,9 +78,9 @@
         header, main { position: relative; z-index: 1; }
         nav.glass-bar { z-index: 50; }
 
-        .safe-header { padding-top: max(8px, var(--sat)); }
-        .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); }
-        .safe-nav { padding-bottom: max(10px, var(--sab)); }
+        .safe-header { padding-top: max(8px, var(--sat)) !important; padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+        .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); left: max(12px, var(--sal)); right: max(12px, var(--sar)); }
+        .safe-nav { padding-bottom: calc(var(--nav-pad-y) + var(--sab)) !important; }
 
         .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
 
@@ -149,7 +157,7 @@
         .sub-item-btn.active { background-color: var(--accent-color) !important; color: #ffffff !important; border-color: var(--accent-color) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 700; }
 
         .toast {
-            position: fixed; left: 50%; bottom: calc(78px + var(--sab));
+            position: fixed; left: 50%; bottom: calc(var(--nav-h) + 12px);
             transform: translateX(-50%) translateY(10px) scale(0.96);
             z-index: 140; max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 16px;
             background: color-mix(in srgb, var(--text-primary) 92%, transparent);
@@ -182,23 +190,24 @@
         .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); transform: scale(1.08); }
         .map-tool { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text-primary); background: transparent; min-height: 36px; }
         .map-tool.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        .map-side { position: absolute; right: 10px; z-index: 21; bottom: calc(var(--sheet-h, 150px) + 72px + var(--sab)); display: flex; flex-direction: column; gap: 8px; }
+        .map-side { position: absolute; right: max(10px, var(--sar)); z-index: 21; bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 12px); display: flex; flex-direction: column; gap: 8px; }
         .side-btn { width: 44px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-color); font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--text-primary); display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
         .side-btn.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + 70px + var(--sab)) !important; }
+        #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 10px) !important; }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
-        .sheet { max-height: 86vh; overflow-y: auto; }
+        .sheet { max-height: 86vh; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .sheet-dock .glass-sheet { padding-bottom: calc(16px + var(--sab)) !important; }
         .pre-lines { white-space: pre-line; line-height: 1.65; }
         .sum-num { font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
-        #map-sheet { max-height: min(46vh, 420px); overflow: auto; transition: max-height var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-spring); }
-        #map-sheet.transit-open { max-height: min(62vh, 560px); }
+        #map-sheet { max-height: min(46vh, 46dvh, 420px); overflow: auto; transition: max-height var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-spring); }
+        #map-sheet.transit-open { max-height: min(62vh, 62dvh, 560px); }
         .transit-card { flex: 0 0 156px; text-align: left; border: 1px solid var(--border-color); border-radius: 16px; padding: 8px 10px; background: transparent; color: var(--text-primary); }
         .transit-card.is-on { border-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)); }
         .line-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: 800; color: #fff; line-height: 1.45; max-width: 7.2rem; }
         .t-step { display: flex; gap: 8px; padding: 5px 0; }
-        #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + 68px + var(--sab)) !important; z-index: 12 !important; }
-        body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + 76px + var(--sab)); }
+        #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 8px) !important; z-index: 12 !important; }
+        body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 14px); }
 
         button, .theme-option, .cat-chip, .mini-btn, .map-tool, .side-btn, .kp-btn, .seg button, .ledger-row, .trip-card {
             -webkit-tap-highlight-color: transparent;
@@ -207,7 +216,7 @@
         button, .theme-option, .mini-btn, .map-tool, .side-btn, .kp-btn, .seg button, .sub-item-btn {
             transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
         }
-        button:active, .theme-option:active, .mini-btn:active, .map-tool:active, .side-btn:active, .kp-btn:active, .seg button:active, .sub-item-btn:active, .cat-chip:active .emo {
+        button:active, .theme-option:active, .mini-btn:active, .map-tool:active, .side-btn:active, .kp-btn:active, .seg button:active, .sub-item-btn:active, .cat-chip:active .emo, .cat-break-btn:active, .month-detail-row:active {
             transform: scale(0.96);
         }
         .ledger-row, .trip-card, .hero-card, #month-strip {
@@ -218,18 +227,55 @@
         }
         #app-header { box-shadow: 0 1px 0 var(--glass-edge), 0 8px 24px rgba(15,23,42,0.04); }
         nav.glass-bar { border-top: 1px solid var(--glass-edge); }
-        .nav-btn { min-width: 64px; min-height: 44px; position: relative; z-index: 1; transition: color var(--dur-med) var(--ease-out), transform var(--dur-fast) var(--ease-spring); }
+        nav.app-nav {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+            padding: var(--nav-pad-y) max(8px, var(--sar)) calc(var(--nav-pad-y) + var(--sab)) max(8px, var(--sal));
+        }
+        .app-nav-row {
+            position: relative;
+            display: flex;
+            justify-content: space-around;
+            align-items: stretch;
+            min-height: var(--nav-row);
+        }
+        .nav-btn {
+            min-width: 64px; min-height: var(--nav-row); flex: 1 1 0;
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: color var(--dur-med) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+        }
         .nav-btn .nav-ico { display: inline-block; transition: transform var(--dur-med) var(--ease-spring); }
         .nav-btn.is-on .nav-ico { transform: translateY(-1px) scale(1.08); }
         nav.glass-bar { position: fixed; }
         .nav-pill {
-            position: absolute; left: 0; top: 6px; height: calc(100% - 12px - var(--sab));
+            position: absolute; left: 0; top: 0; height: var(--nav-row); width: 72px;
             border-radius: 18px;
             background: color-mix(in srgb, var(--accent-color) 12%, transparent);
             box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 16%, transparent);
-            transition: transform var(--dur-slow) var(--ease-spring), width var(--dur-slow) var(--ease-spring);
+            transition: transform var(--dur-slow) var(--ease-spring), width var(--dur-slow) var(--ease-spring), height var(--dur-slow) var(--ease-spring);
             pointer-events: none;
         }
+        .tab-safe-bottom { padding-bottom: calc(var(--nav-h) + 8px) !important; }
+        #calendar-ledger-tree {
+            padding-right: 12px;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(100,116,139,0.4) transparent;
+        }
+        #calendar-ledger-tree::-webkit-scrollbar { width: 5px; }
+        #calendar-ledger-tree::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.38); border-radius: 99px; }
+        .cat-break-btn {
+            width: 100%; display: flex; align-items: center; gap: 8px;
+            padding: 8px 8px; border: 0; border-radius: 14px; background: transparent;
+            text-align: left; color: inherit;
+        }
+        .cat-break-btn:active { background: color-mix(in srgb, var(--accent-color) 10%, transparent); }
+        .cat-break-btn .chev { color: var(--text-secondary); font-size: 16px; line-height: 1; padding-left: 2px; }
+        .month-detail-row {
+            width: 100%; display: flex; align-items: center; gap: 8px;
+            padding: 8px 2px; border: 0; background: transparent; text-align: left; color: inherit;
+        }
+        .month-pane-enter { animation: riseIn var(--dur-slow) var(--ease-out) both; }
 
         .sum-num, #budget-status, #trip-total-cost, #trip-dock-summary, #strip-hint { position: relative; }
         .nf { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -266,17 +312,33 @@
             body::before { width: 420px; height: 420px; }
             body::after { width: 360px; height: 360px; }
         }
+        @media (max-width: 380px) {
+            #app-header h1 { font-size: 14px; letter-spacing: 0; }
+            #month-strip { gap: 4px; padding-left: 10px; padding-right: 10px; }
+            #month-strip .sum-num { font-size: 10px; }
+            .tab-pane { padding-left: 8px !important; padding-right: 8px !important; }
+            .nav-btn { min-width: 0; font-size: 10px; }
+        }
+        @media (max-height: 700px) {
+            .kp-btn { min-height: 34px; padding: 5px 0; font-size: 16px; }
+            .cat-chip .emo { width: 28px; height: 28px; font-size: 14px; }
+            .cat-grid { gap: 6px 2px; }
+            #map-sheet { max-height: min(42dvh, 320px); }
+        }
+        @media (min-width: 420px) {
+            .nav-btn { min-width: 72px; }
+        }
     </style>
 </head>
-<body class="flex flex-col h-screen overflow-hidden">
+<body class="app-shell flex flex-col overflow-hidden">
 
     <!-- 顶部导航 -->
     <header id="app-header" class="safe-header glass-bar border-b px-4 pb-2.5 flex justify-between items-center z-30 flex-none">
         <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full glass border text-xs font-semibold theme-text-main">
             <span>🎨</span> <span id="currentThemeTitle">柔白</span>
         </button>
-        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider">🐾 小步 · 记账与足迹 🐾</h1>
-        <div class="w-14"></div>
+        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider truncate px-1">🐾 小步 · 记账与足迹 🐾</h1>
+        <div class="w-14 shrink-0"></div>
     </header>
 
     <!-- 主题切换弹窗 -->
@@ -312,7 +374,7 @@
     <main class="flex-1 relative overflow-hidden">
         
         <!-- 账单：首页只看流水 -->
-        <div id="tab-bills" class="tab-pane h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:flex; flex-direction:column; gap:8px;">
+        <div id="tab-bills" class="tab-pane tab-safe-bottom h-full max-w-lg mx-auto px-3 pt-2" style="display:flex; flex-direction:column; gap:8px;">
             <button type="button" id="month-strip" onclick="openMonthSheet()" class="hero-card hero-reveal glass-panel w-full rounded-2xl border px-3 py-2.5 flex items-center gap-2 text-left shrink-0">
                 <span id="strip-label" class="text-sm font-black theme-text-main shrink-0">本月</span>
                 <span id="strip-expense" class="text-[11px] font-bold sum-num truncate" style="color: var(--accent-color);">支 ￥0.00</span>
@@ -343,7 +405,7 @@
         </div>
 
         <!-- 记账：单独一页，键盘固定在下面 -->
-        <div id="tab-add" class="tab-pane h-full max-w-lg mx-auto px-3 pt-2 pb-16" style="display:none; flex-direction:column;">
+        <div id="tab-add" class="tab-pane tab-safe-bottom h-full max-w-lg mx-auto px-3 pt-2" style="display:none; flex-direction:column;">
             <div id="entry-composer" class="glass-panel p-3 rounded-3xl border min-h-0 space-y-2" style="flex:1; display:flex; flex-direction:column;">
                 <div class="flex justify-between items-center gap-2 shrink-0">
                     <span id="amount-label" class="text-[11px] font-bold theme-text-sub cute-title-font">支出</span>
@@ -408,7 +470,7 @@
 
             <div id="map" class="w-full h-full z-0"></div>
 
-            <div id="map-sheet" class="glass glass-sheet absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(62px + var(--sab));">
+            <div id="map-sheet" class="glass glass-sheet absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(var(--nav-h) + 8px);">
                 <div id="sheet-home">
                     <div class="grid grid-cols-2 gap-2 p-3 pb-1">
                         <button type="button" class="map-tool py-2" onclick="showMapSheet('nearby')">附近</button>
@@ -542,17 +604,19 @@
         </div>
     </main>
 
-    <nav class="glass glass-bar safe-nav fixed bottom-0 left-0 right-0 border-t flex justify-around py-2 z-50">
-        <span id="nav-pill" class="nav-pill" aria-hidden="true"></span>
-        <button type="button" onclick="switchTab('bills')" id="nav-bills" class="nav-btn is-on flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
-            <span class="nav-ico text-base mb-0.5">📒</span>账单
-        </button>
-        <button type="button" onclick="switchTab('add')" id="nav-add" class="nav-btn flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
-            <span class="nav-ico text-base mb-0.5">✏️</span>记账
-        </button>
-        <button type="button" onclick="switchTab('travel')" id="nav-travel" class="nav-btn flex flex-col items-center font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
-            <span class="nav-ico text-base mb-0.5">🗺️</span>足迹
-        </button>
+    <nav class="glass glass-bar app-nav safe-nav">
+        <div class="app-nav-row">
+            <span id="nav-pill" class="nav-pill" aria-hidden="true"></span>
+            <button type="button" onclick="switchTab('bills')" id="nav-bills" class="nav-btn is-on font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
+                <span class="nav-ico text-base mb-0.5">📒</span>账单
+            </button>
+            <button type="button" onclick="switchTab('add')" id="nav-add" class="nav-btn font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
+                <span class="nav-ico text-base mb-0.5">✏️</span>记账
+            </button>
+            <button type="button" onclick="switchTab('travel')" id="nav-travel" class="nav-btn font-bold text-[11px] cute-title-font" style="color: var(--text-secondary);">
+                <span class="nav-ico text-base mb-0.5">🗺️</span>足迹
+            </button>
+        </div>
     </nav>
 
     <!-- 打卡点添加与编辑 Modal -->
@@ -583,7 +647,7 @@
         </div>
     </div>
 
-    <div id="edit-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:70;">
+    <div id="edit-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4" style="display:none; z-index:80;">
         <div class="glass-sheet theme-card-bg rounded-3xl p-5 w-full max-w-sm shadow-2xl border sheet space-y-3">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-base theme-text-main cute-title-font">编辑这笔账</h3>
@@ -696,36 +760,45 @@
     <div id="month-sheet" class="fixed inset-0 modal-overlay sheet-dock hidden" style="display:none; z-index:70; align-items:flex-end; justify-content:center;" onclick="if(event.target.id==='month-sheet')closeMonthSheet()">
         <div class="glass-sheet theme-card-bg w-full max-w-lg rounded-t-3xl border-t p-4 pb-6 sheet space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center gap-2">
-                <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font">本月明细</div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <button type="button" id="month-back" class="mini-btn hidden" onclick="closeMonthCategory()">‹ 返回</button>
+                    <div id="overview-label" class="font-bold text-sm theme-text-main cute-title-font truncate">本月明细</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" class="mini-btn" onclick="exportAppData()">导出</button>
                     <button type="button" class="mini-btn" onclick="triggerImport()">导入</button>
                     <button type="button" class="mini-btn" onclick="closeMonthSheet()">收起</button>
                     <input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importAppData(event)">
                 </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div>
-                    <div class="text-[10px] theme-text-sub">支出</div>
-                    <div id="sum-expense" class="text-[15px] font-black sum-num" style="color: var(--accent-color);">￥0.00</div>
+            <div id="month-overview-body" class="space-y-3">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <div class="text-[10px] theme-text-sub">支出</div>
+                        <div id="sum-expense" class="text-[15px] font-black sum-num" style="color: var(--accent-color);">￥0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] theme-text-sub">收入</div>
+                        <div id="sum-income" class="text-[15px] font-black sum-num income-amt">￥0.00</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] theme-text-sub">结余</div>
+                        <div id="sum-balance" class="text-[15px] font-black sum-num">￥0.00</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-[10px] theme-text-sub">收入</div>
-                    <div id="sum-income" class="text-[15px] font-black sum-num income-amt">￥0.00</div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold theme-text-sub shrink-0">支出预算</span>
+                    <input id="month-budget-input" type="text" inputmode="decimal" autocomplete="off" placeholder="可选" onfocus="markBudgetEdit()" onchange="commitMonthBudget()" onblur="commitMonthBudget()" class="w-24 text-sm font-bold focus:outline-none bg-transparent theme-text-main border-b" style="border-color: var(--border-color);">
+                    <span id="budget-status" class="text-[11px] theme-text-sub truncate">不填则不限额</span>
                 </div>
-                <div>
-                    <div class="text-[10px] theme-text-sub">结余</div>
-                    <div id="sum-balance" class="text-[15px] font-black sum-num">￥0.00</div>
-                </div>
+                <div id="budget-bar-wrap" class="bar-track hidden" style="display:none;"><div id="budget-bar-fill" class="bar-fill"></div></div>
+                <div id="cat-bars" class="space-y-2"></div>
+                <p class="text-[10px] theme-text-sub">点分类可看这个月的时间和记录。预算只和支出比。导出的是这台设备上的全部记账和行程。</p>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-[11px] font-bold theme-text-sub shrink-0">支出预算</span>
-                <input id="month-budget-input" type="text" inputmode="decimal" autocomplete="off" placeholder="可选" onfocus="markBudgetEdit()" onchange="commitMonthBudget()" onblur="commitMonthBudget()" class="w-24 text-sm font-bold focus:outline-none bg-transparent theme-text-main border-b" style="border-color: var(--border-color);">
-                <span id="budget-status" class="text-[11px] theme-text-sub truncate">不填则不限额</span>
+            <div id="month-detail-body" class="hidden space-y-2">
+                <div id="month-detail-summary" class="rounded-2xl border px-3 py-2" style="border-color:var(--border-color);"></div>
+                <div id="month-detail-list" class="space-y-2"></div>
             </div>
-            <div id="budget-bar-wrap" class="bar-track hidden" style="display:none;"><div id="budget-bar-fill" class="bar-fill"></div></div>
-            <div id="cat-bars" class="space-y-1"></div>
-            <p class="text-[10px] theme-text-sub">预算只和支出比。导出的是这台设备上的全部记账和行程。</p>
         </div>
     </div>
 
@@ -826,6 +899,10 @@
         let budgetEditYm = null;
         let budgetCommitLock = false;
         let ledgerRenderFailed = false;
+        let monthSheetFocus = null;
+        let monthSheetScroll = 0;
+        let lastOverviewRecords = [];
+        let lastOverviewYm = '';
         let choiceResolver = null;
         let tripSetupContext = null;
         let tripDetailsOpen = false;
@@ -1333,14 +1410,26 @@
             }
         }
         function syncNavPill() {
-            const nav = document.querySelector('nav');
+            const row = document.querySelector('.app-nav-row') || document.querySelector('nav');
             const pill = document.getElementById('nav-pill');
             const active = document.querySelector('.nav-btn.is-on');
-            if (!nav || !pill || !active) return;
-            const nr = nav.getBoundingClientRect();
+            if (!row || !pill || !active) return;
+            const rr = row.getBoundingClientRect();
             const ar = active.getBoundingClientRect();
-            pill.style.width = Math.max(56, ar.width + 10) + 'px';
-            pill.style.transform = 'translateX(' + (ar.left - nr.left - 5) + 'px)';
+            if (ar.width < 8 || ar.height < 8) return;
+            const padX = 2;
+            const padY = 1;
+            pill.style.width = Math.round(ar.width + padX * 2) + 'px';
+            pill.style.height = Math.round(ar.height + padY * 2) + 'px';
+            pill.style.top = '0px';
+            pill.style.transform = 'translate(' + Math.round(ar.left - rr.left - padX) + 'px,' + Math.round(ar.top - rr.top - padY) + 'px)';
+        }
+        function scheduleNavPill() {
+            syncNavPill();
+            requestAnimationFrame(() => {
+                syncNavPill();
+                requestAnimationFrame(syncNavPill);
+            });
         }
         function flashSaveButton() {
             const btn = document.getElementById('save-daily-btn');
@@ -1800,8 +1889,10 @@
         function renderOverview(records, ym) {
             const year = ym.slice(0, 4);
             const month = ym.slice(5);
+            lastOverviewRecords = records;
+            lastOverviewYm = ym;
             const label = document.getElementById('overview-label');
-            if (label) label.textContent = '📅 ' + year + '年' + Number(month) + '月';
+            if (label && !monthSheetFocus) label.textContent = '📅 ' + year + '年' + Number(month) + '月';
             let expenseSum = 0;
             let incomeSum = 0;
             records.forEach(r => {
@@ -1851,43 +1942,205 @@
                 fill.classList.toggle('over', over);
                 if (stripHint) flowText(stripHint, over ? '超支' : (Math.round(ratio * 100) + '%'));
             }
-            const box = document.getElementById('cat-bars');
-            const totals = [];
-            const mapTotals = {};
-            records.forEach(r => {
-                if (isIncome(r)) return;
-                const key = categoryMain(r.category);
-                mapTotals[key] = (mapTotals[key] || 0) + num(r.amount);
-            });
-            Object.keys(mapTotals).forEach(k => totals.push([k, mapTotals[k]]));
-            totals.sort((a, b) => b[1] - a[1]);
-            if (!totals.length) {
-                box.innerHTML = '<div class="text-[11px] theme-text-sub">这个月还没有支出</div>';
+            if (monthSheetFocus) {
+                renderMonthCategoryDetail(records, ym);
                 return;
             }
-            let rows = totals.slice(0, 5);
-            const rest = totals.slice(5);
-            if (rest.length) rows.push(['其余', rest.reduce((s, x) => s + x[1], 0)]);
-            const max = rows[0][1] || 1;
-            const totalExp = expenseSum || 1;
-            box.innerHTML = rows.map((row, i) => {
-                const w = Math.max(8, Math.round(row[1] / max * 100));
-                const pct = Math.round(row[1] / totalExp * 100);
-                const color = i === 0 ? 'var(--accent-color)' : BAR_COLORS[(i - 1) % BAR_COLORS.length];
-                return '<div class="flex items-center gap-1.5 text-[11px]">' +
-                    '<span class="truncate theme-text-main" style="width:72px;">' + esc(mainLabel(row[0])) + '</span>' +
-                    '<span class="bar-track" style="flex:1;"><span class="bar-fill" data-bar="' + w + '" style="width:0%;background:' + color + ';"></span></span>' +
-                    '<span class="theme-text-sub sum-num" data-flow="' + pct + '%" style="width:28px;text-align:right;">' + pct + '%</span>' +
-                    '<span class="font-semibold theme-text-main sum-num" data-flow="' + yuan(row[1]) + '" style="width:68px;text-align:right;">' + yuan(row[1]) + '</span>' +
-                    '</div>';
-            }).join('');
+            showMonthOverviewPane();
+            renderMonthBreakdown(records, expenseSum, incomeSum);
+        }
+        function expenseGroupKey(r) {
+            return categoryMain(r.category);
+        }
+        function incomeGroupKey(r) {
+            return splitCategory(r).sub || '其他';
+        }
+        function collectMonthGroups(records, kind) {
+            const mapTotals = {};
+            const mapCount = {};
+            records.forEach(r => {
+                const income = isIncome(r);
+                if (kind === 'income' ? !income : income) return;
+                const key = kind === 'income' ? incomeGroupKey(r) : expenseGroupKey(r);
+                mapTotals[key] = (mapTotals[key] || 0) + num(r.amount);
+                mapCount[key] = (mapCount[key] || 0) + 1;
+            });
+            return Object.keys(mapTotals).map(k => ({ key: k, amount: mapTotals[k], count: mapCount[k] }))
+                .sort((a, b) => b.amount - a.amount);
+        }
+        function monthGroupLabel(kind, key) {
+            if (kind === 'income') return key;
+            return mainLabel(key);
+        }
+        function renderMonthBreakdown(records, expenseSum, incomeSum) {
+            const box = document.getElementById('cat-bars');
+            if (!box) return;
+            const expenseRows = collectMonthGroups(records, 'expense');
+            const incomeRows = collectMonthGroups(records, 'income');
+            if (!expenseRows.length && !incomeRows.length) {
+                box.innerHTML = '<div class="text-[11px] theme-text-sub">这个月还没有账</div>';
+                return;
+            }
+            const section = (title, kind, rows, total) => {
+                if (!rows.length) return '';
+                const max = rows[0].amount || 1;
+                const denom = total || 1;
+                return '<div class="space-y-1">' +
+                    '<div class="text-[11px] font-bold theme-text-sub px-1">' + title + '</div>' +
+                    rows.map((row, i) => {
+                        const w = Math.max(8, Math.round(row.amount / max * 100));
+                        const pct = Math.round(row.amount / denom * 100);
+                        const color = kind === 'income' ? '#059669' : (i === 0 ? 'var(--accent-color)' : BAR_COLORS[(i - 1) % BAR_COLORS.length]);
+                        const label = monthGroupLabel(kind, row.key);
+                        return '<button type="button" class="cat-break-btn" onclick="openMonthCategory(\'' + kind + '\', decodeURIComponent(\'' + qid(row.key) + '\'))">' +
+                            '<span class="min-w-0" style="flex:1;">' +
+                                '<span class="flex items-center gap-1.5 text-[11px]">' +
+                                    '<span class="truncate theme-text-main font-semibold" style="width:78px;">' + esc(label) + '</span>' +
+                                    '<span class="bar-track" style="flex:1;"><span class="bar-fill" data-bar="' + w + '" style="width:0%;background:' + color + ';"></span></span>' +
+                                    '<span class="theme-text-sub sum-num" data-flow="' + pct + '%" style="width:28px;text-align:right;">' + pct + '%</span>' +
+                                '</span>' +
+                                '<span class="flex items-center justify-between gap-2 mt-0.5 pl-[78px]">' +
+                                    '<span class="text-[10px] theme-text-sub">' + row.count + ' 笔</span>' +
+                                    '<span class="font-semibold theme-text-main sum-num text-[11px]" data-flow="' + yuan(row.amount) + '">' + yuan(row.amount) + '</span>' +
+                                '</span>' +
+                            '</span>' +
+                            '<span class="chev" aria-hidden="true">›</span>' +
+                        '</button>';
+                    }).join('') +
+                '</div>';
+            };
+            box.innerHTML = section('支出分类', 'expense', expenseRows, expenseSum) + section('收入分类', 'income', incomeRows, incomeSum);
             box.querySelectorAll('[data-flow]').forEach(node => flowText(node, node.getAttribute('data-flow')));
             requestAnimationFrame(() => {
                 box.querySelectorAll('.bar-fill[data-bar]').forEach(bar => { bar.style.width = bar.getAttribute('data-bar') + '%'; });
             });
         }
-        function openMonthSheet() { showModal('month-sheet'); }
-        function closeMonthSheet() { hideModal('month-sheet'); }
+        function showMonthOverviewPane() {
+            const overview = document.getElementById('month-overview-body');
+            const detail = document.getElementById('month-detail-body');
+            const back = document.getElementById('month-back');
+            if (overview) { overview.classList.remove('hidden'); overview.style.display = ''; }
+            if (detail) { detail.classList.add('hidden'); detail.style.display = 'none'; }
+            if (back) { back.classList.add('hidden'); back.style.display = 'none'; }
+        }
+        function showMonthDetailPane() {
+            const overview = document.getElementById('month-overview-body');
+            const detail = document.getElementById('month-detail-body');
+            const back = document.getElementById('month-back');
+            if (overview) { overview.classList.add('hidden'); overview.style.display = 'none'; }
+            if (detail) {
+                detail.classList.remove('hidden');
+                detail.style.display = '';
+                detail.classList.remove('month-pane-enter');
+                void detail.offsetWidth;
+                detail.classList.add('month-pane-enter');
+            }
+            if (back) { back.classList.remove('hidden'); back.style.display = ''; }
+        }
+        function recordsForMonthFocus(records, focus) {
+            if (!focus) return [];
+            return records.filter(r => {
+                if (focus.kind === 'income') return isIncome(r) && incomeGroupKey(r) === focus.key;
+                return !isIncome(r) && expenseGroupKey(r) === focus.key;
+            }).sort((a, b) => recordSortKey(b).localeCompare(recordSortKey(a)));
+        }
+        function renderMonthCategoryDetail(records, ym) {
+            const focus = monthSheetFocus;
+            const list = recordsForMonthFocus(records, focus);
+            const year = ym.slice(0, 4);
+            const month = Number(ym.slice(5));
+            const label = document.getElementById('overview-label');
+            const title = monthGroupLabel(focus.kind, focus.key);
+            if (label) label.textContent = title;
+            showMonthDetailPane();
+            const sum = list.reduce((s, r) => s + num(r.amount), 0);
+            const summary = document.getElementById('month-detail-summary');
+            if (summary) {
+                summary.innerHTML = '<div class="text-[11px] theme-text-sub">' + year + '年' + month + '月 · ' + (focus.kind === 'income' ? '收入' : '支出') + '</div>' +
+                    '<div class="flex items-end justify-between gap-2 mt-1">' +
+                        '<div class="text-sm font-black theme-text-main">' + list.length + ' 笔</div>' +
+                        '<div class="text-base font-black sum-num" style="color:' + (focus.kind === 'income' ? '#059669' : 'var(--accent-color)') + ';">' + yuan(sum) + '</div>' +
+                    '</div>';
+            }
+            const box = document.getElementById('month-detail-list');
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = '<div class="text-[11px] theme-text-sub py-4 text-center">这个分类这个月没有记录</div>';
+                return;
+            }
+            const days = {};
+            list.forEach(r => {
+                const day = ledgerLocalDate(r) || '';
+                if (!days[day]) days[day] = [];
+                days[day].push(r);
+            });
+            box.innerHTML = Object.keys(days).sort().reverse().map(day => {
+                const items = days[day];
+                const dayNum = Number(day.slice(8, 10));
+                const monthNum = Number(day.slice(5, 7));
+                const head = day ? (monthNum + '月' + dayNum + '日 ' + weekdayLabel(day) + ' · ' + items.length + '笔') : '日期不明';
+                const rows = items.map(item => {
+                    const income = isIncome(item);
+                    const idAttr = qid(item.id);
+                    const note = item.note && item.note !== '无备注' ? item.note : '';
+                    const parsed = splitCategory(item);
+                    const sub = parsed.sub || '';
+                    const when = recordLocalTime(item);
+                    const dayText = day ? (monthNum + '月' + dayNum + '日') : '';
+                    const title = note || sub || String(item.category || '记录');
+                    const meta = [dayText && when ? (dayText + ' ' + when) : (when || dayText), sub && note ? sub : ''].filter(Boolean).join(' · ');
+                    const amountHtml = income
+                        ? '<span class="income-amt">+' + yuan(item.amount) + '</span>'
+                        : '<span class="font-extrabold" style="color:var(--accent-color)">-' + yuan(item.amount) + '</span>';
+                    return '<button type="button" class="month-detail-row" onclick="openEditRecord(decodeURIComponent(\'' + idAttr + '\'))">' +
+                        '<span class="shrink-0" style="width:32px;height:32px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,0.08);font-size:16px;">' + esc(categoryEmoji(item.category)) + '</span>' +
+                        '<span style="min-width:0;flex:1;">' +
+                            '<span class="block font-bold text-xs theme-text-main truncate">' + esc(title) + '</span>' +
+                            '<span class="block text-[10px] theme-text-sub truncate">' + esc(meta) + '</span>' +
+                        '</span>' +
+                        '<span class="text-sm font-black shrink-0">' + amountHtml + '</span>' +
+                    '</button>';
+                }).join('');
+                return '<section>' +
+                    '<div class="text-[11px] font-bold theme-text-sub px-1 pb-1">' + head + '</div>' +
+                    '<div class="divide-y" style="border-color:var(--border-color);">' + rows + '</div>' +
+                '</section>';
+            }).join('');
+        }
+        function refreshMonthSheet() {
+            if (!lastOverviewYm) return;
+            renderOverview(lastOverviewRecords, lastOverviewYm);
+        }
+        function openMonthCategory(kind, key) {
+            const sheet = document.querySelector('#month-sheet .sheet');
+            monthSheetScroll = sheet ? sheet.scrollTop : 0;
+            monthSheetFocus = { kind: kind, key: key };
+            refreshMonthSheet();
+            if (sheet) sheet.scrollTop = 0;
+        }
+        function closeMonthCategory() {
+            monthSheetFocus = null;
+            refreshMonthSheet();
+            const sheet = document.querySelector('#month-sheet .sheet');
+            if (sheet) sheet.scrollTop = monthSheetScroll;
+            const overview = document.getElementById('month-overview-body');
+            if (overview) {
+                overview.classList.remove('month-pane-enter');
+                void overview.offsetWidth;
+                overview.classList.add('month-pane-enter');
+            }
+        }
+        function openMonthSheet() {
+            monthSheetFocus = null;
+            monthSheetScroll = 0;
+            showMonthOverviewPane();
+            if (lastOverviewYm) renderOverview(lastOverviewRecords, lastOverviewYm);
+            showModal('month-sheet');
+        }
+        function closeMonthSheet() {
+            monthSheetFocus = null;
+            hideModal('month-sheet');
+        }
         function renderCalendarLedger() {
             try {
                 renderCalendarLedgerInner();
@@ -2164,7 +2417,7 @@
             }
             headerEl.style.display = tab === 'travel' ? 'none' : 'flex';
             document.body.classList.toggle('on-travel', tab === 'travel');
-            requestAnimationFrame(syncNavPill);
+            scheduleNavPill();
             syncMapChrome();
             if (tab === 'bills') renderCalendarLedger();
             if (tab === 'travel') {
@@ -3772,8 +4025,16 @@
         renderExpenseGrid();
         setRecordType('expense');
         renderCalendarLedger();
-        syncNavPill();
-        window.addEventListener('resize', syncNavPill);
+        scheduleNavPill();
+        window.addEventListener('resize', scheduleNavPill);
+        window.addEventListener('orientationchange', () => setTimeout(scheduleNavPill, 80));
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', scheduleNavPill);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(scheduleNavPill).catch(() => {});
+        }
+        window.addEventListener('load', scheduleNavPill);
         if (storageWarning) {
             setTimeout(() => toast('有一份本地数据读失败，已用空记录顶上，原文另外保留着'), 350);
         }
