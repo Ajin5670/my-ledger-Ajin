@@ -11,9 +11,9 @@
 
     <title>记账</title>
     
-    <link rel="icon" type="image/png" href="icon.png?v=2">
-    <link rel="apple-touch-icon" href="icon.png?v=2">
-    <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=2">
+    <link rel="icon" type="image/png" href="icon.png?v=3">
+    <link rel="apple-touch-icon" href="icon.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=3">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="记账">
@@ -42,9 +42,10 @@
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
             --sar: env(safe-area-inset-right, 0px);
-            --nav-row: 52px;
-            --nav-pad-y: 6px;
-            --nav-h: calc(var(--nav-row) + var(--nav-pad-y) * 2 + var(--sab));
+            --nav-row: 48px;
+            --nav-pad-top: 5px;
+            --nav-pad-bottom: max(6px, calc(var(--sab) * 0.4));
+            --nav-h: calc(var(--nav-row) + var(--nav-pad-top) + var(--nav-pad-bottom));
             --vv-top: 0px;
             --vv-left: 0px;
             --vv-width: 100%;
@@ -99,7 +100,7 @@
 
         .safe-header { padding-top: max(8px, var(--sat)) !important; padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
         .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); left: max(12px, var(--sal)); right: max(12px, var(--sar)); }
-        .safe-nav { padding-bottom: calc(var(--nav-pad-y) + var(--sab)) !important; }
+        .safe-nav { padding-top: var(--nav-pad-top) !important; padding-bottom: var(--nav-pad-bottom) !important; }
 
         .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
 
@@ -249,7 +250,7 @@
         nav.app-nav {
             position: relative; left: auto; right: auto; bottom: auto; z-index: 50;
             flex: none; width: 100%;
-            padding: var(--nav-pad-y) max(8px, var(--sar)) calc(var(--nav-pad-y) + var(--sab)) max(8px, var(--sal));
+            padding: var(--nav-pad-top) max(8px, var(--sar)) var(--nav-pad-bottom) max(8px, var(--sal));
         }
         .app-nav-row {
             position: relative;
