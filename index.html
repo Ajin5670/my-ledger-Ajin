@@ -9,13 +9,15 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <title>小步 · 记账与足迹</title>
+    <title>记账</title>
     
-    <link rel="icon" type="image/jpeg" href="icon.jpeg">
-    <link rel="apple-touch-icon" href="icon.jpeg">
+    <link rel="icon" type="image/png" href="icon.png?v=4">
+    <link rel="apple-touch-icon" href="icon.png?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=4">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="小步记账足迹">
+    <meta name="apple-mobile-web-app-title" content="记账">
+    <meta name="application-name" content="记账">
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -40,9 +42,14 @@
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
             --sar: env(safe-area-inset-right, 0px);
-            --nav-row: 52px;
-            --nav-pad-y: 6px;
-            --nav-h: calc(var(--nav-row) + var(--nav-pad-y) * 2 + var(--sab));
+            --nav-row: 48px;
+            --nav-pad-top: 5px;
+            --nav-pad-bottom: max(6px, calc(var(--sab) * 0.4));
+            --nav-h: calc(var(--nav-row) + var(--nav-pad-top) + var(--nav-pad-bottom));
+            --vv-top: 0px;
+            --vv-left: 0px;
+            --vv-width: 100%;
+            --vv-height: 100%;
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
             --ease-in: cubic-bezier(0.4, 0, 1, 1);
             --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -51,19 +58,32 @@
             --dur-med: 280ms;
             --dur-slow: 460ms;
         }
-        html, body, body.app-shell { height: 100%; height: 100dvh; }
-        body {
+        html {
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--app-bg);
+            overscroll-behavior: none;
+        }
+        body.app-shell {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--app-bg);
             color: var(--text-primary);
             padding-bottom: 0;
             transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
-            position: relative;
+            position: fixed;
+            top: var(--vv-top, 0px);
+            left: var(--vv-left, 0px);
+            right: auto;
+            bottom: auto;
+            width: var(--vv-width, 100%);
+            height: var(--vv-height, 100%);
             isolation: isolate;
-            min-height: 100vh;
-            min-height: 100dvh;
-            max-height: 100dvh;
+            min-height: 0;
+            max-height: none;
+            overflow: hidden;
+            overscroll-behavior: none;
         }
+        main { min-height: 0; }
         body::before, body::after {
             content: "";
             position: fixed;
@@ -80,7 +100,7 @@
 
         .safe-header { padding-top: max(8px, var(--sat)) !important; padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
         .safe-travel-top { top: max(12px, calc(var(--sat) + 6px)); left: max(12px, var(--sal)); right: max(12px, var(--sar)); }
-        .safe-nav { padding-bottom: calc(var(--nav-pad-y) + var(--sab)) !important; }
+        .safe-nav { padding-top: var(--nav-pad-top) !important; padding-bottom: var(--nav-pad-bottom) !important; }
 
         .cute-title-font { font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', 'PingFang SC', cursive, sans-serif; letter-spacing: 0.5px; }
 
@@ -190,10 +210,10 @@
         .cat-chip.is-on .emo, .cat-chip.active .emo { background: color-mix(in srgb, var(--accent-color) 18%, var(--card-bg)); transform: scale(1.08); }
         .map-tool { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text-primary); background: transparent; min-height: 36px; }
         .map-tool.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        .map-side { position: absolute; right: max(10px, var(--sar)); z-index: 21; bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 12px); display: flex; flex-direction: column; gap: 8px; }
+        .map-side { position: absolute; right: max(10px, var(--sar)); z-index: 21; bottom: calc(var(--sheet-h, 150px) + 12px); display: flex; flex-direction: column; gap: 8px; }
         .side-btn { width: 44px; min-height: 44px; border-radius: 14px; border: 1px solid var(--border-color); font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--text-primary); display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
         .side-btn.on { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
-        #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 10px) !important; }
+        #tab-travel .amap-scalecontrol { left: 8px !important; bottom: calc(var(--sheet-h, 150px) + 10px) !important; }
         .sub-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
         .sub-scroll .sub-item-btn { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 11px; }
         .sheet { max-height: 86vh; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -206,7 +226,7 @@
         .transit-card.is-on { border-color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 12%, var(--card-bg)); }
         .line-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 1px 6px; font-size: 10px; font-weight: 800; color: #fff; line-height: 1.45; max-width: 7.2rem; }
         .t-step { display: flex; gap: 8px; padding: 5px 0; }
-        #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 8px) !important; z-index: 12 !important; }
+        #tab-travel .amap-logo, #tab-travel .amap-copyright { bottom: calc(var(--sheet-h, 150px) + 8px) !important; z-index: 12 !important; }
         body.on-travel .toast { bottom: calc(var(--sheet-h, 150px) + var(--nav-h) + 14px); }
 
         button, .theme-option, .cat-chip, .mini-btn, .map-tool, .side-btn, .kp-btn, .seg button, .ledger-row, .trip-card {
@@ -228,8 +248,9 @@
         #app-header { box-shadow: 0 1px 0 var(--glass-edge), 0 8px 24px rgba(15,23,42,0.04); }
         nav.glass-bar { border-top: 1px solid var(--glass-edge); }
         nav.app-nav {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-            padding: var(--nav-pad-y) max(8px, var(--sar)) calc(var(--nav-pad-y) + var(--sab)) max(8px, var(--sal));
+            position: relative; left: auto; right: auto; bottom: auto; z-index: 50;
+            flex: none; width: 100%;
+            padding: var(--nav-pad-top) max(8px, var(--sar)) var(--nav-pad-bottom) max(8px, var(--sal));
         }
         .app-nav-row {
             position: relative;
@@ -246,7 +267,7 @@
         }
         .nav-btn .nav-ico { display: inline-block; transition: transform var(--dur-med) var(--ease-spring); }
         .nav-btn.is-on .nav-ico { transform: translateY(-1px) scale(1.08); }
-        nav.glass-bar { position: fixed; }
+        nav.glass-bar { position: relative; }
         .nav-pill {
             position: absolute; left: 0; top: 0; height: var(--nav-row); width: 72px;
             border-radius: 18px;
@@ -255,7 +276,7 @@
             transition: transform var(--dur-slow) var(--ease-spring), width var(--dur-slow) var(--ease-spring), height var(--dur-slow) var(--ease-spring);
             pointer-events: none;
         }
-        .tab-safe-bottom { padding-bottom: calc(var(--nav-h) + 8px) !important; }
+        .tab-safe-bottom { padding-bottom: 8px !important; }
         #calendar-ledger-tree {
             padding-right: 12px;
             scrollbar-gutter: stable;
@@ -337,7 +358,7 @@
         <button onclick="openThemeModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full glass border text-xs font-semibold theme-text-main">
             <span>🎨</span> <span id="currentThemeTitle">柔白</span>
         </button>
-        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider truncate px-1">🐾 小步 · 记账与足迹 🐾</h1>
+        <h1 class="font-bold text-base cute-title-font theme-text-main tracking-wider truncate px-1">记账</h1>
         <div class="w-14 shrink-0"></div>
     </header>
 
@@ -470,7 +491,7 @@
 
             <div id="map" class="w-full h-full z-0"></div>
 
-            <div id="map-sheet" class="glass glass-sheet absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: calc(var(--nav-h) + 8px);">
+            <div id="map-sheet" class="glass glass-sheet absolute left-2.5 right-2.5 z-20 rounded-3xl border shadow-xl pointer-events-auto" style="bottom: 8px;">
                 <div id="sheet-home">
                     <div class="grid grid-cols-2 gap-2 p-3 pb-1">
                         <button type="button" class="map-tool py-2" onclick="showMapSheet('nearby')">附近</button>
@@ -604,7 +625,7 @@
         </div>
     </main>
 
-    <nav class="glass glass-bar app-nav safe-nav">
+    <nav class="glass glass-bar app-nav safe-nav flex-none">
         <div class="app-nav-row">
             <span id="nav-pill" class="nav-pill" aria-hidden="true"></span>
             <button type="button" onclick="switchTab('bills')" id="nav-bills" class="nav-btn is-on font-bold text-[11px] cute-title-font" style="color: var(--accent-color);">
@@ -2367,7 +2388,7 @@
                     const text = String(reader.result || '').replace(/^\uFEFF/, '');
                     const parsed = JSON.parse(text);
                     const data = unwrapBackup(parsed);
-                    if (!data) { toast('这不是小步的备份文件'); return; }
+                    if (!data) { toast('这不是记账的备份文件'); return; }
                     const cleaned = validateBackup(data);
                     if (!cleaned) { toast('备份里没有可用的数据'); return; }
                     const bits = [];
@@ -2718,7 +2739,7 @@
         function mapAvoid() {
             const sheet = document.getElementById('map-sheet');
             const sheetH = sheet ? Math.ceil(sheet.getBoundingClientRect().height) : 150;
-            return [72, sheetH + 78, 24, 64];
+            return [72, sheetH + 24, 24, 64];
         }
         function fitMapTo(overlays) {
             if (!map || !overlays || !overlays.length) return;
@@ -4020,21 +4041,103 @@
             openModal(data.lat, data.lng, null, data.name);
         };
 
+        function isTextEntryFocused() {
+            const el = document.activeElement;
+            if (!el || el === document.body || el === document.documentElement) return false;
+            const tag = (el.tagName || '').toLowerCase();
+            if (tag === 'textarea' || el.isContentEditable) return true;
+            if (tag !== 'input') return false;
+            const type = (el.getAttribute('type') || 'text').toLowerCase();
+            return ['text', 'search', 'decimal', 'numeric', 'tel', 'email', 'url', 'password', 'number'].indexOf(type) !== -1
+                || !el.getAttribute('type');
+        }
+        function keyboardLikelyOpen() {
+            const vv = window.visualViewport;
+            if (!vv || !isTextEntryFocused()) return false;
+            return (window.innerHeight - vv.height) > 80;
+        }
+        function setViewportVars(top, left, width, height) {
+            const root = document.documentElement;
+            root.style.setProperty('--vv-top', top);
+            root.style.setProperty('--vv-left', left);
+            root.style.setProperty('--vv-width', width);
+            root.style.setProperty('--vv-height', height);
+        }
+        function syncAppViewport() {
+            const vv = window.visualViewport;
+            if (keyboardLikelyOpen() && vv) {
+                setViewportVars(
+                    Math.round(vv.offsetTop) + 'px',
+                    Math.round(vv.offsetLeft) + 'px',
+                    Math.round(vv.width) + 'px',
+                    Math.round(vv.height) + 'px'
+                );
+                return;
+            }
+            const layoutH = Math.max(
+                window.innerHeight || 0,
+                document.documentElement.clientHeight || 0,
+                vv ? Math.round(vv.height + vv.offsetTop) : 0
+            );
+            setViewportVars('0px', '0px', '100%', (layoutH || window.innerHeight) + 'px');
+        }
+        function resetWindowScroll() {
+            if (isTextEntryFocused()) return;
+            window.scrollTo(0, 0);
+            if (document.documentElement) document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+        }
+        function nudgeIOSViewport() {
+            if (isTextEntryFocused()) return;
+            window.scrollTo(0, 1);
+            window.scrollTo(0, 0);
+        }
+        function refreshTravelMap() {
+            if (!document.body.classList.contains('on-travel')) return;
+            if (typeof map !== 'undefined' && map) {
+                try { map.resize(); } catch (e) {}
+            }
+            if (typeof syncMapChrome === 'function') syncMapChrome();
+        }
+        let viewportLockTimer = 0;
+        function lockAppViewport() {
+            resetWindowScroll();
+            syncAppViewport();
+            scheduleNavPill();
+            refreshTravelMap();
+        }
+        function scheduleViewportLock() {
+            lockAppViewport();
+            requestAnimationFrame(lockAppViewport);
+            clearTimeout(viewportLockTimer);
+            viewportLockTimer = setTimeout(() => {
+                nudgeIOSViewport();
+                lockAppViewport();
+            }, 80);
+            setTimeout(lockAppViewport, 320);
+        }
+
         initDateSelectors();
         rebuildCategoryMaps();
         renderExpenseGrid();
         setRecordType('expense');
         renderCalendarLedger();
-        scheduleNavPill();
-        window.addEventListener('resize', scheduleNavPill);
-        window.addEventListener('orientationchange', () => setTimeout(scheduleNavPill, 80));
+        lockAppViewport();
+        window.addEventListener('resize', scheduleViewportLock);
+        window.addEventListener('orientationchange', () => setTimeout(scheduleViewportLock, 80));
+        window.addEventListener('pageshow', scheduleViewportLock);
+        window.addEventListener('focusout', () => setTimeout(scheduleViewportLock, 60));
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') scheduleViewportLock();
+        });
         if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', scheduleNavPill);
+            window.visualViewport.addEventListener('resize', scheduleViewportLock);
+            window.visualViewport.addEventListener('scroll', scheduleViewportLock);
         }
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(scheduleNavPill).catch(() => {});
+            document.fonts.ready.then(scheduleViewportLock).catch(() => {});
         }
-        window.addEventListener('load', scheduleNavPill);
+        window.addEventListener('load', scheduleViewportLock);
         if (storageWarning) {
             setTimeout(() => toast('有一份本地数据读失败，已用空记录顶上，原文另外保留着'), 350);
         }
